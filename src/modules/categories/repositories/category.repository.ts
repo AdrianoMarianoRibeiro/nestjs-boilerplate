@@ -3,7 +3,6 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CategoryEntity } from '../entities/category.entity';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';
-import { generateUuidV7 } from '../../../common/utils/uuid.util';
 
 @Injectable()
 export class CategoryRepository {
@@ -11,10 +10,7 @@ export class CategoryRepository {
 
   async create(data: CreateCategoryDto): Promise<CategoryEntity> {
     const category = await this.prisma.category.create({
-      data: {
-        ...data,
-        uuid: generateUuidV7(),
-      },
+      data,
     });
     return new CategoryEntity(category);
   }
@@ -23,7 +19,14 @@ export class CategoryRepository {
     const categories = await this.prisma.category.findMany({
       where: { deletedAt: null },
     });
-    return categories.map((c) => new CategoryEntity(c));
+    return categories.map((category) => new CategoryEntity(category));
+  }
+
+  async findById(id: bigint): Promise<CategoryEntity | null> {
+    const category = await this.prisma.category.findUnique({
+      where: { id, deletedAt: null },
+    });
+    return category ? new CategoryEntity(category) : null;
   }
 
   async findByUuid(uuid: string): Promise<CategoryEntity | null> {

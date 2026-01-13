@@ -19,6 +19,9 @@ const sale_module_1 = require("./modules/sales/sale.module");
 const license_module_1 = require("./modules/license/license.module");
 const core_1 = require("@nestjs/core");
 const license_guard_1 = require("./common/guards/license.guard");
+const auth_module_1 = require("./modules/auth/auth.module");
+const jwt_auth_guard_1 = require("./common/guards/jwt-auth.guard");
+const roles_guard_1 = require("./common/guards/roles.guard");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -34,9 +37,18 @@ exports.AppModule = AppModule = __decorate([
             cashier_module_1.CashierModule,
             sale_module_1.SaleModule,
             license_module_1.LicenseModule,
+            auth_module_1.AuthModule,
         ],
         controllers: [],
         providers: [
+            {
+                provide: core_1.APP_GUARD,
+                useClass: jwt_auth_guard_1.JwtAuthGuard,
+            },
+            {
+                provide: core_1.APP_GUARD,
+                useClass: roles_guard_1.RolesGuard,
+            },
             {
                 provide: core_1.APP_GUARD,
                 useClass: license_guard_1.LicenseGuard,

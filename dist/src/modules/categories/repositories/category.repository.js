@@ -13,7 +13,6 @@ exports.CategoryRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const category_entity_1 = require("../entities/category.entity");
-const uuid_util_1 = require("../../../common/utils/uuid.util");
 let CategoryRepository = class CategoryRepository {
     prisma;
     constructor(prisma) {
@@ -21,10 +20,7 @@ let CategoryRepository = class CategoryRepository {
     }
     async create(data) {
         const category = await this.prisma.category.create({
-            data: {
-                ...data,
-                uuid: (0, uuid_util_1.generateUuidV7)(),
-            },
+            data,
         });
         return new category_entity_1.CategoryEntity(category);
     }
@@ -32,7 +28,13 @@ let CategoryRepository = class CategoryRepository {
         const categories = await this.prisma.category.findMany({
             where: { deletedAt: null },
         });
-        return categories.map((c) => new category_entity_1.CategoryEntity(c));
+        return categories.map((category) => new category_entity_1.CategoryEntity(category));
+    }
+    async findById(id) {
+        const category = await this.prisma.category.findUnique({
+            where: { id, deletedAt: null },
+        });
+        return category ? new category_entity_1.CategoryEntity(category) : null;
     }
     async findByUuid(uuid) {
         const category = await this.prisma.category.findUnique({

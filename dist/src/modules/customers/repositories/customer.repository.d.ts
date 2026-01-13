@@ -7,6 +7,7 @@ export declare class CustomerRepository {
     constructor(prisma: PrismaService);
     create(data: CreateCustomerDto): Promise<CustomerEntity>;
     findAll(): Promise<CustomerEntity[]>;
+    findById(id: bigint): Promise<CustomerEntity | null>;
     findByUuid(uuid: string): Promise<CustomerEntity | null>;
     findByCpf(cpf: string): Promise<CustomerEntity | null>;
     update(uuid: string, data: UpdateCustomerDto): Promise<CustomerEntity>;

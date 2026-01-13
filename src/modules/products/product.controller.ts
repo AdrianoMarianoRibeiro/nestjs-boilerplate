@@ -16,8 +16,10 @@ import { UpdateProductUseCase } from './use-cases/update-product.use-case';
 import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { HateoasUtil } from '../../common/utils/hateoas.util';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { ProductMapper } from './mappers/product.mapper';
 
+@Roles('ADMIN', 'OPERATOR')
 @Controller('products')
 export class ProductController {
   constructor(
@@ -31,36 +33,19 @@ export class ProductController {
   @Post()
   async create(@Body() createProductDto: CreateProductDto) {
     const product = await this.createProductUseCase.execute(createProductDto);
-    return HateoasUtil.format(product, [
-      { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-      { rel: 'update', method: 'PUT', href: `/products/${product.uuid}` },
-      { rel: 'delete', method: 'DELETE', href: `/products/${product.uuid}` },
-      { rel: 'all', method: 'GET', href: '/products' },
-    ]);
+    return ProductMapper.toResponse(product);
   }
 
   @Get()
   async findAll() {
     const products = await this.findAllProductsUseCase.execute();
-    return HateoasUtil.formatCollection(
-      products.map((product) =>
-        HateoasUtil.format(product, [
-          { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-        ]),
-      ),
-      [{ rel: 'create', method: 'POST', href: '/products' }],
-    );
+    return ProductMapper.toCollectionResponse(products);
   }
 
   @Get(':uuid')
   async findOne(@Param('uuid') uuid: string) {
     const product = await this.findProductByUuidUseCase.execute(uuid);
-    return HateoasUtil.format(product, [
-      { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-      { rel: 'update', method: 'PUT', href: `/products/${product.uuid}` },
-      { rel: 'delete', method: 'DELETE', href: `/products/${product.uuid}` },
-      { rel: 'all', method: 'GET', href: '/products' },
-    ]);
+    return ProductMapper.toResponse(product);
   }
 
   @Put(':uuid')
@@ -72,15 +57,12 @@ export class ProductController {
       uuid,
       updateProductDto,
     );
-    return HateoasUtil.format(product, [
-      { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-      { rel: 'all', method: 'GET', href: '/products' },
-    ]);
+    return ProductMapper.toResponse(product);
   }
 
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('uuid') uuid: string) {
-    await this.deleteProductUseCase.execute(uuid);
+    return this.deleteProductUseCase.execute(uuid);
   }
 }

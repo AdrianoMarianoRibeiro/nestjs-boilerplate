@@ -7,6 +7,7 @@ export declare class CategoryRepository {
     constructor(prisma: PrismaService);
     create(data: CreateCategoryDto): Promise<CategoryEntity>;
     findAll(): Promise<CategoryEntity[]>;
+    findById(id: bigint): Promise<CategoryEntity | null>;
     findByUuid(uuid: string): Promise<CategoryEntity | null>;
     findByName(name: string): Promise<CategoryEntity | null>;
     update(uuid: string, data: UpdateCategoryDto): Promise<CategoryEntity>;

@@ -4,10 +4,11 @@ export declare class CashierRepository {
     private readonly prisma;
     constructor(prisma: PrismaService);
     create(data: {
-        userUuid: string;
+        userId: bigint;
         openingBalance: number;
     }): Promise<CashierSessionEntity>;
-    findActiveSession(userUuid: string): Promise<CashierSessionEntity | null>;
+    findActiveSession(userId: bigint): Promise<CashierSessionEntity | null>;
+    findActiveSessionByUserUuid(userUuid: string): Promise<CashierSessionEntity | null>;
     update(uuid: string, data: Partial<CashierSessionEntity>): Promise<CashierSessionEntity>;
     findByUuid(uuid: string): Promise<CashierSessionEntity | null>;
     delete(uuid: string): Promise<void>;

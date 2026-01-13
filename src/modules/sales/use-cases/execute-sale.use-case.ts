@@ -10,6 +10,8 @@ import { RegisterStockMovementUseCase } from '../../stock/use-cases/register-sto
 import { CreateSaleDto } from '../dto/create-sale.dto';
 import { SaleEntity } from '../entities/sale.entity';
 import { StockMovementType } from '../../stock/dto/create-stock-movement.dto';
+import { UserRepository } from '../../users/repositories/user.repository';
+import { CustomerRepository } from '../../customers/repositories/customer.repository';
 
 @Injectable()
 export class ExecuteSaleUseCase {
@@ -17,13 +19,21 @@ export class ExecuteSaleUseCase {
     private readonly saleRepository: SaleRepository,
     private readonly productRepository: ProductRepository,
     private readonly cashierRepository: CashierRepository,
+    private readonly userRepository: UserRepository,
+    private readonly customerRepository: CustomerRepository,
     private readonly registerStockMovementUseCase: RegisterStockMovementUseCase,
   ) {}
 
   async execute(dto: CreateSaleDto): Promise<SaleEntity> {
-    // 1. Check active cashier session
+    // 1. Check user
+    const user = await this.userRepository.findByUuid(dto.userId);
+    if (!user) {
+      throw new NotFoundException(`User with UUID ${dto.userId} not found`);
+    }
+
+    // 2. Check active cashier session
     const activeSession = await this.cashierRepository.findActiveSession(
-      dto.userId,
+      user.id,
     );
     if (!activeSession) {
       throw new BadRequestException(
@@ -31,9 +41,21 @@ export class ExecuteSaleUseCase {
       );
     }
 
-    // 2. Validate products and stock
+    // 3. Check customer if provided
+    let customerId: bigint | null = null;
+    if (dto.customerId) {
+      const customer = await this.customerRepository.findByUuid(dto.customerId);
+      if (!customer) {
+        throw new NotFoundException(
+          `Customer with UUID ${dto.customerId} not found`,
+        );
+      }
+      customerId = customer.id;
+    }
+
+    // 4. Validate products and stock
     const saleItems: {
-      productUuid: string;
+      productId: bigint;
       quantity: number;
       price: number;
     }[] = [];
@@ -53,27 +75,27 @@ export class ExecuteSaleUseCase {
       }
 
       saleItems.push({
-        productUuid: item.productId,
+        productId: product.id,
         quantity: item.quantity,
         price: product.salePrice,
       });
       totalValue += product.salePrice * item.quantity;
     }
 
-    // 3. Create Sale
+    // 5. Create Sale
     const sale = await this.saleRepository.create({
-      customerUuid: dto.customerId ?? null,
-      userUuid: dto.userId,
-      cashierSessionUuid: activeSession.uuid,
+      customerId,
+      userId: user.id,
+      cashierSessionId: activeSession.id,
       totalValue,
       items: saleItems,
       payments: dto.payments,
     });
 
-    // 4. Update Stock (Register Stock Movement)
+    // 6. Update Stock (Register Stock Movement)
     for (const item of dto.items) {
       await this.registerStockMovementUseCase.execute({
-        productId: item.productId,
+        productId: item.productId, // UseCase finds by UUID
         type: StockMovementType.OUT,
         quantity: item.quantity,
         reason: `Sale ${sale.uuid}`,

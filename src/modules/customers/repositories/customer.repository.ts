@@ -3,7 +3,6 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CustomerEntity } from '../entities/customer.entity';
 import { CreateCustomerDto } from '../dto/create-customer.dto';
 import { UpdateCustomerDto } from '../dto/update-customer.dto';
-import { generateUuidV7 } from '../../../common/utils/uuid.util';
 
 @Injectable()
 export class CustomerRepository {
@@ -11,10 +10,7 @@ export class CustomerRepository {
 
   async create(data: CreateCustomerDto): Promise<CustomerEntity> {
     const customer = await this.prisma.customer.create({
-      data: {
-        ...data,
-        uuid: generateUuidV7(),
-      },
+      data,
     });
     return new CustomerEntity({
       ...customer,
@@ -37,6 +33,20 @@ export class CustomerRepository {
           address: c.address ?? undefined,
         }),
     );
+  }
+
+  async findById(id: bigint): Promise<CustomerEntity | null> {
+    const customer = await this.prisma.customer.findUnique({
+      where: { id, deletedAt: null },
+    });
+    return customer
+      ? new CustomerEntity({
+          ...customer,
+          phone: customer.phone ?? undefined,
+          cpf: customer.cpf ?? undefined,
+          address: customer.address ?? undefined,
+        })
+      : null;
   }
 
   async findByUuid(uuid: string): Promise<CustomerEntity | null> {

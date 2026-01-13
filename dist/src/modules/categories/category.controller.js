@@ -21,7 +21,8 @@ const update_category_use_case_1 = require("./use-cases/update-category.use-case
 const delete_category_use_case_1 = require("./use-cases/delete-category.use-case");
 const create_category_dto_1 = require("./dto/create-category.dto");
 const update_category_dto_1 = require("./dto/update-category.dto");
-const hateoas_util_1 = require("../../common/utils/hateoas.util");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const category_mapper_1 = require("./mappers/category.mapper");
 let CategoryController = class CategoryController {
     createCategoryUseCase;
     findAllCategoriesUseCase;
@@ -37,37 +38,22 @@ let CategoryController = class CategoryController {
     }
     async create(createCategoryDto) {
         const category = await this.createCategoryUseCase.execute(createCategoryDto);
-        return hateoas_util_1.HateoasUtil.format(category, [
-            { rel: 'self', method: 'GET', href: `/categories/${category.uuid}` },
-            { rel: 'update', method: 'PUT', href: `/categories/${category.uuid}` },
-            { rel: 'delete', method: 'DELETE', href: `/categories/${category.uuid}` },
-            { rel: 'all', method: 'GET', href: '/categories' },
-        ]);
+        return category_mapper_1.CategoryMapper.toResponse(category);
     }
     async findAll() {
         const categories = await this.findAllCategoriesUseCase.execute();
-        return hateoas_util_1.HateoasUtil.formatCollection(categories.map((category) => hateoas_util_1.HateoasUtil.format(category, [
-            { rel: 'self', method: 'GET', href: `/categories/${category.uuid}` },
-        ])), [{ rel: 'create', method: 'POST', href: '/categories' }]);
+        return category_mapper_1.CategoryMapper.toCollectionResponse(categories);
     }
     async findOne(uuid) {
         const category = await this.findCategoryByUuidUseCase.execute(uuid);
-        return hateoas_util_1.HateoasUtil.format(category, [
-            { rel: 'self', method: 'GET', href: `/categories/${category.uuid}` },
-            { rel: 'update', method: 'PUT', href: `/categories/${category.uuid}` },
-            { rel: 'delete', method: 'DELETE', href: `/categories/${category.uuid}` },
-            { rel: 'all', method: 'GET', href: '/categories' },
-        ]);
+        return category_mapper_1.CategoryMapper.toResponse(category);
     }
     async update(uuid, updateCategoryDto) {
         const category = await this.updateCategoryUseCase.execute(uuid, updateCategoryDto);
-        return hateoas_util_1.HateoasUtil.format(category, [
-            { rel: 'self', method: 'GET', href: `/categories/${category.uuid}` },
-            { rel: 'all', method: 'GET', href: '/categories' },
-        ]);
+        return category_mapper_1.CategoryMapper.toResponse(category);
     }
     async remove(uuid) {
-        await this.deleteCategoryUseCase.execute(uuid);
+        return this.deleteCategoryUseCase.execute(uuid);
     }
 };
 exports.CategoryController = CategoryController;
@@ -108,6 +94,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CategoryController.prototype, "remove", null);
 exports.CategoryController = CategoryController = __decorate([
+    (0, roles_decorator_1.Roles)('ADMIN', 'OPERATOR'),
     (0, common_1.Controller)('categories'),
     __metadata("design:paramtypes", [create_category_use_case_1.CreateCategoryUseCase,
         find_all_categories_use_case_1.FindAllCategoriesUseCase,

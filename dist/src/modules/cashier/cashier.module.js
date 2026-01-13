@@ -12,11 +12,14 @@ const cashier_controller_1 = require("./cashier.controller");
 const cashier_repository_1 = require("./repositories/cashier.repository");
 const open_cashier_use_case_1 = require("./use-cases/open-cashier.use-case");
 const close_cashier_use_case_1 = require("./use-cases/close-cashier.use-case");
+const prisma_module_1 = require("../../common/prisma/prisma.module");
+const users_module_1 = require("../users/users.module");
 let CashierModule = class CashierModule {
 };
 exports.CashierModule = CashierModule;
 exports.CashierModule = CashierModule = __decorate([
     (0, common_1.Module)({
+        imports: [prisma_module_1.PrismaModule, users_module_1.UsersModule],
         controllers: [cashier_controller_1.CashierController],
         providers: [cashier_repository_1.CashierRepository, open_cashier_use_case_1.OpenCashierUseCase, close_cashier_use_case_1.CloseCashierUseCase],
         exports: [cashier_repository_1.CashierRepository],

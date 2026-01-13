@@ -5,41 +5,35 @@ import {
   SaleItemEntity,
   SalePaymentEntity,
 } from '../entities/sale.entity';
-import { generateUuidV7 } from '../../../common/utils/uuid.util';
 
 @Injectable()
 export class SaleRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: {
-    customerUuid: string | null;
-    userUuid: string;
-    cashierSessionUuid: string;
-    items: { productUuid: string; quantity: number; price: number }[];
+    customerId: bigint | null;
+    userId: bigint;
+    cashierSessionId: bigint;
+    items: { productId: bigint; quantity: number; price: number }[];
     payments: { method: string; amount: number; installments?: number }[];
     totalValue: number;
   }): Promise<SaleEntity> {
     const sale = await this.prisma.sale.create({
       data: {
-        uuid: generateUuidV7(),
         totalValue: data.totalValue,
         status: 'OPEN',
-        customer: data.customerUuid
-          ? { connect: { uuid: data.customerUuid } }
-          : undefined,
-        user: { connect: { uuid: data.userUuid } },
-        cashierSession: { connect: { uuid: data.cashierSessionUuid } },
+        customerId: data.customerId,
+        userId: data.userId,
+        cashierSessionId: data.cashierSessionId,
         items: {
           create: data.items.map((item) => ({
-            uuid: generateUuidV7(),
-            product: { connect: { uuid: item.productUuid } },
+            productId: item.productId,
             quantity: item.quantity,
             price: item.price,
           })),
         },
         payments: {
           create: data.payments.map((payment) => ({
-            uuid: generateUuidV7(),
             method: payment.method,
             amount: payment.amount,
             installments: payment.installments,
@@ -56,13 +50,13 @@ export class SaleRepository {
       ...sale,
       customerId: sale.customerId ?? undefined,
       status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
-      items: sale.items.map((i) => new SaleItemEntity(i)),
+      items: sale.items.map((item) => new SaleItemEntity(item)),
       payments: sale.payments.map(
-        (p) =>
+        (payment) =>
           new SalePaymentEntity({
-            ...p,
-            installments: p.installments ?? undefined,
-            method: p.method as
+            ...payment,
+            installments: payment.installments ?? undefined,
+            method: payment.method as
               | 'CASH'
               | 'CREDIT_CARD'
               | 'DEBIT_CARD'
@@ -80,18 +74,18 @@ export class SaleRepository {
       orderBy: { createdAt: 'desc' },
     });
     return sales.map(
-      (s) =>
+      (sale) =>
         new SaleEntity({
-          ...s,
-          customerId: s.customerId ?? undefined,
-          status: s.status as 'OPEN' | 'PAID' | 'CANCELED',
-          items: s.items.map((i) => new SaleItemEntity(i)),
-          payments: s.payments.map(
-            (p) =>
+          ...sale,
+          customerId: sale.customerId ?? undefined,
+          status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
+          items: sale.items.map((item) => new SaleItemEntity(item)),
+          payments: sale.payments.map(
+            (payment) =>
               new SalePaymentEntity({
-                ...p,
-                installments: p.installments ?? undefined,
-                method: p.method as
+                ...payment,
+                installments: payment.installments ?? undefined,
+                method: payment.method as
                   | 'CASH'
                   | 'CREDIT_CARD'
                   | 'DEBIT_CARD'
@@ -106,20 +100,20 @@ export class SaleRepository {
   async findByUuid(uuid: string): Promise<SaleEntity | null> {
     const sale = await this.prisma.sale.findUnique({
       where: { uuid, deletedAt: null },
-      include: { items: true, payments: true },
+      include: { items: { include: { product: true } }, payments: true },
     });
     if (!sale) return null;
     return new SaleEntity({
       ...sale,
       customerId: sale.customerId ?? undefined,
       status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
-      items: sale.items.map((i) => new SaleItemEntity(i)),
+      items: sale.items.map((item) => new SaleItemEntity(item)),
       payments: sale.payments.map(
-        (p) =>
+        (payment) =>
           new SalePaymentEntity({
-            ...p,
-            installments: p.installments ?? undefined,
-            method: p.method as
+            ...payment,
+            installments: payment.installments ?? undefined,
+            method: payment.method as
               | 'CASH'
               | 'CREDIT_CARD'
               | 'DEBIT_CARD'

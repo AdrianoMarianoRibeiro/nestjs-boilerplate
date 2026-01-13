@@ -3,7 +3,6 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { ProductEntity } from '../entities/product.entity';
 import { CreateProductDto } from '../dto/create-product.dto';
 import { UpdateProductDto } from '../dto/update-product.dto';
-import { generateUuidV7 } from '../../../common/utils/uuid.util';
 
 @Injectable()
 export class ProductRepository {
@@ -13,7 +12,6 @@ export class ProductRepository {
     const product = await this.prisma.product.create({
       data: {
         ...data,
-        uuid: generateUuidV7(),
         categoryId: BigInt(data.categoryId),
       },
     });
@@ -38,6 +36,20 @@ export class ProductRepository {
           status: p.status as 'ACTIVE' | 'INACTIVE',
         }),
     );
+  }
+
+  async findById(id: bigint): Promise<ProductEntity | null> {
+    const product = await this.prisma.product.findUnique({
+      where: { id, deletedAt: null },
+    });
+    return product
+      ? new ProductEntity({
+          ...product,
+          internalCode: product.internalCode ?? undefined,
+          barcode: product.barcode ?? undefined,
+          status: product.status as 'ACTIVE' | 'INACTIVE',
+        })
+      : null;
   }
 
   async findByUuid(uuid: string): Promise<ProductEntity | null> {

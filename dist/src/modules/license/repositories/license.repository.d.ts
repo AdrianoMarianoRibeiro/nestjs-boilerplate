@@ -6,8 +6,7 @@ export declare class LicenseRepository {
     activate(data: {
         key: string;
         validityInDays: number;
+        expiresAt: Date;
     }): Promise<LicenseEntity>;
     findLatest(): Promise<LicenseEntity | null>;
-    findByUuid(uuid: string): Promise<LicenseEntity | null>;
-    delete(uuid: string): Promise<void>;
 }

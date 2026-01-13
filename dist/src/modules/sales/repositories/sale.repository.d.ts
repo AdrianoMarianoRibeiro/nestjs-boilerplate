@@ -4,11 +4,11 @@ export declare class SaleRepository {
     private readonly prisma;
     constructor(prisma: PrismaService);
     create(data: {
-        customerUuid: string | null;
-        userUuid: string;
-        cashierSessionUuid: string;
+        customerId: bigint | null;
+        userId: bigint;
+        cashierSessionId: bigint;
         items: {
-            productUuid: string;
+            productId: bigint;
             quantity: number;
             price: number;
         }[];

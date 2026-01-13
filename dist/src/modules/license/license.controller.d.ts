@@ -5,6 +5,6 @@ export declare class LicenseController {
     private readonly activateLicenseUseCase;
     private readonly licenseRepository;
     constructor(activateLicenseUseCase: ActivateLicenseUseCase, licenseRepository: LicenseRepository);
-    activate(dto: ActivateLicenseDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/license.entity").LicenseEntity>>;
+    activate(activateLicenseDto: ActivateLicenseDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/license.entity").LicenseEntity>>;
     getStatus(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/license.entity").LicenseEntity> | null>;
 }

@@ -16,8 +16,10 @@ import { UpdateCustomerUseCase } from './use-cases/update-customer.use-case';
 import { DeleteCustomerUseCase } from './use-cases/delete-customer.use-case';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
-import { HateoasUtil } from '../../common/utils/hateoas.util';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { CustomerMapper } from './mappers/customer.mapper';
 
+@Roles('ADMIN', 'OPERATOR')
 @Controller('customers')
 export class CustomerController {
   constructor(
@@ -32,30 +34,19 @@ export class CustomerController {
   async create(@Body() createCustomerDto: CreateCustomerDto) {
     const customer =
       await this.createCustomerUseCase.execute(createCustomerDto);
-    return HateoasUtil.format(customer, [
-      { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
-      { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
-      { rel: 'delete', href: `/customers/${customer.uuid}`, method: 'DELETE' },
-    ]);
+    return CustomerMapper.toResponse(customer);
   }
 
   @Get()
   async findAll() {
     const customers = await this.findAllCustomersUseCase.execute();
-    return HateoasUtil.formatCollection(customers, [
-      { rel: 'self', href: '/customers', method: 'GET' },
-      { rel: 'create', href: '/customers', method: 'POST' },
-    ]);
+    return CustomerMapper.toCollectionResponse(customers);
   }
 
   @Get(':uuid')
   async findOne(@Param('uuid') uuid: string) {
     const customer = await this.findCustomerByUuidUseCase.execute(uuid);
-    return HateoasUtil.format(customer, [
-      { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
-      { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
-      { rel: 'delete', href: `/customers/${customer.uuid}`, method: 'DELETE' },
-    ]);
+    return CustomerMapper.toResponse(customer);
   }
 
   @Put(':uuid')
@@ -67,11 +58,7 @@ export class CustomerController {
       uuid,
       updateCustomerDto,
     );
-    return HateoasUtil.format(customer, [
-      { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
-      { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
-      { rel: 'delete', href: `/customers/${customer.uuid}`, method: 'DELETE' },
-    ]);
+    return CustomerMapper.toResponse(customer);
   }
 
   @Delete(':uuid')

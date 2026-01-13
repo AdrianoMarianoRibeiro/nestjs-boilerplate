@@ -3,7 +3,6 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { UserEntity } from '../entities/user.entity';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
-import { generateUuidV7 } from '../../../common/utils/uuid.util';
 
 @Injectable()
 export class UserRepository {
@@ -13,45 +12,118 @@ export class UserRepository {
     const user = await this.prisma.user.create({
       data: {
         ...data,
-        uuid: generateUuidV7(),
+        roles: {
+          create: {
+            role: {
+              connect: { name: 'OPERATOR' },
+            },
+          },
+        },
+      },
+      include: {
+        roles: {
+          include: {
+            role: true,
+          },
+        },
       },
     });
-    return new UserEntity({ ...user, role: user.role as 'ADMIN' | 'OPERATOR' });
+    return new UserEntity(user as any);
   }
 
   async findAll(): Promise<UserEntity[]> {
     const users = await this.prisma.user.findMany({
       where: { deletedAt: null },
+      include: {
+        roles: {
+          include: {
+            role: true,
+          },
+        },
+      },
     });
-    return users.map(
-      (u) => new UserEntity({ ...u, role: u.role as 'ADMIN' | 'OPERATOR' }),
-    );
+    return users.map((user) => new UserEntity(user as any));
+  }
+
+  async findById(id: bigint): Promise<UserEntity | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id, deletedAt: null },
+      include: {
+        roles: {
+          include: {
+            role: {
+              include: {
+                permissions: {
+                  include: {
+                    permission: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    return user ? new UserEntity(user as any) : null;
   }
 
   async findByUuid(uuid: string): Promise<UserEntity | null> {
     const user = await this.prisma.user.findUnique({
       where: { uuid, deletedAt: null },
+      include: {
+        roles: {
+          include: {
+            role: {
+              include: {
+                permissions: {
+                  include: {
+                    permission: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     });
-    return user
-      ? new UserEntity({ ...user, role: user.role as 'ADMIN' | 'OPERATOR' })
-      : null;
+    return user ? new UserEntity(user as any) : null;
   }
 
   async findByLogin(login: string): Promise<UserEntity | null> {
     const user = await this.prisma.user.findUnique({
       where: { login, deletedAt: null },
+      include: {
+        roles: {
+          include: {
+            role: {
+              include: {
+                permissions: {
+                  include: {
+                    permission: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     });
-    return user
-      ? new UserEntity({ ...user, role: user.role as 'ADMIN' | 'OPERATOR' })
-      : null;
+    return user ? new UserEntity(user as any) : null;
   }
 
   async update(uuid: string, data: UpdateUserDto): Promise<UserEntity> {
     const user = await this.prisma.user.update({
       where: { uuid, deletedAt: null },
       data,
+      include: {
+        roles: {
+          include: {
+            role: true,
+          },
+        },
+      },
     });
-    return new UserEntity({ ...user, role: user.role as 'ADMIN' | 'OPERATOR' });
+    return new UserEntity(user as any);
   }
 
   async delete(uuid: string): Promise<void> {

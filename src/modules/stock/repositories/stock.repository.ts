@@ -1,26 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { StockMovementEntity } from '../entities/stock-movement.entity';
-import { generateUuidV7 } from '../../../common/utils/uuid.util';
 
 @Injectable()
 export class StockRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: {
-    productId: string;
+    productId: bigint;
     type: 'IN' | 'OUT';
     quantity: number;
     reason?: string;
   }): Promise<StockMovementEntity> {
     const movement = await this.prisma.stockMovement.create({
-      data: {
-        productId: BigInt(data.productId),
-        type: data.type,
-        quantity: data.quantity,
-        reason: data.reason,
-        uuid: generateUuidV7(),
-      },
+      data,
     });
     return new StockMovementEntity({
       ...movement,

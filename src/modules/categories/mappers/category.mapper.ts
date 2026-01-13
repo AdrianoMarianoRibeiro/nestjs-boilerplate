@@ -1,0 +1,24 @@
+import { CategoryEntity } from '../entities/category.entity';
+import { HateoasUtil } from '../../../common/utils/hateoas.util';
+
+export abstract class CategoryMapper {
+  static toResponse(category: CategoryEntity) {
+    return HateoasUtil.format(category, [
+      { rel: 'self', method: 'GET', href: `/categories/${category.uuid}` },
+      { rel: 'update', method: 'PUT', href: `/categories/${category.uuid}` },
+      { rel: 'delete', method: 'DELETE', href: `/categories/${category.uuid}` },
+      { rel: 'all', method: 'GET', href: '/categories' },
+    ]);
+  }
+
+  static toCollectionResponse(categories: CategoryEntity[]) {
+    const items = categories.map((category) =>
+      HateoasUtil.format(category, [
+        { rel: 'self', method: 'GET', href: `/categories/${category.uuid}` },
+      ]),
+    );
+    return HateoasUtil.formatCollection(items, [
+      { rel: 'create', method: 'POST', href: '/categories' },
+    ]);
+  }
+}

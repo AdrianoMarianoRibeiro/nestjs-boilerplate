@@ -22,7 +22,14 @@
 - **Nomenclatura Estrita**:
   - Repositórios: `*Repository`
   - Serviços: `*Service`
+    - Somente para serviços externos usar `*Service`, para serviços internos usar `*UseCase`.
   - Casos de Uso: `*UseCase`
+    - Sempre criar um useCase para cada operação.
+  - Mappers: `*Mapper`
+    - Sempre criar um mapper para cada operação para mapear o retorno do useCase para o controller.
   - Interfaces: `I*`
   - Controladores: `*Controller`
 - **Tipagem Forte**: Uso extensivo de interfaces e tipos TypeScript para garantir segurança em tempo de desenvolvimento.
+- **JWT**: Autenticação e autorização de usuários.
+- **Best Practice Fortemente**:
+  - Usar nome de variáveis e funções que sejam autoexplicativas e sigam as melhores práticas de programação em um for permissions as permission, nunca usar: permissions as p.

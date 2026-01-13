@@ -1,22 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CashierSessionEntity } from '../entities/cashier-session.entity';
-import { generateUuidV7 } from '../../../common/utils/uuid.util';
 
 @Injectable()
 export class CashierRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: {
-    userUuid: string;
+    userId: bigint;
     openingBalance: number;
   }): Promise<CashierSessionEntity> {
     const session = await this.prisma.cashierSession.create({
       data: {
-        user: { connect: { uuid: data.userUuid } },
+        userId: data.userId,
         openingBalance: data.openingBalance,
         status: 'OPEN',
-        uuid: generateUuidV7(),
       },
     });
     return new CashierSessionEntity({
@@ -28,6 +26,26 @@ export class CashierRepository {
   }
 
   async findActiveSession(
+    userId: bigint,
+  ): Promise<CashierSessionEntity | null> {
+    const session = await this.prisma.cashierSession.findFirst({
+      where: {
+        userId,
+        closedAt: null,
+        deletedAt: null,
+      },
+    });
+    return session
+      ? new CashierSessionEntity({
+          ...session,
+          closingBalance: session.closingBalance ?? undefined,
+          closedAt: session.closedAt ?? undefined,
+          status: session.status as 'OPEN' | 'CLOSED',
+        })
+      : null;
+  }
+
+  async findActiveSessionByUserUuid(
     userUuid: string,
   ): Promise<CashierSessionEntity | null> {
     const session = await this.prisma.cashierSession.findFirst({
@@ -36,6 +54,7 @@ export class CashierRepository {
         closedAt: null,
         deletedAt: null,
       },
+      include: { user: true },
     });
     return session
       ? new CashierSessionEntity({

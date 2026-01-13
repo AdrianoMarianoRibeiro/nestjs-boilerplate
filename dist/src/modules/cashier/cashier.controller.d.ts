@@ -8,8 +8,7 @@ export declare class CashierController {
     private readonly closeCashierUseCase;
     private readonly cashierRepository;
     constructor(openCashierUseCase: OpenCashierUseCase, closeCashierUseCase: CloseCashierUseCase, cashierRepository: CashierRepository);
-    open(dto: OpenCashierSessionDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/cashier-session.entity").CashierSessionEntity>>;
-    close(uuid: string, dto: CloseCashierSessionDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/cashier-session.entity").CashierSessionEntity>>;
-    findActive(userUuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/cashier-session.entity").CashierSessionEntity> | null>;
+    open(openCashierSessionDto: OpenCashierSessionDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/cashier-session.entity").CashierSessionEntity>>;
+    close(uuid: string, closeCashierSessionDto: CloseCashierSessionDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/cashier-session.entity").CashierSessionEntity>>;
     findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/cashier-session.entity").CashierSessionEntity> | null>;
 }

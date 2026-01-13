@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  engineType = "binary"
 }
 
 datasource db {
@@ -12,14 +13,39 @@ model User {
   name      String
   login     String           @unique @db.VarChar(256)
   password  String
-  role      String // "ADMIN" | "OPERATOR"
+  roles     UserRole[]
   sessions  CashierSession[]
   sales     Sale[]
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   @@map("users")
+}
+
+model Role {
+  id          BigInt       @id @default(autoincrement())
+  uuid        String       @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name        String       @unique @db.VarChar(256)
+  permissions RolePermission[]
+  users       UserRole[]
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  deletedAt   DateTime?        @map("deleted_at")
+
+  @@map("roles")
+}
+
+model Permission {
+  id        BigInt   @id @default(autoincrement())
+  uuid      String   @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String   @unique @db.VarChar(256)
+  roles     RolePermission[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("permissions")
 }
 
 model Customer {
@@ -30,11 +56,31 @@ model Customer {
   cpf       String?   @unique @db.VarChar(256)
   address   String?   @db.VarChar(256)
   sales     Sale[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   @@map("customers")
+}
+
+model UserRole {
+  userId BigInt @map("user_id")
+  roleId BigInt @map("role_id")
+  user   User   @relation(fields: [userId], references: [id])
+  role   Role   @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+  @@map("roles_users")
+}
+
+model RolePermission {
+  roleId       BigInt     @map("role_id")
+  permissionId BigInt     @map("permission_id")
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+  @@map("permissions_roles")
 }
 
 model Category {
@@ -42,9 +88,9 @@ model Category {
   uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
   name      String    @unique @db.VarChar(256)
   products  Product[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   @@map("categories")
 }
@@ -53,19 +99,20 @@ model Product {
   id            BigInt          @id @default(autoincrement())
   uuid          String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
   name          String          @db.VarChar(256)
-  salePrice     Float
-  costPrice     Float
-  status        String          @default("ACTIVE") @db.VarChar(256) // "ACTIVE" | "INACTIVE"
-  categoryId    BigInt
+  salePrice     Float           @map("sale_price")
+  costPrice     Float           @map("cost_price")
+  status        String          @default("ACTIVE") @db.VarChar(256) @map("status") // "ACTIVE" | "INACTIVE"
+  categoryId    BigInt          @map("category_id")
   category      Category        @relation(fields: [categoryId], references: [id])
-  stockQuantity Int             @default(0)
-  internalCode  String?         @unique @db.VarChar(256)
+  stockQuantity Int             @default(0) @map("stock_quantity")
+  internalCode  String?         @unique @db.VarChar(256) @map("internal_code")
   barcode       String?         @unique @db.VarChar(256)
   movements     StockMovement[]
   saleItems     SaleItem[]
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  deletedAt     DateTime?
+  files         FileProduct[]
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  deletedAt     DateTime?       @map("deleted_at")
 
   @@map("products")
 }
@@ -73,14 +120,14 @@ model Product {
 model StockMovement {
   id        BigInt    @id @default(autoincrement())
   uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  productId BigInt
+  productId BigInt    @map("product_id")
   product   Product   @relation(fields: [productId], references: [id])
   type      String    @db.VarChar(256) // "IN" | "OUT"
   quantity  Int
   reason    String?   @db.VarChar(256)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   @@map("stock_movements")
 }
@@ -88,17 +135,17 @@ model StockMovement {
 model CashierSession {
   id             BigInt    @id @default(autoincrement())
   uuid           String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId         BigInt
+  userId         BigInt    @map("user_id")
   user           User      @relation(fields: [userId], references: [id])
-  openingBalance Float
-  closingBalance Float?
-  status         String    @db.VarChar(256) // "OPEN" | "CLOSED"
-  openedAt       DateTime  @default(now())
-  closedAt       DateTime?
+  openingBalance Float     @map("opening_balance")
+  closingBalance Float?    @map("closing_balance")
+  status         String    @db.VarChar(256) @map("status") // "OPEN" | "CLOSED"
+  openedAt       DateTime  @default(now()) @map("opened_at")
+  closedAt       DateTime? @map("closed_at")
   sales          Sale[]
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-  deletedAt      DateTime?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
 
   @@map("cashier_sessions")
 }
@@ -106,19 +153,19 @@ model CashierSession {
 model Sale {
   id               BigInt         @id @default(autoincrement())
   uuid             String         @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  customerId       BigInt?
+  customerId       BigInt?        @map("customer_id")
   customer         Customer?      @relation(fields: [customerId], references: [id])
-  userId           BigInt
+  userId           BigInt         @map("user_id")
   user             User           @relation(fields: [userId], references: [id])
-  cashierSessionId BigInt
+  cashierSessionId BigInt         @map("cashier_session_id")
   cashierSession   CashierSession @relation(fields: [cashierSessionId], references: [id])
-  totalValue       Float
+  totalValue       Float          @map("total_value")
   status           String         @default("OPEN") @db.VarChar(256) // "OPEN" | "PAID" | "CANCELED"
   items            SaleItem[]
   payments         SalePayment[]
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  deletedAt        DateTime?
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  deletedAt        DateTime?      @map("deleted_at")
 
   @@map("sales")
 }
@@ -126,15 +173,15 @@ model Sale {
 model SaleItem {
   id        BigInt    @id @default(autoincrement())
   uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  saleId    BigInt
+  saleId    BigInt    @map("sale_id")
   sale      Sale      @relation(fields: [saleId], references: [id])
-  productId BigInt
+  productId BigInt    @map("product_id")
   product   Product   @relation(fields: [productId], references: [id])
   quantity  Int
   price     Float
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   @@map("sale_items")
 }
@@ -142,14 +189,14 @@ model SaleItem {
 model SalePayment {
   id           BigInt    @id @default(autoincrement())
   uuid         String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  saleId       BigInt
+  saleId       BigInt    @map("sale_id")
   sale         Sale      @relation(fields: [saleId], references: [id])
   method       String    @db.VarChar(256) // "CASH" | "CREDIT_CARD" | "DEBIT_CARD" | "PIX" | "TERM"
   amount       Float
   installments Int?      @default(1)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  deletedAt    DateTime?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
 
   @@map("sale_payments")
 }
@@ -158,12 +205,24 @@ model License {
   id             BigInt    @id @default(autoincrement())
   uuid           String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
   key            String    @unique @db.VarChar(256)
-  validityInDays Int
-  expiresAt      DateTime
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-  deletedAt      DateTime?
+  validityInDays Int      @map("validity_in_days")
+  expiresAt      DateTime @map("expires_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
 
   @@map("licenses")
 }
 
+model FileProduct {
+  id        BigInt   @id @default(autoincrement())
+  uuid      String   @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  path      String   @db.VarChar(400)
+  productId BigInt   @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("file_products")
+}

@@ -13,7 +13,6 @@ exports.ProductRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const product_entity_1 = require("../entities/product.entity");
-const uuid_util_1 = require("../../../common/utils/uuid.util");
 let ProductRepository = class ProductRepository {
     prisma;
     constructor(prisma) {
@@ -23,7 +22,6 @@ let ProductRepository = class ProductRepository {
         const product = await this.prisma.product.create({
             data: {
                 ...data,
-                uuid: (0, uuid_util_1.generateUuidV7)(),
                 categoryId: BigInt(data.categoryId),
             },
         });
@@ -44,6 +42,19 @@ let ProductRepository = class ProductRepository {
             barcode: p.barcode ?? undefined,
             status: p.status,
         }));
+    }
+    async findById(id) {
+        const product = await this.prisma.product.findUnique({
+            where: { id, deletedAt: null },
+        });
+        return product
+            ? new product_entity_1.ProductEntity({
+                ...product,
+                internalCode: product.internalCode ?? undefined,
+                barcode: product.barcode ?? undefined,
+                status: product.status,
+            })
+            : null;
     }
     async findByUuid(uuid) {
         const product = await this.prisma.product.findUnique({

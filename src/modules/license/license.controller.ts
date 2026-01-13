@@ -2,8 +2,11 @@ import { Controller, Post, Body, Get } from '@nestjs/common';
 import { ActivateLicenseUseCase } from './use-cases/activate-license.use-case';
 import { ActivateLicenseDto } from './dto/activate-license.dto';
 import { LicenseRepository } from './repositories/license.repository';
-import { HateoasUtil } from '../../common/utils/hateoas.util';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { Public } from '../../common/decorators/public.decorator';
+import { LicenseMapper } from './mappers/license.mapper';
 
+@Roles('ADMIN')
 @Controller('license')
 export class LicenseController {
   constructor(
@@ -11,21 +14,18 @@ export class LicenseController {
     private readonly licenseRepository: LicenseRepository,
   ) {}
 
+  @Public()
   @Post('activate')
-  async activate(@Body() dto: ActivateLicenseDto) {
-    const license = await this.activateLicenseUseCase.execute(dto);
-    return HateoasUtil.format(license, [
-      { rel: 'self', method: 'GET', href: '/license/status' },
-    ]);
+  async activate(@Body() activateLicenseDto: ActivateLicenseDto) {
+    const license =
+      await this.activateLicenseUseCase.execute(activateLicenseDto);
+    return LicenseMapper.toResponse(license);
   }
 
   @Get('status')
   async getStatus() {
     const license = await this.licenseRepository.findLatest();
     if (!license) return null;
-    return HateoasUtil.format(license, [
-      { rel: 'self', method: 'GET', href: '/license/status' },
-      { rel: 'activate', method: 'POST', href: '/license/activate' },
-    ]);
+    return LicenseMapper.toResponse(license);
   }
 }

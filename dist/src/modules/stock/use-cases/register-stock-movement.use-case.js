@@ -27,13 +27,13 @@ let RegisterStockMovementUseCase = class RegisterStockMovementUseCase {
             throw new common_1.NotFoundException(`Product with UUID ${dto.productId} not found`);
         }
         const movement = await this.stockRepository.create({
-            productId: dto.productId,
+            productId: product.id,
             type: dto.type,
             quantity: dto.quantity,
             reason: dto.reason,
         });
         const quantityUpdate = dto.type === create_stock_movement_dto_1.StockMovementType.IN ? dto.quantity : -dto.quantity;
-        await this.productRepository.updateStock(dto.productId, quantityUpdate);
+        await this.productRepository.updateStock(product.uuid, quantityUpdate);
         return movement;
     }
 };

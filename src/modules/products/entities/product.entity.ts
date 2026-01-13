@@ -1,4 +1,5 @@
 import { BaseEntity } from '../../../common/entities/base.entity';
+import { FileProductEntity } from './file-product.entity';
 
 export class ProductEntity extends BaseEntity {
   name: string;
@@ -9,6 +10,7 @@ export class ProductEntity extends BaseEntity {
   stockQuantity: number;
   internalCode?: string;
   barcode?: string;
+  files?: FileProductEntity[];
 
   constructor(partial: Partial<ProductEntity>) {
     super(partial);

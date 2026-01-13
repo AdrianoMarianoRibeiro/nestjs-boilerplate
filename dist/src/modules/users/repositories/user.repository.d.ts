@@ -7,6 +7,7 @@ export declare class UserRepository {
     constructor(prisma: PrismaService);
     create(data: CreateUserDto): Promise<UserEntity>;
     findAll(): Promise<UserEntity[]>;
+    findById(id: bigint): Promise<UserEntity | null>;
     findByUuid(uuid: string): Promise<UserEntity | null>;
     findByLogin(login: string): Promise<UserEntity | null>;
     update(uuid: string, data: UpdateUserDto): Promise<UserEntity>;

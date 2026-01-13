@@ -23,7 +23,7 @@ export class RegisterStockMovementUseCase {
     }
 
     const movement = await this.stockRepository.create({
-      productId: dto.productId,
+      productId: product.id,
       type: dto.type as 'IN' | 'OUT',
       quantity: dto.quantity,
       reason: dto.reason,
@@ -31,7 +31,7 @@ export class RegisterStockMovementUseCase {
 
     const quantityUpdate =
       dto.type === StockMovementType.IN ? dto.quantity : -dto.quantity;
-    await this.productRepository.updateStock(dto.productId, quantityUpdate);
+    await this.productRepository.updateStock(product.uuid, quantityUpdate);
 
     return movement;
   }

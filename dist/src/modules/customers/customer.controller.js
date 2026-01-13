@@ -21,7 +21,8 @@ const update_customer_use_case_1 = require("./use-cases/update-customer.use-case
 const delete_customer_use_case_1 = require("./use-cases/delete-customer.use-case");
 const create_customer_dto_1 = require("./dto/create-customer.dto");
 const update_customer_dto_1 = require("./dto/update-customer.dto");
-const hateoas_util_1 = require("../../common/utils/hateoas.util");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const customer_mapper_1 = require("./mappers/customer.mapper");
 let CustomerController = class CustomerController {
     createCustomerUseCase;
     findAllCustomersUseCase;
@@ -37,34 +38,19 @@ let CustomerController = class CustomerController {
     }
     async create(createCustomerDto) {
         const customer = await this.createCustomerUseCase.execute(createCustomerDto);
-        return hateoas_util_1.HateoasUtil.format(customer, [
-            { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
-            { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
-            { rel: 'delete', href: `/customers/${customer.uuid}`, method: 'DELETE' },
-        ]);
+        return customer_mapper_1.CustomerMapper.toResponse(customer);
     }
     async findAll() {
         const customers = await this.findAllCustomersUseCase.execute();
-        return hateoas_util_1.HateoasUtil.formatCollection(customers, [
-            { rel: 'self', href: '/customers', method: 'GET' },
-            { rel: 'create', href: '/customers', method: 'POST' },
-        ]);
+        return customer_mapper_1.CustomerMapper.toCollectionResponse(customers);
     }
     async findOne(uuid) {
         const customer = await this.findCustomerByUuidUseCase.execute(uuid);
-        return hateoas_util_1.HateoasUtil.format(customer, [
-            { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
-            { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
-            { rel: 'delete', href: `/customers/${customer.uuid}`, method: 'DELETE' },
-        ]);
+        return customer_mapper_1.CustomerMapper.toResponse(customer);
     }
     async update(uuid, updateCustomerDto) {
         const customer = await this.updateCustomerUseCase.execute(uuid, updateCustomerDto);
-        return hateoas_util_1.HateoasUtil.format(customer, [
-            { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
-            { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
-            { rel: 'delete', href: `/customers/${customer.uuid}`, method: 'DELETE' },
-        ]);
+        return customer_mapper_1.CustomerMapper.toResponse(customer);
     }
     async remove(uuid) {
         return this.deleteCustomerUseCase.execute(uuid);
@@ -108,6 +94,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CustomerController.prototype, "remove", null);
 exports.CustomerController = CustomerController = __decorate([
+    (0, roles_decorator_1.Roles)('ADMIN', 'OPERATOR'),
     (0, common_1.Controller)('customers'),
     __metadata("design:paramtypes", [create_customer_use_case_1.CreateCustomerUseCase,
         find_all_customers_use_case_1.FindAllCustomersUseCase,

@@ -19,7 +19,8 @@ const generate_receipt_use_case_1 = require("./use-cases/generate-receipt.use-ca
 const find_sale_by_uuid_use_case_1 = require("./use-cases/find-sale-by-uuid.use-case");
 const create_sale_dto_1 = require("./dto/create-sale.dto");
 const sale_repository_1 = require("./repositories/sale.repository");
-const hateoas_util_1 = require("../../common/utils/hateoas.util");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const sale_mapper_1 = require("./mappers/sale.mapper");
 let SaleController = class SaleController {
     executeSaleUseCase;
     generateReceiptUseCase;
@@ -31,31 +32,20 @@ let SaleController = class SaleController {
         this.findSaleByUuidUseCase = findSaleByUuidUseCase;
         this.saleRepository = saleRepository;
     }
-    async execute(dto) {
-        const sale = await this.executeSaleUseCase.execute(dto);
-        return hateoas_util_1.HateoasUtil.format(sale, [
-            { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
-            { rel: 'receipt', method: 'GET', href: `/sales/${sale.uuid}/receipt` },
-            { rel: 'all', method: 'GET', href: '/sales' },
-        ]);
+    async execute(createSaleDto) {
+        const sale = await this.executeSaleUseCase.execute(createSaleDto);
+        return sale_mapper_1.SaleMapper.toResponse(sale);
     }
     async getReceipt(uuid) {
-        const receipt = await this.generateReceiptUseCase.execute(uuid);
-        return receipt;
+        return this.generateReceiptUseCase.execute(uuid);
     }
     async findAll() {
         const sales = await this.saleRepository.findAll();
-        return hateoas_util_1.HateoasUtil.formatCollection(sales.map((sale) => hateoas_util_1.HateoasUtil.format(sale, [
-            { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
-        ])), [{ rel: 'create', method: 'POST', href: '/sales' }]);
+        return sale_mapper_1.SaleMapper.toCollectionResponse(sales);
     }
     async findOne(uuid) {
         const sale = await this.findSaleByUuidUseCase.execute(uuid);
-        return hateoas_util_1.HateoasUtil.format(sale, [
-            { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
-            { rel: 'receipt', method: 'GET', href: `/sales/${sale.uuid}/receipt` },
-            { rel: 'all', method: 'GET', href: '/sales' },
-        ]);
+        return sale_mapper_1.SaleMapper.toResponse(sale);
     }
 };
 exports.SaleController = SaleController;
@@ -87,6 +77,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], SaleController.prototype, "findOne", null);
 exports.SaleController = SaleController = __decorate([
+    (0, roles_decorator_1.Roles)('ADMIN', 'OPERATOR'),
     (0, common_1.Controller)('sales'),
     __metadata("design:paramtypes", [execute_sale_use_case_1.ExecuteSaleUseCase,
         generate_receipt_use_case_1.GenerateReceiptUseCase,

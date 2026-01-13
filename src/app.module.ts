@@ -10,6 +10,9 @@ import { SaleModule } from './modules/sales/sale.module';
 import { LicenseModule } from './modules/license/license.module';
 import { APP_GUARD } from '@nestjs/core';
 import { LicenseGuard } from './common/guards/license.guard';
+import { AuthModule } from './modules/auth/auth.module';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -22,9 +25,18 @@ import { LicenseGuard } from './common/guards/license.guard';
     CashierModule,
     SaleModule,
     LicenseModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
     {
       provide: APP_GUARD,
       useClass: LicenseGuard,

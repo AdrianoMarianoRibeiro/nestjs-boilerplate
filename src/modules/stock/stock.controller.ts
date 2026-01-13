@@ -3,8 +3,10 @@ import { RegisterStockMovementUseCase } from './use-cases/register-stock-movemen
 import { FindStockMovementByUuidUseCase } from './use-cases/find-stock-movement-by-uuid.use-case';
 import { CreateStockMovementDto } from './dto/create-stock-movement.dto';
 import { StockRepository } from './repositories/stock.repository';
-import { HateoasUtil } from '../../common/utils/hateoas.util';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { StockMapper } from './mappers/stock.mapper';
 
+@Roles('ADMIN', 'OPERATOR')
 @Controller('stock')
 export class StockController {
   constructor(
@@ -14,45 +16,28 @@ export class StockController {
   ) {}
 
   @Post('movements')
-  async register(@Body() dto: CreateStockMovementDto) {
-    const movement = await this.registerStockMovementUseCase.execute(dto);
-    return HateoasUtil.format(movement, [
-      { rel: 'self', method: 'GET', href: `/stock/movements/${movement.uuid}` },
-      { rel: 'all', method: 'GET', href: '/stock/movements' },
-    ]);
+  async register(@Body() createStockMovementDto: CreateStockMovementDto) {
+    const movement = await this.registerStockMovementUseCase.execute(
+      createStockMovementDto,
+    );
+    return StockMapper.toResponse(movement);
   }
 
   @Get('movements')
   async findAll() {
     const movements = await this.stockRepository.findAll();
-    return HateoasUtil.formatCollection(
-      movements.map((m) =>
-        HateoasUtil.format(m, [
-          { rel: 'self', method: 'GET', href: `/stock/movements/${m.uuid}` },
-        ]),
-      ),
-      [{ rel: 'create', method: 'POST', href: '/stock/movements' }],
-    );
+    return StockMapper.toCollectionResponse(movements);
   }
 
   @Get('movements/:uuid')
   async findOne(@Param('uuid') uuid: string) {
     const movement = await this.findStockMovementByUuidUseCase.execute(uuid);
-    return HateoasUtil.format(movement, [
-      { rel: 'self', method: 'GET', href: `/stock/movements/${movement.uuid}` },
-    ]);
+    return StockMapper.toResponse(movement);
   }
 
   @Get('movements/product/:productUuid')
   async findByProduct(@Param('productUuid') productUuid: string) {
     const movements = await this.stockRepository.findByProductUuid(productUuid);
-    return HateoasUtil.formatCollection(
-      movements.map((m) =>
-        HateoasUtil.format(m, [
-          { rel: 'self', method: 'GET', href: `/stock/movements/${m.uuid}` },
-        ]),
-      ),
-      [{ rel: 'product', method: 'GET', href: `/products/${productUuid}` }],
-    );
+    return StockMapper.toProductMovementsResponse(movements, productUuid);
   }
 }

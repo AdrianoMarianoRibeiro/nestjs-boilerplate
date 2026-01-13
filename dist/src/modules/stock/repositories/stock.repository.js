@@ -13,7 +13,6 @@ exports.StockRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const stock_movement_entity_1 = require("../entities/stock-movement.entity");
-const uuid_util_1 = require("../../../common/utils/uuid.util");
 let StockRepository = class StockRepository {
     prisma;
     constructor(prisma) {
@@ -21,13 +20,7 @@ let StockRepository = class StockRepository {
     }
     async create(data) {
         const movement = await this.prisma.stockMovement.create({
-            data: {
-                productId: BigInt(data.productId),
-                type: data.type,
-                quantity: data.quantity,
-                reason: data.reason,
-                uuid: (0, uuid_util_1.generateUuidV7)(),
-            },
+            data,
         });
         return new stock_movement_entity_1.StockMovementEntity({
             ...movement,

@@ -17,12 +17,21 @@ const products_module_1 = require("../products/products.module");
 const cashier_module_1 = require("../cashier/cashier.module");
 const stock_module_1 = require("../stock/stock.module");
 const prisma_module_1 = require("../../common/prisma/prisma.module");
+const users_module_1 = require("../users/users.module");
+const customers_module_1 = require("../customers/customers.module");
 let SaleModule = class SaleModule {
 };
 exports.SaleModule = SaleModule;
 exports.SaleModule = SaleModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule, products_module_1.ProductsModule, cashier_module_1.CashierModule, stock_module_1.StockModule],
+        imports: [
+            prisma_module_1.PrismaModule,
+            products_module_1.ProductsModule,
+            cashier_module_1.CashierModule,
+            stock_module_1.StockModule,
+            users_module_1.UsersModule,
+            customers_module_1.CustomersModule,
+        ],
         controllers: [sale_controller_1.SaleController],
         providers: [
             execute_sale_use_case_1.ExecuteSaleUseCase,

@@ -8,6 +8,12 @@ export class ActivateLicenseUseCase {
   constructor(private readonly licenseRepository: LicenseRepository) {}
 
   async execute(dto: ActivateLicenseDto): Promise<LicenseEntity> {
-    return this.licenseRepository.activate(dto);
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + dto.validityInDays);
+
+    return this.licenseRepository.activate({
+      ...dto,
+      expiresAt,
+    });
   }
 }

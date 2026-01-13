@@ -21,7 +21,8 @@ const update_product_use_case_1 = require("./use-cases/update-product.use-case")
 const delete_product_use_case_1 = require("./use-cases/delete-product.use-case");
 const create_product_dto_1 = require("./dto/create-product.dto");
 const update_product_dto_1 = require("./dto/update-product.dto");
-const hateoas_util_1 = require("../../common/utils/hateoas.util");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const product_mapper_1 = require("./mappers/product.mapper");
 let ProductController = class ProductController {
     createProductUseCase;
     findAllProductsUseCase;
@@ -37,37 +38,22 @@ let ProductController = class ProductController {
     }
     async create(createProductDto) {
         const product = await this.createProductUseCase.execute(createProductDto);
-        return hateoas_util_1.HateoasUtil.format(product, [
-            { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-            { rel: 'update', method: 'PUT', href: `/products/${product.uuid}` },
-            { rel: 'delete', method: 'DELETE', href: `/products/${product.uuid}` },
-            { rel: 'all', method: 'GET', href: '/products' },
-        ]);
+        return product_mapper_1.ProductMapper.toResponse(product);
     }
     async findAll() {
         const products = await this.findAllProductsUseCase.execute();
-        return hateoas_util_1.HateoasUtil.formatCollection(products.map((product) => hateoas_util_1.HateoasUtil.format(product, [
-            { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-        ])), [{ rel: 'create', method: 'POST', href: '/products' }]);
+        return product_mapper_1.ProductMapper.toCollectionResponse(products);
     }
     async findOne(uuid) {
         const product = await this.findProductByUuidUseCase.execute(uuid);
-        return hateoas_util_1.HateoasUtil.format(product, [
-            { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-            { rel: 'update', method: 'PUT', href: `/products/${product.uuid}` },
-            { rel: 'delete', method: 'DELETE', href: `/products/${product.uuid}` },
-            { rel: 'all', method: 'GET', href: '/products' },
-        ]);
+        return product_mapper_1.ProductMapper.toResponse(product);
     }
     async update(uuid, updateProductDto) {
         const product = await this.updateProductUseCase.execute(uuid, updateProductDto);
-        return hateoas_util_1.HateoasUtil.format(product, [
-            { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-            { rel: 'all', method: 'GET', href: '/products' },
-        ]);
+        return product_mapper_1.ProductMapper.toResponse(product);
     }
     async remove(uuid) {
-        await this.deleteProductUseCase.execute(uuid);
+        return this.deleteProductUseCase.execute(uuid);
     }
 };
 exports.ProductController = ProductController;
@@ -108,6 +94,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ProductController.prototype, "remove", null);
 exports.ProductController = ProductController = __decorate([
+    (0, roles_decorator_1.Roles)('ADMIN', 'OPERATOR'),
     (0, common_1.Controller)('products'),
     __metadata("design:paramtypes", [create_product_use_case_1.CreateProductUseCase,
         find_all_products_use_case_1.FindAllProductsUseCase,

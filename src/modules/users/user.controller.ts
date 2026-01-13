@@ -16,8 +16,10 @@ import { UpdateUserUseCase } from './use-cases/update-user.use-case';
 import { DeleteUserUseCase } from './use-cases/delete-user.use-case';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { HateoasUtil } from '../../common/utils/hateoas.util';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { UserMapper } from './mappers/user.mapper';
 
+@Roles('ADMIN')
 @Controller('users')
 export class UserController {
   constructor(
@@ -29,32 +31,22 @@ export class UserController {
   ) {}
 
   @Post()
+  @HttpCode(HttpStatus.CREATED)
   async create(@Body() createUserDto: CreateUserDto) {
     const user = await this.createUserUseCase.execute(createUserDto);
-    return HateoasUtil.format(user, [
-      { rel: 'self', href: `/users/${user.uuid}`, method: 'GET' },
-      { rel: 'update', href: `/users/${user.uuid}`, method: 'PUT' },
-      { rel: 'delete', href: `/users/${user.uuid}`, method: 'DELETE' },
-    ]);
+    return UserMapper.toResponse(user);
   }
 
   @Get()
   async findAll() {
     const users = await this.findAllUsersUseCase.execute();
-    return HateoasUtil.formatCollection(users, [
-      { rel: 'self', href: '/users', method: 'GET' },
-      { rel: 'create', href: '/users', method: 'POST' },
-    ]);
+    return UserMapper.toCollectionResponse(users);
   }
 
   @Get(':uuid')
   async findOne(@Param('uuid') uuid: string) {
     const user = await this.findUserByUuidUseCase.execute(uuid);
-    return HateoasUtil.format(user, [
-      { rel: 'self', href: `/users/${user.uuid}`, method: 'GET' },
-      { rel: 'update', href: `/users/${user.uuid}`, method: 'PUT' },
-      { rel: 'delete', href: `/users/${user.uuid}`, method: 'DELETE' },
-    ]);
+    return UserMapper.toResponse(user);
   }
 
   @Put(':uuid')
@@ -63,11 +55,7 @@ export class UserController {
     @Body() updateUserDto: UpdateUserDto,
   ) {
     const user = await this.updateUserUseCase.execute(uuid, updateUserDto);
-    return HateoasUtil.format(user, [
-      { rel: 'self', href: `/users/${user.uuid}`, method: 'GET' },
-      { rel: 'update', href: `/users/${user.uuid}`, method: 'PUT' },
-      { rel: 'delete', href: `/users/${user.uuid}`, method: 'DELETE' },
-    ]);
+    return UserMapper.toResponse(user);
   }
 
   @Delete(':uuid')

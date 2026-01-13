@@ -8,9 +8,18 @@ import { ProductsModule } from '../products/products.module';
 import { CashierModule } from '../cashier/cashier.module';
 import { StockModule } from '../stock/stock.module';
 import { PrismaModule } from '../../common/prisma/prisma.module';
+import { UsersModule } from '../users/users.module';
+import { CustomersModule } from '../customers/customers.module';
 
 @Module({
-  imports: [PrismaModule, ProductsModule, CashierModule, StockModule],
+  imports: [
+    PrismaModule,
+    ProductsModule,
+    CashierModule,
+    StockModule,
+    UsersModule,
+    CustomersModule,
+  ],
   controllers: [SaleController],
   providers: [
     ExecuteSaleUseCase,

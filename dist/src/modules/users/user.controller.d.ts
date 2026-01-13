@@ -12,9 +12,45 @@ export declare class UserController {
     private readonly updateUserUseCase;
     private readonly deleteUserUseCase;
     constructor(createUserUseCase: CreateUserUseCase, findAllUsersUseCase: FindAllUsersUseCase, findUserByUuidUseCase: FindUserByUuidUseCase, updateUserUseCase: UpdateUserUseCase, deleteUserUseCase: DeleteUserUseCase);
-    create(createUserDto: CreateUserDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/user.entity").UserEntity>>;
-    findAll(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/user.entity").UserEntity[]>>;
-    findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/user.entity").UserEntity>>;
-    update(uuid: string, updateUserDto: UpdateUserDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/user.entity").UserEntity>>;
+    create(createUserDto: CreateUserDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
+        name: string;
+        login: string;
+        roles?: import("./entities/role.entity").RoleEntity[];
+        id: bigint;
+        uuid: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt?: Date | null;
+    }>>;
+    findAll(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
+        name: string;
+        login: string;
+        roles?: import("./entities/role.entity").RoleEntity[];
+        id: bigint;
+        uuid: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt?: Date | null;
+    }[]>>;
+    findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
+        name: string;
+        login: string;
+        roles?: import("./entities/role.entity").RoleEntity[];
+        id: bigint;
+        uuid: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt?: Date | null;
+    }>>;
+    update(uuid: string, updateUserDto: UpdateUserDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
+        name: string;
+        login: string;
+        roles?: import("./entities/role.entity").RoleEntity[];
+        id: bigint;
+        uuid: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt?: Date | null;
+    }>>;
     remove(uuid: string): Promise<void>;
 }

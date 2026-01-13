@@ -13,7 +13,6 @@ exports.CashierRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const cashier_session_entity_1 = require("../entities/cashier-session.entity");
-const uuid_util_1 = require("../../../common/utils/uuid.util");
 let CashierRepository = class CashierRepository {
     prisma;
     constructor(prisma) {
@@ -22,10 +21,9 @@ let CashierRepository = class CashierRepository {
     async create(data) {
         const session = await this.prisma.cashierSession.create({
             data: {
-                user: { connect: { uuid: data.userUuid } },
+                userId: data.userId,
                 openingBalance: data.openingBalance,
                 status: 'OPEN',
-                uuid: (0, uuid_util_1.generateUuidV7)(),
             },
         });
         return new cashier_session_entity_1.CashierSessionEntity({
@@ -35,13 +33,31 @@ let CashierRepository = class CashierRepository {
             status: session.status,
         });
     }
-    async findActiveSession(userUuid) {
+    async findActiveSession(userId) {
+        const session = await this.prisma.cashierSession.findFirst({
+            where: {
+                userId,
+                closedAt: null,
+                deletedAt: null,
+            },
+        });
+        return session
+            ? new cashier_session_entity_1.CashierSessionEntity({
+                ...session,
+                closingBalance: session.closingBalance ?? undefined,
+                closedAt: session.closedAt ?? undefined,
+                status: session.status,
+            })
+            : null;
+    }
+    async findActiveSessionByUserUuid(userUuid) {
         const session = await this.prisma.cashierSession.findFirst({
             where: {
                 user: { uuid: userUuid },
                 closedAt: null,
                 deletedAt: null,
             },
+            include: { user: true },
         });
         return session
             ? new cashier_session_entity_1.CashierSessionEntity({

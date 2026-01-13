@@ -1,78 +1,142 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
+import * as bcrypt from 'bcrypt';
+import { generateUuidV7 } from '../src/common/utils/uuid.util';
 
-const prisma = new PrismaClient();
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log('Seeding data...');
+  console.log('Seeding database...');
 
-  // Create Admin User
-  const admin = await prisma.user.upsert({
-    where: { login: 'admin' },
-    update: {},
+  // Create Permissions
+  const permissions = [
+    { uuid: generateUuidV7(), name: 'USERS_VIEW' },
+    { uuid: generateUuidV7(), name: 'USERS_MANAGE' },
+    { uuid: generateUuidV7(), name: 'PRODUCTS_VIEW' },
+    { uuid: generateUuidV7(), name: 'PRODUCTS_MANAGE' },
+    { uuid: generateUuidV7(), name: 'SALES_VIEW' },
+    { uuid: generateUuidV7(), name: 'SALES_EXECUTE' },
+    { uuid: generateUuidV7(), name: 'STOCK_MANAGE' },
+    { uuid: generateUuidV7(), name: 'CASHIER_MANAGE' },
+  ];
+
+  for (const permission of permissions) {
+    await prisma.permission.upsert({
+      where: { name: permission.name },
+      update: {},
+      create: permission,
+    });
+  }
+
+  // Create Roles
+  const adminRole = await prisma.role.upsert({
+    where: { name: 'ADMIN' },
+    update: {
+      permissions: {
+        deleteMany: {},
+        create: (await prisma.permission.findMany()).map((permission) => ({
+          permissionId: permission.id,
+        })),
+      },
+    },
     create: {
+      uuid: generateUuidV7(),
+      name: 'ADMIN',
+      permissions: {
+        create: (await prisma.permission.findMany()).map((permission) => ({
+          permissionId: permission.id,
+        })),
+      },
+    },
+  });
+
+  const operatorRole = await prisma.role.upsert({
+    where: { name: 'OPERATOR' },
+    update: {
+      permissions: {
+        deleteMany: {},
+        create: (
+          await prisma.permission.findMany({
+            where: {
+              name: {
+                in: [
+                  'PRODUCTS_VIEW',
+                  'SALES_EXECUTE',
+                  'STOCK_MANAGE',
+                  'USERS_VIEW',
+                ],
+              },
+            },
+          })
+        ).map((p) => ({ permissionId: p.id })),
+      },
+    },
+    create: {
+      uuid: generateUuidV7(),
+      name: 'OPERATOR',
+      permissions: {
+        create: (
+          await prisma.permission.findMany({
+            where: {
+              name: {
+                in: [
+                  'PRODUCTS_VIEW',
+                  'SALES_EXECUTE',
+                  'STOCK_MANAGE',
+                  'USERS_VIEW',
+                ],
+              },
+            },
+          })
+        ).map((p) => ({ permissionId: p.id })),
+      },
+    },
+  });
+
+  // Users to seed
+  const hashedPassword = await bcrypt.hash('Senha123', 10);
+
+  const adminUser = await prisma.user.upsert({
+    where: { login: 'admin' },
+    update: {
+      password: hashedPassword,
+      roles: {
+        deleteMany: {},
+        create: [{ roleId: adminRole.id }],
+      },
+    },
+    create: {
+      uuid: generateUuidV7(),
       name: 'Global Administrator',
       login: 'admin',
-      password: 'password123', // In real apps, this should be hashed
-      role: 'ADMIN',
+      password: hashedPassword,
+      roles: {
+        create: [{ roleId: adminRole.id }],
+      },
     },
   });
 
-  // Create Operator User
-  const operator = await prisma.user.upsert({
+  const operatorUser = await prisma.user.upsert({
     where: { login: 'operator' },
-    update: {},
+    update: {
+      password: hashedPassword,
+      roles: {
+        deleteMany: {},
+        create: [{ roleId: operatorRole.id }],
+      },
+    },
     create: {
+      uuid: generateUuidV7(),
       name: 'Store Operator',
       login: 'operator',
-      password: 'password123',
-      role: 'OPERATOR',
-    },
-  });
-
-  // Create Customer
-  const customer = await prisma.customer.upsert({
-    where: { cpf: '12345678901' },
-    update: {},
-    create: {
-      name: 'John Doe',
-      cpf: '12345678901',
-      phone: '11999999999',
-      address: 'Evergreen Terrace, 742',
-    },
-  });
-
-  // Create Category
-  const category = await prisma.category.upsert({
-    where: { name: 'Shirts' },
-    update: {},
-    create: {
-      name: 'Shirts',
-    },
-  });
-
-  // Create Product
-  const product = await prisma.product.upsert({
-    where: { barcode: '12345678' },
-    update: {},
-    create: {
-      name: 'Black T-Shirt',
-      salePrice: 49.9,
-      costPrice: 20.0,
-      categoryId: category.id,
-      stockQuantity: 100,
-      barcode: '12345678',
-      internalCode: 'TSH001',
-    },
-  });
-
-  // Create License (30 days)
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 30);
-  await prisma.license.create({
-    data: {
-      key: 'STORE-DEMO-60-DAYS',
-      validityInDays: 30,
-      expiresAt,
+      password: hashedPassword,
+      roles: {
+        create: [{ roleId: operatorRole.id }],
+      },
     },
   });
 

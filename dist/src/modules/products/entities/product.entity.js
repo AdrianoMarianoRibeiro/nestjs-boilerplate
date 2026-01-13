@@ -11,6 +11,7 @@ class ProductEntity extends base_entity_1.BaseEntity {
     stockQuantity;
     internalCode;
     barcode;
+    files;
     constructor(partial) {
         super(partial);
         Object.assign(this, partial);

@@ -18,7 +18,12 @@ let ActivateLicenseUseCase = class ActivateLicenseUseCase {
         this.licenseRepository = licenseRepository;
     }
     async execute(dto) {
-        return this.licenseRepository.activate(dto);
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + dto.validityInDays);
+        return this.licenseRepository.activate({
+            ...dto,
+            expiresAt,
+        });
     }
 };
 exports.ActivateLicenseUseCase = ActivateLicenseUseCase;

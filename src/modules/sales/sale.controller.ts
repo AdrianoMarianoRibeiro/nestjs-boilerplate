@@ -4,8 +4,10 @@ import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
 import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { SaleRepository } from './repositories/sale.repository';
-import { HateoasUtil } from '../../common/utils/hateoas.util';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { SaleMapper } from './mappers/sale.mapper';
 
+@Roles('ADMIN', 'OPERATOR')
 @Controller('sales')
 export class SaleController {
   constructor(
@@ -16,41 +18,25 @@ export class SaleController {
   ) {}
 
   @Post()
-  async execute(@Body() dto: CreateSaleDto) {
-    const sale = await this.executeSaleUseCase.execute(dto);
-    return HateoasUtil.format(sale, [
-      { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
-      { rel: 'receipt', method: 'GET', href: `/sales/${sale.uuid}/receipt` },
-      { rel: 'all', method: 'GET', href: '/sales' },
-    ]);
+  async execute(@Body() createSaleDto: CreateSaleDto) {
+    const sale = await this.executeSaleUseCase.execute(createSaleDto);
+    return SaleMapper.toResponse(sale);
   }
 
   @Get(':uuid/receipt')
   async getReceipt(@Param('uuid') uuid: string) {
-    const receipt = await this.generateReceiptUseCase.execute(uuid);
-    return receipt;
+    return this.generateReceiptUseCase.execute(uuid);
   }
 
   @Get()
   async findAll() {
     const sales = await this.saleRepository.findAll();
-    return HateoasUtil.formatCollection(
-      sales.map((sale) =>
-        HateoasUtil.format(sale, [
-          { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
-        ]),
-      ),
-      [{ rel: 'create', method: 'POST', href: '/sales' }],
-    );
+    return SaleMapper.toCollectionResponse(sales);
   }
 
   @Get(':uuid')
   async findOne(@Param('uuid') uuid: string) {
     const sale = await this.findSaleByUuidUseCase.execute(uuid);
-    return HateoasUtil.format(sale, [
-      { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
-      { rel: 'receipt', method: 'GET', href: `/sales/${sale.uuid}/receipt` },
-      { rel: 'all', method: 'GET', href: '/sales' },
-    ]);
+    return SaleMapper.toResponse(sale);
   }
 }

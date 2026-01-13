@@ -17,7 +17,9 @@ const common_1 = require("@nestjs/common");
 const activate_license_use_case_1 = require("./use-cases/activate-license.use-case");
 const activate_license_dto_1 = require("./dto/activate-license.dto");
 const license_repository_1 = require("./repositories/license.repository");
-const hateoas_util_1 = require("../../common/utils/hateoas.util");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const public_decorator_1 = require("../../common/decorators/public.decorator");
+const license_mapper_1 = require("./mappers/license.mapper");
 let LicenseController = class LicenseController {
     activateLicenseUseCase;
     licenseRepository;
@@ -25,24 +27,20 @@ let LicenseController = class LicenseController {
         this.activateLicenseUseCase = activateLicenseUseCase;
         this.licenseRepository = licenseRepository;
     }
-    async activate(dto) {
-        const license = await this.activateLicenseUseCase.execute(dto);
-        return hateoas_util_1.HateoasUtil.format(license, [
-            { rel: 'self', method: 'GET', href: '/license/status' },
-        ]);
+    async activate(activateLicenseDto) {
+        const license = await this.activateLicenseUseCase.execute(activateLicenseDto);
+        return license_mapper_1.LicenseMapper.toResponse(license);
     }
     async getStatus() {
         const license = await this.licenseRepository.findLatest();
         if (!license)
             return null;
-        return hateoas_util_1.HateoasUtil.format(license, [
-            { rel: 'self', method: 'GET', href: '/license/status' },
-            { rel: 'activate', method: 'POST', href: '/license/activate' },
-        ]);
+        return license_mapper_1.LicenseMapper.toResponse(license);
     }
 };
 exports.LicenseController = LicenseController;
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Post)('activate'),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -56,6 +54,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], LicenseController.prototype, "getStatus", null);
 exports.LicenseController = LicenseController = __decorate([
+    (0, roles_decorator_1.Roles)('ADMIN'),
     (0, common_1.Controller)('license'),
     __metadata("design:paramtypes", [activate_license_use_case_1.ActivateLicenseUseCase,
         license_repository_1.LicenseRepository])

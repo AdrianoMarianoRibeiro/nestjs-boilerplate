@@ -13,7 +13,6 @@ exports.CustomerRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const customer_entity_1 = require("../entities/customer.entity");
-const uuid_util_1 = require("../../../common/utils/uuid.util");
 let CustomerRepository = class CustomerRepository {
     prisma;
     constructor(prisma) {
@@ -21,10 +20,7 @@ let CustomerRepository = class CustomerRepository {
     }
     async create(data) {
         const customer = await this.prisma.customer.create({
-            data: {
-                ...data,
-                uuid: (0, uuid_util_1.generateUuidV7)(),
-            },
+            data,
         });
         return new customer_entity_1.CustomerEntity({
             ...customer,
@@ -43,6 +39,19 @@ let CustomerRepository = class CustomerRepository {
             cpf: c.cpf ?? undefined,
             address: c.address ?? undefined,
         }));
+    }
+    async findById(id) {
+        const customer = await this.prisma.customer.findUnique({
+            where: { id, deletedAt: null },
+        });
+        return customer
+            ? new customer_entity_1.CustomerEntity({
+                ...customer,
+                phone: customer.phone ?? undefined,
+                cpf: customer.cpf ?? undefined,
+                address: customer.address ?? undefined,
+            })
+            : null;
     }
     async findByUuid(uuid) {
         const customer = await this.prisma.customer.findUnique({

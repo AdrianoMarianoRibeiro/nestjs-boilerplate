@@ -13,7 +13,6 @@ exports.SaleRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const sale_entity_1 = require("../entities/sale.entity");
-const uuid_util_1 = require("../../../common/utils/uuid.util");
 let SaleRepository = class SaleRepository {
     prisma;
     constructor(prisma) {
@@ -22,25 +21,20 @@ let SaleRepository = class SaleRepository {
     async create(data) {
         const sale = await this.prisma.sale.create({
             data: {
-                uuid: (0, uuid_util_1.generateUuidV7)(),
                 totalValue: data.totalValue,
                 status: 'OPEN',
-                customer: data.customerUuid
-                    ? { connect: { uuid: data.customerUuid } }
-                    : undefined,
-                user: { connect: { uuid: data.userUuid } },
-                cashierSession: { connect: { uuid: data.cashierSessionUuid } },
+                customerId: data.customerId,
+                userId: data.userId,
+                cashierSessionId: data.cashierSessionId,
                 items: {
                     create: data.items.map((item) => ({
-                        uuid: (0, uuid_util_1.generateUuidV7)(),
-                        product: { connect: { uuid: item.productUuid } },
+                        productId: item.productId,
                         quantity: item.quantity,
                         price: item.price,
                     })),
                 },
                 payments: {
                     create: data.payments.map((payment) => ({
-                        uuid: (0, uuid_util_1.generateUuidV7)(),
                         method: payment.method,
                         amount: payment.amount,
                         installments: payment.installments,
@@ -56,11 +50,11 @@ let SaleRepository = class SaleRepository {
             ...sale,
             customerId: sale.customerId ?? undefined,
             status: sale.status,
-            items: sale.items.map((i) => new sale_entity_1.SaleItemEntity(i)),
-            payments: sale.payments.map((p) => new sale_entity_1.SalePaymentEntity({
-                ...p,
-                installments: p.installments ?? undefined,
-                method: p.method,
+            items: sale.items.map((item) => new sale_entity_1.SaleItemEntity(item)),
+            payments: sale.payments.map((payment) => new sale_entity_1.SalePaymentEntity({
+                ...payment,
+                installments: payment.installments ?? undefined,
+                method: payment.method,
             })),
         });
     }
@@ -70,22 +64,22 @@ let SaleRepository = class SaleRepository {
             include: { items: true, payments: true },
             orderBy: { createdAt: 'desc' },
         });
-        return sales.map((s) => new sale_entity_1.SaleEntity({
-            ...s,
-            customerId: s.customerId ?? undefined,
-            status: s.status,
-            items: s.items.map((i) => new sale_entity_1.SaleItemEntity(i)),
-            payments: s.payments.map((p) => new sale_entity_1.SalePaymentEntity({
-                ...p,
-                installments: p.installments ?? undefined,
-                method: p.method,
+        return sales.map((sale) => new sale_entity_1.SaleEntity({
+            ...sale,
+            customerId: sale.customerId ?? undefined,
+            status: sale.status,
+            items: sale.items.map((item) => new sale_entity_1.SaleItemEntity(item)),
+            payments: sale.payments.map((payment) => new sale_entity_1.SalePaymentEntity({
+                ...payment,
+                installments: payment.installments ?? undefined,
+                method: payment.method,
             })),
         }));
     }
     async findByUuid(uuid) {
         const sale = await this.prisma.sale.findUnique({
             where: { uuid, deletedAt: null },
-            include: { items: true, payments: true },
+            include: { items: { include: { product: true } }, payments: true },
         });
         if (!sale)
             return null;
@@ -93,11 +87,11 @@ let SaleRepository = class SaleRepository {
             ...sale,
             customerId: sale.customerId ?? undefined,
             status: sale.status,
-            items: sale.items.map((i) => new sale_entity_1.SaleItemEntity(i)),
-            payments: sale.payments.map((p) => new sale_entity_1.SalePaymentEntity({
-                ...p,
-                installments: p.installments ?? undefined,
-                method: p.method,
+            items: sale.items.map((item) => new sale_entity_1.SaleItemEntity(item)),
+            payments: sale.payments.map((payment) => new sale_entity_1.SalePaymentEntity({
+                ...payment,
+                installments: payment.installments ?? undefined,
+                method: payment.method,
             })),
         });
     }

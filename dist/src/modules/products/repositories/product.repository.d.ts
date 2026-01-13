@@ -7,6 +7,7 @@ export declare class ProductRepository {
     constructor(prisma: PrismaService);
     create(data: CreateProductDto): Promise<ProductEntity>;
     findAll(): Promise<ProductEntity[]>;
+    findById(id: bigint): Promise<ProductEntity | null>;
     findByUuid(uuid: string): Promise<ProductEntity | null>;
     findByCode(code: string): Promise<ProductEntity | null>;
     update(uuid: string, data: UpdateProductDto): Promise<ProductEntity>;

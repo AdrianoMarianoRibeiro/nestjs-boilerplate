@@ -7,9 +7,10 @@ import { UpdateProductUseCase } from './use-cases/update-product.use-case';
 import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
 import { ProductRepository } from './repositories/product.repository';
 import { PrismaModule } from '../../common/prisma/prisma.module';
+import { CategoriesModule } from '../categories/categories.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, CategoriesModule],
   controllers: [ProductController],
   providers: [
     CreateProductUseCase,

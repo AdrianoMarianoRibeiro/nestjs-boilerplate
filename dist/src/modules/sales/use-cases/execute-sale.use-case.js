@@ -16,21 +16,39 @@ const product_repository_1 = require("../../products/repositories/product.reposi
 const cashier_repository_1 = require("../../cashier/repositories/cashier.repository");
 const register_stock_movement_use_case_1 = require("../../stock/use-cases/register-stock-movement.use-case");
 const create_stock_movement_dto_1 = require("../../stock/dto/create-stock-movement.dto");
+const user_repository_1 = require("../../users/repositories/user.repository");
+const customer_repository_1 = require("../../customers/repositories/customer.repository");
 let ExecuteSaleUseCase = class ExecuteSaleUseCase {
     saleRepository;
     productRepository;
     cashierRepository;
+    userRepository;
+    customerRepository;
     registerStockMovementUseCase;
-    constructor(saleRepository, productRepository, cashierRepository, registerStockMovementUseCase) {
+    constructor(saleRepository, productRepository, cashierRepository, userRepository, customerRepository, registerStockMovementUseCase) {
         this.saleRepository = saleRepository;
         this.productRepository = productRepository;
         this.cashierRepository = cashierRepository;
+        this.userRepository = userRepository;
+        this.customerRepository = customerRepository;
         this.registerStockMovementUseCase = registerStockMovementUseCase;
     }
     async execute(dto) {
-        const activeSession = await this.cashierRepository.findActiveSession(dto.userId);
+        const user = await this.userRepository.findByUuid(dto.userId);
+        if (!user) {
+            throw new common_1.NotFoundException(`User with UUID ${dto.userId} not found`);
+        }
+        const activeSession = await this.cashierRepository.findActiveSession(user.id);
         if (!activeSession) {
             throw new common_1.BadRequestException('User does not have an active cashier session');
+        }
+        let customerId = null;
+        if (dto.customerId) {
+            const customer = await this.customerRepository.findByUuid(dto.customerId);
+            if (!customer) {
+                throw new common_1.NotFoundException(`Customer with UUID ${dto.customerId} not found`);
+            }
+            customerId = customer.id;
         }
         const saleItems = [];
         let totalValue = 0;
@@ -43,16 +61,16 @@ let ExecuteSaleUseCase = class ExecuteSaleUseCase {
                 throw new common_1.BadRequestException(`Insufficient stock for product ${product.name}`);
             }
             saleItems.push({
-                productUuid: item.productId,
+                productId: product.id,
                 quantity: item.quantity,
                 price: product.salePrice,
             });
             totalValue += product.salePrice * item.quantity;
         }
         const sale = await this.saleRepository.create({
-            customerUuid: dto.customerId ?? null,
-            userUuid: dto.userId,
-            cashierSessionUuid: activeSession.uuid,
+            customerId,
+            userId: user.id,
+            cashierSessionId: activeSession.id,
             totalValue,
             items: saleItems,
             payments: dto.payments,
@@ -74,6 +92,8 @@ exports.ExecuteSaleUseCase = ExecuteSaleUseCase = __decorate([
     __metadata("design:paramtypes", [sale_repository_1.SaleRepository,
         product_repository_1.ProductRepository,
         cashier_repository_1.CashierRepository,
+        user_repository_1.UserRepository,
+        customer_repository_1.CustomerRepository,
         register_stock_movement_use_case_1.RegisterStockMovementUseCase])
 ], ExecuteSaleUseCase);
 //# sourceMappingURL=execute-sale.use-case.js.map

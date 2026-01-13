@@ -21,7 +21,8 @@ const update_user_use_case_1 = require("./use-cases/update-user.use-case");
 const delete_user_use_case_1 = require("./use-cases/delete-user.use-case");
 const create_user_dto_1 = require("./dto/create-user.dto");
 const update_user_dto_1 = require("./dto/update-user.dto");
-const hateoas_util_1 = require("../../common/utils/hateoas.util");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const user_mapper_1 = require("./mappers/user.mapper");
 let UserController = class UserController {
     createUserUseCase;
     findAllUsersUseCase;
@@ -37,34 +38,19 @@ let UserController = class UserController {
     }
     async create(createUserDto) {
         const user = await this.createUserUseCase.execute(createUserDto);
-        return hateoas_util_1.HateoasUtil.format(user, [
-            { rel: 'self', href: `/users/${user.uuid}`, method: 'GET' },
-            { rel: 'update', href: `/users/${user.uuid}`, method: 'PUT' },
-            { rel: 'delete', href: `/users/${user.uuid}`, method: 'DELETE' },
-        ]);
+        return user_mapper_1.UserMapper.toResponse(user);
     }
     async findAll() {
         const users = await this.findAllUsersUseCase.execute();
-        return hateoas_util_1.HateoasUtil.formatCollection(users, [
-            { rel: 'self', href: '/users', method: 'GET' },
-            { rel: 'create', href: '/users', method: 'POST' },
-        ]);
+        return user_mapper_1.UserMapper.toCollectionResponse(users);
     }
     async findOne(uuid) {
         const user = await this.findUserByUuidUseCase.execute(uuid);
-        return hateoas_util_1.HateoasUtil.format(user, [
-            { rel: 'self', href: `/users/${user.uuid}`, method: 'GET' },
-            { rel: 'update', href: `/users/${user.uuid}`, method: 'PUT' },
-            { rel: 'delete', href: `/users/${user.uuid}`, method: 'DELETE' },
-        ]);
+        return user_mapper_1.UserMapper.toResponse(user);
     }
     async update(uuid, updateUserDto) {
         const user = await this.updateUserUseCase.execute(uuid, updateUserDto);
-        return hateoas_util_1.HateoasUtil.format(user, [
-            { rel: 'self', href: `/users/${user.uuid}`, method: 'GET' },
-            { rel: 'update', href: `/users/${user.uuid}`, method: 'PUT' },
-            { rel: 'delete', href: `/users/${user.uuid}`, method: 'DELETE' },
-        ]);
+        return user_mapper_1.UserMapper.toResponse(user);
     }
     async remove(uuid) {
         return this.deleteUserUseCase.execute(uuid);
@@ -73,6 +59,7 @@ let UserController = class UserController {
 exports.UserController = UserController;
 __decorate([
     (0, common_1.Post)(),
+    (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_user_dto_1.CreateUserDto]),
@@ -108,6 +95,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], UserController.prototype, "remove", null);
 exports.UserController = UserController = __decorate([
+    (0, roles_decorator_1.Roles)('ADMIN'),
     (0, common_1.Controller)('users'),
     __metadata("design:paramtypes", [create_user_use_case_1.CreateUserUseCase,
         find_all_users_use_case_1.FindAllUsersUseCase,

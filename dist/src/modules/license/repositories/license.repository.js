@@ -13,22 +13,14 @@ exports.LicenseRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const license_entity_1 = require("../entities/license.entity");
-const uuid_util_1 = require("../../../common/utils/uuid.util");
 let LicenseRepository = class LicenseRepository {
     prisma;
     constructor(prisma) {
         this.prisma = prisma;
     }
     async activate(data) {
-        const expiresAt = new Date();
-        expiresAt.setDate(expiresAt.getDate() + data.validityInDays);
         const license = await this.prisma.license.create({
-            data: {
-                key: data.key,
-                validityInDays: data.validityInDays,
-                expiresAt,
-                uuid: (0, uuid_util_1.generateUuidV7)(),
-            },
+            data,
         });
         return new license_entity_1.LicenseEntity(license);
     }
@@ -38,18 +30,6 @@ let LicenseRepository = class LicenseRepository {
             orderBy: { createdAt: 'desc' },
         });
         return license ? new license_entity_1.LicenseEntity(license) : null;
-    }
-    async findByUuid(uuid) {
-        const license = await this.prisma.license.findUnique({
-            where: { uuid, deletedAt: null },
-        });
-        return license ? new license_entity_1.LicenseEntity(license) : null;
-    }
-    async delete(uuid) {
-        await this.prisma.license.update({
-            where: { uuid },
-            data: { deletedAt: new Date() },
-        });
     }
 };
 exports.LicenseRepository = LicenseRepository;

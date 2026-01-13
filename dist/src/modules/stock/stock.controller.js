@@ -18,7 +18,8 @@ const register_stock_movement_use_case_1 = require("./use-cases/register-stock-m
 const find_stock_movement_by_uuid_use_case_1 = require("./use-cases/find-stock-movement-by-uuid.use-case");
 const create_stock_movement_dto_1 = require("./dto/create-stock-movement.dto");
 const stock_repository_1 = require("./repositories/stock.repository");
-const hateoas_util_1 = require("../../common/utils/hateoas.util");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const stock_mapper_1 = require("./mappers/stock.mapper");
 let StockController = class StockController {
     registerStockMovementUseCase;
     findStockMovementByUuidUseCase;
@@ -28,30 +29,21 @@ let StockController = class StockController {
         this.findStockMovementByUuidUseCase = findStockMovementByUuidUseCase;
         this.stockRepository = stockRepository;
     }
-    async register(dto) {
-        const movement = await this.registerStockMovementUseCase.execute(dto);
-        return hateoas_util_1.HateoasUtil.format(movement, [
-            { rel: 'self', method: 'GET', href: `/stock/movements/${movement.uuid}` },
-            { rel: 'all', method: 'GET', href: '/stock/movements' },
-        ]);
+    async register(createStockMovementDto) {
+        const movement = await this.registerStockMovementUseCase.execute(createStockMovementDto);
+        return stock_mapper_1.StockMapper.toResponse(movement);
     }
     async findAll() {
         const movements = await this.stockRepository.findAll();
-        return hateoas_util_1.HateoasUtil.formatCollection(movements.map((m) => hateoas_util_1.HateoasUtil.format(m, [
-            { rel: 'self', method: 'GET', href: `/stock/movements/${m.uuid}` },
-        ])), [{ rel: 'create', method: 'POST', href: '/stock/movements' }]);
+        return stock_mapper_1.StockMapper.toCollectionResponse(movements);
     }
     async findOne(uuid) {
         const movement = await this.findStockMovementByUuidUseCase.execute(uuid);
-        return hateoas_util_1.HateoasUtil.format(movement, [
-            { rel: 'self', method: 'GET', href: `/stock/movements/${movement.uuid}` },
-        ]);
+        return stock_mapper_1.StockMapper.toResponse(movement);
     }
     async findByProduct(productUuid) {
         const movements = await this.stockRepository.findByProductUuid(productUuid);
-        return hateoas_util_1.HateoasUtil.formatCollection(movements.map((m) => hateoas_util_1.HateoasUtil.format(m, [
-            { rel: 'self', method: 'GET', href: `/stock/movements/${m.uuid}` },
-        ])), [{ rel: 'product', method: 'GET', href: `/products/${productUuid}` }]);
+        return stock_mapper_1.StockMapper.toProductMovementsResponse(movements, productUuid);
     }
 };
 exports.StockController = StockController;
@@ -83,6 +75,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], StockController.prototype, "findByProduct", null);
 exports.StockController = StockController = __decorate([
+    (0, roles_decorator_1.Roles)('ADMIN', 'OPERATOR'),
     (0, common_1.Controller)('stock'),
     __metadata("design:paramtypes", [register_stock_movement_use_case_1.RegisterStockMovementUseCase,
         find_stock_movement_by_uuid_use_case_1.FindStockMovementByUuidUseCase,

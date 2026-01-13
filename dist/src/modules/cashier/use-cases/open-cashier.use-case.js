@@ -12,18 +12,25 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.OpenCashierUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const cashier_repository_1 = require("../repositories/cashier.repository");
+const user_repository_1 = require("../../users/repositories/user.repository");
 let OpenCashierUseCase = class OpenCashierUseCase {
     cashierRepository;
-    constructor(cashierRepository) {
+    userRepository;
+    constructor(cashierRepository, userRepository) {
         this.cashierRepository = cashierRepository;
+        this.userRepository = userRepository;
     }
     async execute(dto) {
-        const activeSession = await this.cashierRepository.findActiveSession(dto.userId);
+        const user = await this.userRepository.findByUuid(dto.userId);
+        if (!user) {
+            throw new common_1.NotFoundException(`User with UUID ${dto.userId} not found`);
+        }
+        const activeSession = await this.cashierRepository.findActiveSession(user.id);
         if (activeSession) {
             throw new common_1.ConflictException('User already has an open cashier session');
         }
         return this.cashierRepository.create({
-            userUuid: dto.userId,
+            userId: user.id,
             openingBalance: dto.openingBalance,
         });
     }
@@ -31,6 +38,7 @@ let OpenCashierUseCase = class OpenCashierUseCase {
 exports.OpenCashierUseCase = OpenCashierUseCase;
 exports.OpenCashierUseCase = OpenCashierUseCase = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [cashier_repository_1.CashierRepository])
+    __metadata("design:paramtypes", [cashier_repository_1.CashierRepository,
+        user_repository_1.UserRepository])
 ], OpenCashierUseCase);
 //# sourceMappingURL=open-cashier.use-case.js.map

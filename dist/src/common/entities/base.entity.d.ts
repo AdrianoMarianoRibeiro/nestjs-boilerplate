@@ -3,6 +3,6 @@ export declare abstract class BaseEntity {
     uuid: string;
     createdAt: Date;
     updatedAt: Date;
-    deletedAt: Date | null;
+    deletedAt?: Date | null;
     constructor(partial: Partial<BaseEntity>);
 }

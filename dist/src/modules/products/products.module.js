@@ -16,12 +16,13 @@ const update_product_use_case_1 = require("./use-cases/update-product.use-case")
 const delete_product_use_case_1 = require("./use-cases/delete-product.use-case");
 const product_repository_1 = require("./repositories/product.repository");
 const prisma_module_1 = require("../../common/prisma/prisma.module");
+const categories_module_1 = require("../categories/categories.module");
 let ProductsModule = class ProductsModule {
 };
 exports.ProductsModule = ProductsModule;
 exports.ProductsModule = ProductsModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule],
+        imports: [prisma_module_1.PrismaModule, categories_module_1.CategoriesModule],
         controllers: [product_controller_1.ProductController],
         providers: [
             create_product_use_case_1.CreateProductUseCase,

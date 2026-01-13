@@ -4,7 +4,7 @@ export declare class StockRepository {
     private readonly prisma;
     constructor(prisma: PrismaService);
     create(data: {
-        productId: string;
+        productId: bigint;
         type: 'IN' | 'OUT';
         quantity: number;
         reason?: string;
