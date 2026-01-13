@@ -1,0 +1,29 @@
+{
+  "cSpell.words": [
+    "basica",
+    "bolix",
+    "confea",
+    "filiacao",
+    "freetype",
+    "Hateoas",
+    "IEID",
+    "Logistica",
+    "Naje",
+    "Ninguem",
+    "openai",
+    "Producao",
+    "SERPRO",
+    "Streamable",
+    "trgm",
+    "uuids"
+  ],
+  "editor.fontFamily": "Fira Code Medium",
+  "editor.fontSize": 9,
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "cSpell.language": "en,pt,pt_BR",
+  "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"]
+}

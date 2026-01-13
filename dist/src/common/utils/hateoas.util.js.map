@@ -1,0 +1,1 @@
+{"version":3,"file":"hateoas.util.js","sourceRoot":"","sources":["../../../../src/common/utils/hateoas.util.ts"],"names":[],"mappings":";;;AAWA,MAAa,WAAW;IACtB,MAAM,CAAC,MAAM,CAAI,IAAO,EAAE,KAAoB;QAC5C,OAAO;YACL,IAAI;YACJ,MAAM,EAAE,KAAK;SACd,CAAC;IACJ,CAAC;IAED,MAAM,CAAC,gBAAgB,CACrB,IAAS,EACT,KAAoB;QAEpB,OAAO;YACL,IAAI;YACJ,MAAM,EAAE,KAAK;SACd,CAAC;IACJ,CAAC;CACF;AAjBD,kCAiBC"}

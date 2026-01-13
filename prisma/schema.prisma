@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        BigInt           @id @default(autoincrement())
+  uuid      String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String
+  login     String           @unique @db.VarChar(256)
+  password  String
+  role      String // "ADMIN" | "OPERATOR"
+  sessions  CashierSession[]
+  sales     Sale[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  deletedAt DateTime?
+
+  @@map("users")
+}
+
+model Customer {
+  id        BigInt    @id @default(autoincrement())
+  uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String    @db.VarChar(256)
+  phone     String?   @db.VarChar(256)
+  cpf       String?   @unique @db.VarChar(256)
+  address   String?   @db.VarChar(256)
+  sales     Sale[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("customers")
+}
+
+model Category {
+  id        BigInt    @id @default(autoincrement())
+  uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String    @unique @db.VarChar(256)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("categories")
+}
+
+model Product {
+  id            BigInt          @id @default(autoincrement())
+  uuid          String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name          String          @db.VarChar(256)
+  salePrice     Float
+  costPrice     Float
+  status        String          @default("ACTIVE") @db.VarChar(256) // "ACTIVE" | "INACTIVE"
+  categoryId    BigInt
+  category      Category        @relation(fields: [categoryId], references: [id])
+  stockQuantity Int             @default(0)
+  internalCode  String?         @unique @db.VarChar(256)
+  barcode       String?         @unique @db.VarChar(256)
+  movements     StockMovement[]
+  saleItems     SaleItem[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+
+  @@map("products")
+}
+
+model StockMovement {
+  id        BigInt    @id @default(autoincrement())
+  uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  productId BigInt
+  product   Product   @relation(fields: [productId], references: [id])
+  type      String    @db.VarChar(256) // "IN" | "OUT"
+  quantity  Int
+  reason    String?   @db.VarChar(256)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("stock_movements")
+}
+
+model CashierSession {
+  id             BigInt    @id @default(autoincrement())
+  uuid           String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId         BigInt
+  user           User      @relation(fields: [userId], references: [id])
+  openingBalance Float
+  closingBalance Float?
+  status         String    @db.VarChar(256) // "OPEN" | "CLOSED"
+  openedAt       DateTime  @default(now())
+  closedAt       DateTime?
+  sales          Sale[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@map("cashier_sessions")
+}
+
+model Sale {
+  id               BigInt         @id @default(autoincrement())
+  uuid             String         @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerId       BigInt?
+  customer         Customer?      @relation(fields: [customerId], references: [id])
+  userId           BigInt
+  user             User           @relation(fields: [userId], references: [id])
+  cashierSessionId BigInt
+  cashierSession   CashierSession @relation(fields: [cashierSessionId], references: [id])
+  totalValue       Float
+  status           String         @default("OPEN") @db.VarChar(256) // "OPEN" | "PAID" | "CANCELED"
+  items            SaleItem[]
+  payments         SalePayment[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  deletedAt        DateTime?
+
+  @@map("sales")
+}
+
+model SaleItem {
+  id        BigInt    @id @default(autoincrement())
+  uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  saleId    BigInt
+  sale      Sale      @relation(fields: [saleId], references: [id])
+  productId BigInt
+  product   Product   @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("sale_items")
+}
+
+model SalePayment {
+  id           BigInt    @id @default(autoincrement())
+  uuid         String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  saleId       BigInt
+  sale         Sale      @relation(fields: [saleId], references: [id])
+  method       String    @db.VarChar(256) // "CASH" | "CREDIT_CARD" | "DEBIT_CARD" | "PIX" | "TERM"
+  amount       Float
+  installments Int?      @default(1)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  @@map("sale_payments")
+}
+
+model License {
+  id             BigInt    @id @default(autoincrement())
+  uuid           String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  key            String    @unique @db.VarChar(256)
+  validityInDays Int
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@map("licenses")
+}
+

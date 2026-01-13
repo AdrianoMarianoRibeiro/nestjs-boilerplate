@@ -1,0 +1,47 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AppModule = void 0;
+const common_1 = require("@nestjs/common");
+const prisma_module_1 = require("./common/prisma/prisma.module");
+const users_module_1 = require("./modules/users/users.module");
+const customers_module_1 = require("./modules/customers/customers.module");
+const categories_module_1 = require("./modules/categories/categories.module");
+const products_module_1 = require("./modules/products/products.module");
+const stock_module_1 = require("./modules/stock/stock.module");
+const cashier_module_1 = require("./modules/cashier/cashier.module");
+const sale_module_1 = require("./modules/sales/sale.module");
+const license_module_1 = require("./modules/license/license.module");
+const core_1 = require("@nestjs/core");
+const license_guard_1 = require("./common/guards/license.guard");
+let AppModule = class AppModule {
+};
+exports.AppModule = AppModule;
+exports.AppModule = AppModule = __decorate([
+    (0, common_1.Module)({
+        imports: [
+            prisma_module_1.PrismaModule,
+            users_module_1.UsersModule,
+            customers_module_1.CustomersModule,
+            categories_module_1.CategoriesModule,
+            products_module_1.ProductsModule,
+            stock_module_1.StockModule,
+            cashier_module_1.CashierModule,
+            sale_module_1.SaleModule,
+            license_module_1.LicenseModule,
+        ],
+        controllers: [],
+        providers: [
+            {
+                provide: core_1.APP_GUARD,
+                useClass: license_guard_1.LicenseGuard,
+            },
+        ],
+    })
+], AppModule);
+//# sourceMappingURL=app.module.js.map

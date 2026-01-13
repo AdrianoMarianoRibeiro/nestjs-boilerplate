@@ -1,0 +1,19 @@
+import { Module } from '@nestjs/common';
+import { StockController } from './stock.controller';
+import { StockRepository } from './repositories/stock.repository';
+import { RegisterStockMovementUseCase } from './use-cases/register-stock-movement.use-case';
+import { FindStockMovementByUuidUseCase } from './use-cases/find-stock-movement-by-uuid.use-case';
+import { ProductsModule } from '../products/products.module';
+import { PrismaModule } from '../../common/prisma/prisma.module';
+
+@Module({
+  imports: [PrismaModule, ProductsModule],
+  controllers: [StockController],
+  providers: [
+    StockRepository,
+    RegisterStockMovementUseCase,
+    FindStockMovementByUuidUseCase,
+  ],
+  exports: [StockRepository, RegisterStockMovementUseCase],
+})
+export class StockModule {}
