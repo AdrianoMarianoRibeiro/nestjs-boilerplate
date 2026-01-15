@@ -12,9 +12,20 @@ export declare class ProductController {
     private readonly updateProductUseCase;
     private readonly deleteProductUseCase;
     constructor(createProductUseCase: CreateProductUseCase, findAllProductsUseCase: FindAllProductsUseCase, findProductByUuidUseCase: FindProductByUuidUseCase, updateProductUseCase: UpdateProductUseCase, deleteProductUseCase: DeleteProductUseCase);
-    create(createProductDto: CreateProductDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/product.entity").ProductEntity>>;
-    findAll(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/product.entity").ProductEntity>[]>>;
-    findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/product.entity").ProductEntity>>;
-    update(uuid: string, updateProductDto: UpdateProductDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/product.entity").ProductEntity>>;
+    create(createProductDto: CreateProductDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    findAll(): Promise<{
+        items: {
+            _links: Record<string, unknown>;
+        }[];
+        _links: Record<string, unknown>;
+    }>;
+    findOne(uuid: string): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    update(uuid: string, updateProductDto: UpdateProductDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
     remove(uuid: string): Promise<void>;
 }

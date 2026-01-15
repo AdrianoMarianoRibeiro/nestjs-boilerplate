@@ -14,6 +14,7 @@ const class_validator_1 = require("class-validator");
 class ActivateLicenseDto {
     key;
     validityInDays;
+    userId;
 }
 exports.ActivateLicenseDto = ActivateLicenseDto;
 __decorate([
@@ -26,4 +27,9 @@ __decorate([
     (0, class_validator_1.Min)(1),
     __metadata("design:type", Number)
 ], ActivateLicenseDto.prototype, "validityInDays", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], ActivateLicenseDto.prototype, "userId", void 0);
 //# sourceMappingURL=activate-license.dto.js.map

@@ -32,4 +32,5 @@
 - **Tipagem Forte**: Uso extensivo de interfaces e tipos TypeScript para garantir segurança em tempo de desenvolvimento.
 - **JWT**: Autenticação e autorização de usuários.
 - **Best Practice Fortemente**:
-  - Usar nome de variáveis e funções que sejam autoexplicativas e sigam as melhores práticas de programação em um for permissions as permission, nunca usar: permissions as p.
+  - Usar nome de variáveis e funções que sejam autoexplicativas e sigam as melhores práticas de programação.
+    - Exemplo: em um for permissions as permission, nunca usar: permissions as p.

@@ -1,13 +1,16 @@
 export interface HateoasLink {
     rel: string;
     href: string;
-    method: string;
-}
-export interface HateoasResponse<T> {
-    data: T;
-    _links: HateoasLink[];
+    method?: string;
+    type?: string;
+    description?: string;
 }
 export declare class HateoasUtil {
-    static format<T>(data: T, links: HateoasLink[]): HateoasResponse<T>;
-    static formatCollection<T>(data: T[], links: HateoasLink[]): HateoasResponse<T[]>;
+    static format<T>(data: T, links: HateoasLink[]): {
+        _links: Record<string, unknown>;
+    };
+    static formatCollection<T>(data: T[], links: HateoasLink[]): {
+        items: T[];
+        _links: Record<string, unknown>;
+    };
 }

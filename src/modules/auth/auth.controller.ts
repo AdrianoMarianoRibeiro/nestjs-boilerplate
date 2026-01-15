@@ -1,5 +1,12 @@
-import { Controller, Post, Body, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UnauthorizedException,
+  HttpCode,
+} from '@nestjs/common';
 import { Public } from '../../common/decorators/public.decorator';
+import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { ValidateUserUseCase } from './use-cases/validate-user.use-case';
 import { LoginUseCase } from './use-cases/login.use-case';
 import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
@@ -16,6 +23,8 @@ export class AuthController {
   ) {}
 
   @Public()
+  @ResponseMessage('Login realizado com sucesso!')
+  @HttpCode(200)
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
     const user = await this.validateUserUseCase.execute(
@@ -30,6 +39,8 @@ export class AuthController {
   }
 
   @Public()
+  @ResponseMessage('Token atualizado com sucesso!')
+  @HttpCode(200)
   @Post('refresh')
   async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
     const result = await this.refreshTokenUseCase.execute(
@@ -38,8 +49,10 @@ export class AuthController {
     return AuthMapper.toResponse(result);
   }
 
+  @ResponseMessage('Logout realizado com sucesso!')
+  @HttpCode(200)
   @Post('logout')
   logout() {
-    return { message: 'Logged out successfully' };
+    return {};
   }
 }

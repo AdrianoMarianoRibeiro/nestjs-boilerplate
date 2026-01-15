@@ -12,9 +12,20 @@ export declare class CategoryController {
     private readonly updateCategoryUseCase;
     private readonly deleteCategoryUseCase;
     constructor(createCategoryUseCase: CreateCategoryUseCase, findAllCategoriesUseCase: FindAllCategoriesUseCase, findCategoryByUuidUseCase: FindCategoryByUuidUseCase, updateCategoryUseCase: UpdateCategoryUseCase, deleteCategoryUseCase: DeleteCategoryUseCase);
-    create(createCategoryDto: CreateCategoryDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/category.entity").CategoryEntity>>;
-    findAll(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/category.entity").CategoryEntity>[]>>;
-    findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/category.entity").CategoryEntity>>;
-    update(uuid: string, updateCategoryDto: UpdateCategoryDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/category.entity").CategoryEntity>>;
+    create(createCategoryDto: CreateCategoryDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    findAll(): Promise<{
+        items: {
+            _links: Record<string, unknown>;
+        }[];
+        _links: Record<string, unknown>;
+    }>;
+    findOne(uuid: string): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    update(uuid: string, updateCategoryDto: UpdateCategoryDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
     remove(uuid: string): Promise<void>;
 }

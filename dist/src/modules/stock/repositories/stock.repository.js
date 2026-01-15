@@ -35,20 +35,20 @@ let StockRepository = class StockRepository {
                 deletedAt: null,
             },
         });
-        return movements.map((m) => new stock_movement_entity_1.StockMovementEntity({
-            ...m,
-            reason: m.reason ?? undefined,
-            type: m.type,
+        return movements.map((movement) => new stock_movement_entity_1.StockMovementEntity({
+            ...movement,
+            reason: movement.reason ?? undefined,
+            type: movement.type,
         }));
     }
     async findAll() {
         const movements = await this.prisma.stockMovement.findMany({
             where: { deletedAt: null },
         });
-        return movements.map((m) => new stock_movement_entity_1.StockMovementEntity({
-            ...m,
-            reason: m.reason ?? undefined,
-            type: m.type,
+        return movements.map((movement) => new stock_movement_entity_1.StockMovementEntity({
+            ...movement,
+            reason: movement.reason ?? undefined,
+            type: movement.type,
         }));
     }
     async findByUuid(uuid) {

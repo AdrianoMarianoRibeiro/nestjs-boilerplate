@@ -28,12 +28,12 @@ export class ProductRepository {
       where: { deletedAt: null },
     });
     return products.map(
-      (p) =>
+      (product) =>
         new ProductEntity({
-          ...p,
-          internalCode: p.internalCode ?? undefined,
-          barcode: p.barcode ?? undefined,
-          status: p.status as 'ACTIVE' | 'INACTIVE',
+          ...product,
+          internalCode: product.internalCode ?? undefined,
+          barcode: product.barcode ?? undefined,
+          status: product.status as 'ACTIVE' | 'INACTIVE',
         }),
     );
   }

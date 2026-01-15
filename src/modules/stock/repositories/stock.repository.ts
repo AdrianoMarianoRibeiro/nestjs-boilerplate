@@ -30,11 +30,11 @@ export class StockRepository {
       },
     });
     return movements.map(
-      (m) =>
+      (movement) =>
         new StockMovementEntity({
-          ...m,
-          reason: m.reason ?? undefined,
-          type: m.type as 'IN' | 'OUT',
+          ...movement,
+          reason: movement.reason ?? undefined,
+          type: movement.type as 'IN' | 'OUT',
         }),
     );
   }
@@ -44,11 +44,11 @@ export class StockRepository {
       where: { deletedAt: null },
     });
     return movements.map(
-      (m) =>
+      (movement) =>
         new StockMovementEntity({
-          ...m,
-          reason: m.reason ?? undefined,
-          type: m.type as 'IN' | 'OUT',
+          ...movement,
+          reason: movement.reason ?? undefined,
+          type: movement.type as 'IN' | 'OUT',
         }),
     );
   }

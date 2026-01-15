@@ -7,8 +7,22 @@ export declare class StockController {
     private readonly findStockMovementByUuidUseCase;
     private readonly stockRepository;
     constructor(registerStockMovementUseCase: RegisterStockMovementUseCase, findStockMovementByUuidUseCase: FindStockMovementByUuidUseCase, stockRepository: StockRepository);
-    register(createStockMovementDto: CreateStockMovementDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/stock-movement.entity").StockMovementEntity>>;
-    findAll(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/stock-movement.entity").StockMovementEntity>[]>>;
-    findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/stock-movement.entity").StockMovementEntity>>;
-    findByProduct(productUuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/stock-movement.entity").StockMovementEntity>[]>>;
+    register(createStockMovementDto: CreateStockMovementDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    findAll(): Promise<{
+        items: {
+            _links: Record<string, unknown>;
+        }[];
+        _links: Record<string, unknown>;
+    }>;
+    findOne(uuid: string): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    findByProduct(productUuid: string): Promise<{
+        items: {
+            _links: Record<string, unknown>;
+        }[];
+        _links: Record<string, unknown>;
+    }>;
 }

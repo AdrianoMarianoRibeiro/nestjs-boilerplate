@@ -36,11 +36,11 @@ let ProductRepository = class ProductRepository {
         const products = await this.prisma.product.findMany({
             where: { deletedAt: null },
         });
-        return products.map((p) => new product_entity_1.ProductEntity({
-            ...p,
-            internalCode: p.internalCode ?? undefined,
-            barcode: p.barcode ?? undefined,
-            status: p.status,
+        return products.map((product) => new product_entity_1.ProductEntity({
+            ...product,
+            internalCode: product.internalCode ?? undefined,
+            barcode: product.barcode ?? undefined,
+            status: product.status,
         }));
     }
     async findById(id) {

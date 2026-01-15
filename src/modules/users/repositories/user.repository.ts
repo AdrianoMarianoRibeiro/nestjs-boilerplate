@@ -28,7 +28,7 @@ export class UserRepository {
         },
       },
     });
-    return new UserEntity(user as any);
+    return new UserEntity(user as unknown as UserEntity);
   }
 
   async findAll(): Promise<UserEntity[]> {
@@ -42,7 +42,7 @@ export class UserRepository {
         },
       },
     });
-    return users.map((user) => new UserEntity(user as any));
+    return users.map((user) => new UserEntity(user as unknown as UserEntity));
   }
 
   async findById(id: bigint): Promise<UserEntity | null> {
@@ -64,7 +64,7 @@ export class UserRepository {
         },
       },
     });
-    return user ? new UserEntity(user as any) : null;
+    return user ? new UserEntity(user as unknown as UserEntity) : null;
   }
 
   async findByUuid(uuid: string): Promise<UserEntity | null> {
@@ -86,7 +86,7 @@ export class UserRepository {
         },
       },
     });
-    return user ? new UserEntity(user as any) : null;
+    return user ? new UserEntity(user as unknown as UserEntity) : null;
   }
 
   async findByLogin(login: string): Promise<UserEntity | null> {
@@ -108,7 +108,7 @@ export class UserRepository {
         },
       },
     });
-    return user ? new UserEntity(user as any) : null;
+    return user ? new UserEntity(user as unknown as UserEntity) : null;
   }
 
   async update(uuid: string, data: UpdateUserDto): Promise<UserEntity> {
@@ -123,7 +123,7 @@ export class UserRepository {
         },
       },
     });
-    return new UserEntity(user as any);
+    return new UserEntity(user as unknown as UserEntity);
   }
 
   async delete(uuid: string): Promise<void> {

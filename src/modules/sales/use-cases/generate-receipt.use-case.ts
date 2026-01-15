@@ -21,13 +21,13 @@ export class GenerateReceiptUseCase {
     lines.push('--------------------------------');
     lines.push('ITEM        QTY    PRICE   TOTAL');
 
-    sale.items.forEach((item) => {
+    sale.items?.forEach((saleItem) => {
       // In a real app we'd need the product name here,
       // which might require including it in the repository query
       const name = 'Item'.padEnd(10);
-      const qty = item.quantity.toString().padStart(5);
-      const price = item.price.toFixed(2).padStart(8);
-      const total = (item.quantity * item.price).toFixed(2).padStart(8);
+      const qty = saleItem.quantity.toString().padStart(5);
+      const price = saleItem.price.toFixed(2).padStart(8);
+      const total = (saleItem.quantity * saleItem.price).toFixed(2).padStart(8);
       lines.push(`${name} ${qty} ${price} ${total}`);
     });
 
@@ -37,9 +37,11 @@ export class GenerateReceiptUseCase {
     );
     lines.push('--------------------------------');
     lines.push('PAYMENTS:');
-    sale.payments.forEach((p) => {
+    sale.payments?.forEach((salePayment) => {
       lines.push(
-        `${p.method.padEnd(15)}: $ ${p.amount.toFixed(2).padStart(10)}`,
+        `${salePayment.method.padEnd(15)}: $ ${salePayment.amount
+          .toFixed(2)
+          .padStart(10)}`,
       );
     });
     lines.push('================================');

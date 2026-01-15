@@ -1,19 +1,29 @@
 import { BaseEntity } from '../../../common/entities/base.entity';
+import { CustomerEntity } from '../../customers/entities/customer.entity';
+import { UserEntity } from '../../users/entities/user.entity';
+import { CashierSessionEntity } from '../../cashier/entities/cashier-session.entity';
+import { ProductEntity } from '../../products/entities/product.entity';
 
 export class SaleItemEntity extends BaseEntity {
-  saleId: bigint;
-  productId: bigint;
+  sale?: SaleEntity;
+  product?: ProductEntity;
   quantity: number;
   price: number;
 
   constructor(partial: Partial<SaleItemEntity>) {
     super(partial);
     Object.assign(this, partial);
+    if (partial.sale) {
+      this.sale = new SaleEntity(partial.sale);
+    }
+    if (partial.product) {
+      this.product = new ProductEntity(partial.product);
+    }
   }
 }
 
 export class SalePaymentEntity extends BaseEntity {
-  saleId: bigint;
+  sale?: SaleEntity;
   method: 'CASH' | 'CREDIT_CARD' | 'DEBIT_CARD' | 'PIX' | 'TERM';
   amount: number;
   installments?: number;
@@ -21,20 +31,42 @@ export class SalePaymentEntity extends BaseEntity {
   constructor(partial: Partial<SalePaymentEntity>) {
     super(partial);
     Object.assign(this, partial);
+    if (partial.sale) {
+      this.sale = new SaleEntity(partial.sale);
+    }
   }
 }
 
 export class SaleEntity extends BaseEntity {
-  customerId?: bigint;
-  userId: bigint;
-  cashierSessionId: bigint;
+  customer?: CustomerEntity;
+  user?: UserEntity;
+  cashierSession?: CashierSessionEntity;
   totalValue: number;
   status: 'OPEN' | 'PAID' | 'CANCELED';
-  items: SaleItemEntity[];
-  payments: SalePaymentEntity[];
+  items?: SaleItemEntity[];
+  payments?: SalePaymentEntity[];
 
   constructor(partial: Partial<SaleEntity>) {
     super(partial);
     Object.assign(this, partial);
+    if (partial.customer) {
+      this.customer = new CustomerEntity(partial.customer);
+    }
+    if (partial.user) {
+      this.user = new UserEntity(partial.user);
+    }
+    if (partial.cashierSession) {
+      this.cashierSession = new CashierSessionEntity(partial.cashierSession);
+    }
+    if (partial.items) {
+      this.items = (partial.items as unknown as SaleItemEntity[]).map(
+        (saleItem) => new SaleItemEntity(saleItem),
+      );
+    }
+    if (partial.payments) {
+      this.payments = (partial.payments as unknown as SalePaymentEntity[]).map(
+        (salePayment) => new SalePaymentEntity(salePayment),
+      );
+    }
   }
 }

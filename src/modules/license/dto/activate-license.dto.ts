@@ -8,4 +8,8 @@ export class ActivateLicenseDto {
   @IsNumber()
   @Min(1)
   validityInDays: number;
+
+  @IsString()
+  @IsNotEmpty()
+  userId: string;
 }

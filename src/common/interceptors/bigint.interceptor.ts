@@ -30,7 +30,7 @@ export class BigIntInterceptor implements NestInterceptor {
     }
 
     if (Array.isArray(obj)) {
-      return obj.map((item) => this.serialize(item));
+      return obj.map((element) => this.serialize(element));
     }
 
     if (typeof obj === 'object') {

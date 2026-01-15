@@ -30,19 +30,21 @@ let GenerateReceiptUseCase = class GenerateReceiptUseCase {
         lines.push(`Sale ID: ${sale.uuid.substring(0, 8)}`);
         lines.push('--------------------------------');
         lines.push('ITEM        QTY    PRICE   TOTAL');
-        sale.items.forEach((item) => {
+        sale.items?.forEach((saleItem) => {
             const name = 'Item'.padEnd(10);
-            const qty = item.quantity.toString().padStart(5);
-            const price = item.price.toFixed(2).padStart(8);
-            const total = (item.quantity * item.price).toFixed(2).padStart(8);
+            const qty = saleItem.quantity.toString().padStart(5);
+            const price = saleItem.price.toFixed(2).padStart(8);
+            const total = (saleItem.quantity * saleItem.price).toFixed(2).padStart(8);
             lines.push(`${name} ${qty} ${price} ${total}`);
         });
         lines.push('--------------------------------');
         lines.push(`TOTAL:            $ ${sale.totalValue.toFixed(2).padStart(10)}`);
         lines.push('--------------------------------');
         lines.push('PAYMENTS:');
-        sale.payments.forEach((p) => {
-            lines.push(`${p.method.padEnd(15)}: $ ${p.amount.toFixed(2).padStart(10)}`);
+        sale.payments?.forEach((salePayment) => {
+            lines.push(`${salePayment.method.padEnd(15)}: $ ${salePayment.amount
+                .toFixed(2)
+                .padStart(10)}`);
         });
         lines.push('================================');
         lines.push('    THANK YOU FOR SHOPPING!     ');

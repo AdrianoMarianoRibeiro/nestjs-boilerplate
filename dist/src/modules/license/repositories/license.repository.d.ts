@@ -7,6 +7,8 @@ export declare class LicenseRepository {
         key: string;
         validityInDays: number;
         expiresAt: Date;
+        userId: bigint;
     }): Promise<LicenseEntity>;
     findLatest(): Promise<LicenseEntity | null>;
+    findValidByUserUuid(userUuid: string): Promise<LicenseEntity | null>;
 }

@@ -4,32 +4,52 @@ import {
   Injectable,
   ForbiddenException,
 } from '@nestjs/common';
-import { Request } from 'express';
+import { Reflector } from '@nestjs/core';
+import { FastifyRequest } from 'fastify';
 import { LicenseRepository } from '../../modules/license/repositories/license.repository';
+import { UserEntity } from '../../modules/users/entities/user.entity';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+
+interface AuthenticatedRequest extends FastifyRequest {
+  user: UserEntity;
+}
 
 @Injectable()
 export class LicenseGuard implements CanActivate {
-  constructor(private readonly licenseRepository: LicenseRepository) {}
+  constructor(
+    private readonly licenseRepository: LicenseRepository,
+    private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<Request>();
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (isPublic) {
+      return true;
+    }
+
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
     // We allow access to the license activation endpoint even if expired
     if (request.url && request.url.includes('/license/activate')) {
       return true;
     }
 
-    const license = await this.licenseRepository.findLatest();
-    if (!license) {
-      throw new ForbiddenException(
-        'No license found. Please activate the system.',
-      );
+    const user = request.user;
+    if (!user) {
+      // If there is no user, we can't check the license.
+      // This might happen if JwtAuthGuard failed or isn't applied.
+      return true;
     }
 
-    const now = new Date();
-    if (now > license.expiresAt) {
+    const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
+
+    if (!license) {
       throw new ForbiddenException(
-        `License expired on ${license.expiresAt.toLocaleDateString()}. Please renew.`,
+        'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
       );
     }
 

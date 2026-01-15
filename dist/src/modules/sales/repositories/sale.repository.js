@@ -13,6 +13,10 @@ exports.SaleRepository = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../../common/prisma/prisma.service");
 const sale_entity_1 = require("../entities/sale.entity");
+const customer_entity_1 = require("../../customers/entities/customer.entity");
+const user_entity_1 = require("../../users/entities/user.entity");
+const cashier_session_entity_1 = require("../../cashier/entities/cashier-session.entity");
+const product_entity_1 = require("../../products/entities/product.entity");
 let SaleRepository = class SaleRepository {
     prisma;
     constructor(prisma) {
@@ -27,17 +31,17 @@ let SaleRepository = class SaleRepository {
                 userId: data.userId,
                 cashierSessionId: data.cashierSessionId,
                 items: {
-                    create: data.items.map((item) => ({
-                        productId: item.productId,
-                        quantity: item.quantity,
-                        price: item.price,
+                    create: data.items.map((saleItem) => ({
+                        productId: saleItem.productId,
+                        quantity: saleItem.quantity,
+                        price: saleItem.price,
                     })),
                 },
                 payments: {
-                    create: data.payments.map((payment) => ({
-                        method: payment.method,
-                        amount: payment.amount,
-                        installments: payment.installments,
+                    create: data.payments.map((salePayment) => ({
+                        method: salePayment.method,
+                        amount: salePayment.amount,
+                        installments: salePayment.installments,
                     })),
                 },
             },
@@ -48,13 +52,20 @@ let SaleRepository = class SaleRepository {
         });
         return new sale_entity_1.SaleEntity({
             ...sale,
-            customerId: sale.customerId ?? undefined,
             status: sale.status,
-            items: sale.items.map((item) => new sale_entity_1.SaleItemEntity(item)),
-            payments: sale.payments.map((payment) => new sale_entity_1.SalePaymentEntity({
-                ...payment,
-                installments: payment.installments ?? undefined,
-                method: payment.method,
+            customer: sale.customerId
+                ? new customer_entity_1.CustomerEntity({ id: sale.customerId })
+                : undefined,
+            user: new user_entity_1.UserEntity({ id: sale.userId }),
+            cashierSession: new cashier_session_entity_1.CashierSessionEntity({ id: sale.cashierSessionId }),
+            items: sale.items.map((saleItem) => new sale_entity_1.SaleItemEntity({
+                ...saleItem,
+                product: new product_entity_1.ProductEntity({ id: saleItem.productId }),
+            })),
+            payments: sale.payments.map((salePayment) => new sale_entity_1.SalePaymentEntity({
+                ...salePayment,
+                installments: salePayment.installments ?? undefined,
+                method: salePayment.method,
             })),
         });
     }
@@ -66,13 +77,22 @@ let SaleRepository = class SaleRepository {
         });
         return sales.map((sale) => new sale_entity_1.SaleEntity({
             ...sale,
-            customerId: sale.customerId ?? undefined,
             status: sale.status,
-            items: sale.items.map((item) => new sale_entity_1.SaleItemEntity(item)),
-            payments: sale.payments.map((payment) => new sale_entity_1.SalePaymentEntity({
-                ...payment,
-                installments: payment.installments ?? undefined,
-                method: payment.method,
+            customer: sale.customerId
+                ? new customer_entity_1.CustomerEntity({ id: sale.customerId })
+                : undefined,
+            user: new user_entity_1.UserEntity({ id: sale.userId }),
+            cashierSession: new cashier_session_entity_1.CashierSessionEntity({
+                id: sale.cashierSessionId,
+            }),
+            items: sale.items.map((saleItem) => new sale_entity_1.SaleItemEntity({
+                ...saleItem,
+                product: new product_entity_1.ProductEntity({ id: saleItem.productId }),
+            })),
+            payments: sale.payments.map((salePayment) => new sale_entity_1.SalePaymentEntity({
+                ...salePayment,
+                installments: salePayment.installments ?? undefined,
+                method: salePayment.method,
             })),
         }));
     }
@@ -85,9 +105,19 @@ let SaleRepository = class SaleRepository {
             return null;
         return new sale_entity_1.SaleEntity({
             ...sale,
-            customerId: sale.customerId ?? undefined,
             status: sale.status,
-            items: sale.items.map((item) => new sale_entity_1.SaleItemEntity(item)),
+            customer: sale.customerId
+                ? new customer_entity_1.CustomerEntity({ id: sale.customerId })
+                : undefined,
+            user: new user_entity_1.UserEntity({ id: sale.userId }),
+            cashierSession: new cashier_session_entity_1.CashierSessionEntity({ id: sale.cashierSessionId }),
+            items: sale.items.map((saleItem) => new sale_entity_1.SaleItemEntity({
+                ...saleItem,
+                product: new product_entity_1.ProductEntity({
+                    ...saleItem.product,
+                    status: saleItem.product.status,
+                }),
+            })),
             payments: sale.payments.map((payment) => new sale_entity_1.SalePaymentEntity({
                 ...payment,
                 installments: payment.installments ?? undefined,

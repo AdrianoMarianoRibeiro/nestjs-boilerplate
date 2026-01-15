@@ -1,20 +1,64 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { RoleEntity } from 'src/modules/users/entities/role.entity';
+import { LicenseRepository } from '../../license/repositories/license.repository';
 import { UserEntity } from '../../users/entities/user.entity';
+
+export interface LoginResult {
+  user: {
+    id: string;
+    name: string;
+    expiresAt: Date | null;
+  };
+  menu: {
+    cashier: boolean;
+    administrativeArea: boolean;
+  };
+  accessToken: string;
+  refreshToken: string;
+}
 
 @Injectable()
 export class LoginUseCase {
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly licenseRepository: LicenseRepository,
+  ) {}
 
-  async execute(user: UserEntity): Promise<{ accessToken: string }> {
+  async execute(user: UserEntity): Promise<LoginResult> {
+    const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
+
+    if (!license) {
+      throw new ForbiddenException(
+        'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
+      );
+    }
+
     const payload = {
       login: user.login,
       sub: user.uuid,
       roles: user.roles?.map((role) => role.name) || [],
     };
 
+    // Simple menu logic based on roles
+    const roles = user.roles?.map((role: RoleEntity) => role.name) || [];
+    const isAdmin = roles.includes('ADMIN') || roles.includes('MANAGER');
+    const isCashier = roles.includes('CASHIER') || isAdmin;
+
     return {
+      user: {
+        id: user.uuid,
+        name: user.name,
+        expiresAt: license?.expiresAt ?? null,
+      },
+      menu: {
+        cashier: isCashier,
+        administrativeArea: isAdmin,
+      },
       accessToken: await this.jwtService.signAsync(payload),
+      refreshToken: await this.jwtService.signAsync(payload, {
+        expiresIn: '7d',
+      }),
     };
   }
 }

@@ -12,45 +12,27 @@ export declare class UserController {
     private readonly updateUserUseCase;
     private readonly deleteUserUseCase;
     constructor(createUserUseCase: CreateUserUseCase, findAllUsersUseCase: FindAllUsersUseCase, findUserByUuidUseCase: FindUserByUuidUseCase, updateUserUseCase: UpdateUserUseCase, deleteUserUseCase: DeleteUserUseCase);
-    create(createUserDto: CreateUserDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
-        name: string;
-        login: string;
-        roles?: import("./entities/role.entity").RoleEntity[];
-        id: bigint;
-        uuid: string;
-        createdAt: Date;
-        updatedAt: Date;
-        deletedAt?: Date | null;
-    }>>;
-    findAll(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
-        name: string;
-        login: string;
-        roles?: import("./entities/role.entity").RoleEntity[];
-        id: bigint;
-        uuid: string;
-        createdAt: Date;
-        updatedAt: Date;
-        deletedAt?: Date | null;
-    }[]>>;
-    findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
-        name: string;
-        login: string;
-        roles?: import("./entities/role.entity").RoleEntity[];
-        id: bigint;
-        uuid: string;
-        createdAt: Date;
-        updatedAt: Date;
-        deletedAt?: Date | null;
-    }>>;
-    update(uuid: string, updateUserDto: UpdateUserDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<{
-        name: string;
-        login: string;
-        roles?: import("./entities/role.entity").RoleEntity[];
-        id: bigint;
-        uuid: string;
-        createdAt: Date;
-        updatedAt: Date;
-        deletedAt?: Date | null;
-    }>>;
+    create(createUserDto: CreateUserDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    findAll(): Promise<{
+        items: {
+            name: string;
+            login: string;
+            roles?: import("./entities/role.entity").RoleEntity[];
+            id: bigint;
+            uuid: string;
+            createdAt: Date;
+            updatedAt: Date;
+            deletedAt?: Date | null;
+        }[];
+        _links: Record<string, unknown>;
+    }>;
+    findOne(uuid: string): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    update(uuid: string, updateUserDto: UpdateUserDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
     remove(uuid: string): Promise<void>;
 }

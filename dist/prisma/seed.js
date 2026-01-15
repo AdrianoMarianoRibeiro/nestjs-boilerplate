@@ -158,6 +158,36 @@ async function main() {
             },
         },
     });
+    const expirationDate = new Date();
+    expirationDate.setFullYear(expirationDate.getFullYear() + 1);
+    await prisma.license.upsert({
+        where: { key: 'ADMIN-LICENSE-KEY' },
+        update: {
+            userId: adminUser.id,
+            expiresAt: expirationDate,
+        },
+        create: {
+            uuid: (0, uuid_util_1.generateUuidV7)(),
+            key: 'ADMIN-LICENSE-KEY',
+            validityInDays: 365,
+            expiresAt: expirationDate,
+            userId: adminUser.id,
+        },
+    });
+    await prisma.license.upsert({
+        where: { key: 'OPERATOR-LICENSE-KEY' },
+        update: {
+            userId: operatorUser.id,
+            expiresAt: expirationDate,
+        },
+        create: {
+            uuid: (0, uuid_util_1.generateUuidV7)(),
+            key: 'OPERATOR-LICENSE-KEY',
+            validityInDays: 365,
+            expiresAt: expirationDate,
+            userId: operatorUser.id,
+        },
+    });
     console.log('Seeding complete!');
 }
 main()

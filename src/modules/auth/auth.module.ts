@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { UsersModule } from '../users/users.module';
+import { LicenseModule } from '../license/license.module';
 import { ValidateUserUseCase } from './use-cases/validate-user.use-case';
 import { LoginUseCase } from './use-cases/login.use-case';
 import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
@@ -11,6 +12,7 @@ import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
 @Module({
   imports: [
     UsersModule,
+    LicenseModule,
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'secretKey',

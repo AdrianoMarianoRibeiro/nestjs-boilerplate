@@ -5,6 +5,10 @@ import {
   SaleItemEntity,
   SalePaymentEntity,
 } from '../entities/sale.entity';
+import { CustomerEntity } from '../../customers/entities/customer.entity';
+import { UserEntity } from '../../users/entities/user.entity';
+import { CashierSessionEntity } from '../../cashier/entities/cashier-session.entity';
+import { ProductEntity } from '../../products/entities/product.entity';
 
 @Injectable()
 export class SaleRepository {
@@ -26,17 +30,17 @@ export class SaleRepository {
         userId: data.userId,
         cashierSessionId: data.cashierSessionId,
         items: {
-          create: data.items.map((item) => ({
-            productId: item.productId,
-            quantity: item.quantity,
-            price: item.price,
+          create: data.items.map((saleItem) => ({
+            productId: saleItem.productId,
+            quantity: saleItem.quantity,
+            price: saleItem.price,
           })),
         },
         payments: {
-          create: data.payments.map((payment) => ({
-            method: payment.method,
-            amount: payment.amount,
-            installments: payment.installments,
+          create: data.payments.map((salePayment) => ({
+            method: salePayment.method,
+            amount: salePayment.amount,
+            installments: salePayment.installments,
           })),
         },
       },
@@ -48,15 +52,25 @@ export class SaleRepository {
 
     return new SaleEntity({
       ...sale,
-      customerId: sale.customerId ?? undefined,
       status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
-      items: sale.items.map((item) => new SaleItemEntity(item)),
+      customer: sale.customerId
+        ? new CustomerEntity({ id: sale.customerId })
+        : undefined,
+      user: new UserEntity({ id: sale.userId }),
+      cashierSession: new CashierSessionEntity({ id: sale.cashierSessionId }),
+      items: sale.items.map(
+        (saleItem) =>
+          new SaleItemEntity({
+            ...saleItem,
+            product: new ProductEntity({ id: saleItem.productId }),
+          }),
+      ),
       payments: sale.payments.map(
-        (payment) =>
+        (salePayment) =>
           new SalePaymentEntity({
-            ...payment,
-            installments: payment.installments ?? undefined,
-            method: payment.method as
+            ...salePayment,
+            installments: salePayment.installments ?? undefined,
+            method: salePayment.method as
               | 'CASH'
               | 'CREDIT_CARD'
               | 'DEBIT_CARD'
@@ -77,15 +91,27 @@ export class SaleRepository {
       (sale) =>
         new SaleEntity({
           ...sale,
-          customerId: sale.customerId ?? undefined,
           status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
-          items: sale.items.map((item) => new SaleItemEntity(item)),
+          customer: sale.customerId
+            ? new CustomerEntity({ id: sale.customerId })
+            : undefined,
+          user: new UserEntity({ id: sale.userId }),
+          cashierSession: new CashierSessionEntity({
+            id: sale.cashierSessionId,
+          }),
+          items: sale.items.map(
+            (saleItem) =>
+              new SaleItemEntity({
+                ...saleItem,
+                product: new ProductEntity({ id: saleItem.productId }),
+              }),
+          ),
           payments: sale.payments.map(
-            (payment) =>
+            (salePayment) =>
               new SalePaymentEntity({
-                ...payment,
-                installments: payment.installments ?? undefined,
-                method: payment.method as
+                ...salePayment,
+                installments: salePayment.installments ?? undefined,
+                method: salePayment.method as
                   | 'CASH'
                   | 'CREDIT_CARD'
                   | 'DEBIT_CARD'
@@ -105,9 +131,22 @@ export class SaleRepository {
     if (!sale) return null;
     return new SaleEntity({
       ...sale,
-      customerId: sale.customerId ?? undefined,
       status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
-      items: sale.items.map((item) => new SaleItemEntity(item)),
+      customer: sale.customerId
+        ? new CustomerEntity({ id: sale.customerId })
+        : undefined,
+      user: new UserEntity({ id: sale.userId }),
+      cashierSession: new CashierSessionEntity({ id: sale.cashierSessionId }),
+      items: sale.items.map(
+        (saleItem) =>
+          new SaleItemEntity({
+            ...saleItem,
+            product: new ProductEntity({
+              ...saleItem.product,
+              status: saleItem.product.status as 'ACTIVE' | 'INACTIVE',
+            }),
+          }),
+      ),
       payments: sale.payments.map(
         (payment) =>
           new SalePaymentEntity({

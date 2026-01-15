@@ -23,6 +23,7 @@ let ActivateLicenseUseCase = class ActivateLicenseUseCase {
         return this.licenseRepository.activate({
             ...dto,
             expiresAt,
+            userId: BigInt(dto.userId),
         });
     }
 };

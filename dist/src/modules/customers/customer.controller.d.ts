@@ -12,9 +12,18 @@ export declare class CustomerController {
     private readonly updateCustomerUseCase;
     private readonly deleteCustomerUseCase;
     constructor(createCustomerUseCase: CreateCustomerUseCase, findAllCustomersUseCase: FindAllCustomersUseCase, findCustomerByUuidUseCase: FindCustomerByUuidUseCase, updateCustomerUseCase: UpdateCustomerUseCase, deleteCustomerUseCase: DeleteCustomerUseCase);
-    create(createCustomerDto: CreateCustomerDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/customer.entity").CustomerEntity>>;
-    findAll(): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/customer.entity").CustomerEntity[]>>;
-    findOne(uuid: string): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/customer.entity").CustomerEntity>>;
-    update(uuid: string, updateCustomerDto: UpdateCustomerDto): Promise<import("../../common/utils/hateoas.util").HateoasResponse<import("./entities/customer.entity").CustomerEntity>>;
+    create(createCustomerDto: CreateCustomerDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    findAll(): Promise<{
+        items: import("./entities/customer.entity").CustomerEntity[];
+        _links: Record<string, unknown>;
+    }>;
+    findOne(uuid: string): Promise<{
+        _links: Record<string, unknown>;
+    }>;
+    update(uuid: string, updateCustomerDto: UpdateCustomerDto): Promise<{
+        _links: Record<string, unknown>;
+    }>;
     remove(uuid: string): Promise<void>;
 }

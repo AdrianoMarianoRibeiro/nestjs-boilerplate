@@ -12,11 +12,11 @@ class UserEntity extends base_entity_1.BaseEntity {
         super(partial);
         Object.assign(this, partial);
         if (partial.roles) {
-            this.roles = partial.roles.map((item) => {
-                if (item.role) {
-                    return new role_entity_1.RoleEntity(item.role);
+            this.roles = partial.roles.map((userRole) => {
+                if (userRole.role) {
+                    return new role_entity_1.RoleEntity(userRole.role);
                 }
-                return new role_entity_1.RoleEntity(item);
+                return new role_entity_1.RoleEntity(userRole);
             });
         }
     }

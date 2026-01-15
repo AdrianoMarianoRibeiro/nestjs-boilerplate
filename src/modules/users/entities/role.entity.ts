@@ -9,6 +9,10 @@ export class PermissionEntity extends BaseEntity {
   }
 }
 
+interface RolePermissionRelation {
+  permission: PermissionEntity;
+}
+
 export class RoleEntity extends BaseEntity {
   name: string;
   permissions?: PermissionEntity[];
@@ -17,11 +21,15 @@ export class RoleEntity extends BaseEntity {
     super(partial);
     Object.assign(this, partial);
     if (partial.permissions) {
-      this.permissions = partial.permissions.map((item: any) => {
-        if (item.permission) {
-          return new PermissionEntity(item.permission);
+      this.permissions = (
+        partial.permissions as unknown as RolePermissionRelation[]
+      ).map((rolePermission: RolePermissionRelation) => {
+        if (rolePermission.permission) {
+          return new PermissionEntity(rolePermission.permission);
         }
-        return new PermissionEntity(item);
+        return new PermissionEntity(
+          rolePermission as unknown as PermissionEntity,
+        );
       });
     }
   }

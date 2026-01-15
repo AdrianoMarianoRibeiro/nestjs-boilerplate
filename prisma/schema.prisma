@@ -16,6 +16,7 @@ model User {
   roles     UserRole[]
   sessions  CashierSession[]
   sales     Sale[]
+  licenses  License[]
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -207,6 +208,8 @@ model License {
   key            String    @unique @db.VarChar(256)
   validityInDays Int      @map("validity_in_days")
   expiresAt      DateTime @map("expires_at")
+  userId         BigInt   @map("user_id")
+  user           User     @relation(fields: [userId], references: [id])
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
   deletedAt      DateTime? @map("deleted_at")

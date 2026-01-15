@@ -1,6 +1,7 @@
 import { BaseEntity } from '../../../common/entities/base.entity';
+import { UserEntity } from '../../users/entities/user.entity';
 export declare class CashierSessionEntity extends BaseEntity {
-    userId: bigint;
+    user?: UserEntity;
     openingBalance: number;
     closingBalance?: number;
     status: 'OPEN' | 'CLOSED';

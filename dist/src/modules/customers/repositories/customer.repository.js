@@ -33,11 +33,11 @@ let CustomerRepository = class CustomerRepository {
         const customers = await this.prisma.customer.findMany({
             where: { deletedAt: null },
         });
-        return customers.map((c) => new customer_entity_1.CustomerEntity({
-            ...c,
-            phone: c.phone ?? undefined,
-            cpf: c.cpf ?? undefined,
-            address: c.address ?? undefined,
+        return customers.map((customer) => new customer_entity_1.CustomerEntity({
+            ...customer,
+            phone: customer.phone ?? undefined,
+            cpf: customer.cpf ?? undefined,
+            address: customer.address ?? undefined,
         }));
     }
     async findById(id) {

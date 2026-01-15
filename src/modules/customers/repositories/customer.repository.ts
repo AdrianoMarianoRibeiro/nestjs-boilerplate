@@ -25,12 +25,12 @@ export class CustomerRepository {
       where: { deletedAt: null },
     });
     return customers.map(
-      (c) =>
+      (customer) =>
         new CustomerEntity({
-          ...c,
-          phone: c.phone ?? undefined,
-          cpf: c.cpf ?? undefined,
-          address: c.address ?? undefined,
+          ...customer,
+          phone: customer.phone ?? undefined,
+          cpf: customer.cpf ?? undefined,
+          address: customer.address ?? undefined,
         }),
     );
   }
