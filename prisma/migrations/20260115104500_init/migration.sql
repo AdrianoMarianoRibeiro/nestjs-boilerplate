@@ -3,12 +3,12 @@ declare
     v_time bigint := (extract(epoch from now()) * 1000)::bigint;
     v_uuid bytea := decode(replace(gen_random_uuid()::text, '-', ''), 'hex');
 begin
-    v_uuid := set_byte(v_uuid, 0, (v_time >> 40)::int);
-    v_uuid := set_byte(v_uuid, 1, (v_time >> 32)::int);
-    v_uuid := set_byte(v_uuid, 2, (v_time >> 24)::int);
-    v_uuid := set_byte(v_uuid, 3, (v_time >> 16)::int);
-    v_uuid := set_byte(v_uuid, 4, (v_time >> 8)::int);
-    v_uuid := set_byte(v_uuid, 5, (v_time)::int);
+    v_uuid := set_byte(v_uuid, 0, ((v_time >> 40) & 255)::int);
+    v_uuid := set_byte(v_uuid, 1, ((v_time >> 32) & 255)::int);
+    v_uuid := set_byte(v_uuid, 2, ((v_time >> 24) & 255)::int);
+    v_uuid := set_byte(v_uuid, 3, ((v_time >> 16) & 255)::int);
+    v_uuid := set_byte(v_uuid, 4, ((v_time >> 8) & 255)::int);
+    v_uuid := set_byte(v_uuid, 5, (v_time & 255)::int);
 
     v_uuid := set_byte(v_uuid, 6, (get_byte(v_uuid, 6) & 15) | 112);
     v_uuid := set_byte(v_uuid, 7, (get_byte(v_uuid, 7) & 63) | 128);

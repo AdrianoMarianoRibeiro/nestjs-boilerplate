@@ -1,5 +1,12 @@
 import { applyDecorators } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CreateUserDto, UserRole } from 'src/modules/users/dto/create-user.dto';
 
 export function ApiCreateUser() {
   return applyDecorators(
@@ -7,6 +14,20 @@ export function ApiCreateUser() {
     ApiOperation({
       summary: 'Criar um novo usuário',
       description: 'Cria um novo usuário no sistema com o papel especificado.',
+    }),
+    ApiBody({
+      type: CreateUserDto,
+      description: 'Dados do novo usuário',
+      examples: {
+        body: {
+          value: {
+            name: 'admin',
+            login: 'admin',
+            password: 'password123',
+            role: UserRole.OPERATOR,
+          },
+        },
+      },
     }),
     ApiResponse({
       status: 201,

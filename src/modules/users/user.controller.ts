@@ -10,6 +10,7 @@ import {
   Put,
 } from '@nestjs/common';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import {
   ApiCreateUser,
   ApiDeleteUser,
@@ -38,6 +39,7 @@ export class UserController {
   ) {}
 
   @ApiCreateUser()
+  @Public()
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() createUserDto: CreateUserDto) {

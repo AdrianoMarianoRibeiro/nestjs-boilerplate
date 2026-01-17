@@ -15,7 +15,10 @@ export class PrismaService
     }
     const pool = new Pool({ connectionString: url });
     const adapter = new PrismaPg(pool);
-    super({ adapter });
+    super({
+      adapter,
+      log: ['query', 'info', 'warn', 'error'],
+    });
   }
 
   async onModuleInit() {
