@@ -28,13 +28,7 @@ export class AuthController {
       loginDto.login,
       loginDto.password,
     );
-    if (!user) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.UNAUTHORIZED,
-        data: 'Credenciais inválidas',
-      });
-    }
+
     const result = await this.loginUseCase.execute(user);
     return AuthMapper.toResponse(result);
   }

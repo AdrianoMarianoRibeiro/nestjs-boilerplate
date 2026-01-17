@@ -1,13 +1,14 @@
-import { Injectable } from '@nestjs/common';
-import { UserRepository } from '../../users/repositories/user.repository';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 import { UserEntity } from '../../users/entities/user.entity';
+import { UserRepository } from '../../users/repositories/user.repository';
 
 @Injectable()
 export class ValidateUserUseCase {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async execute(login: string, pass: string): Promise<UserEntity | null> {
+  async execute(login: string, pass: string): Promise<UserEntity> {
     const user = await this.userRepository.findByLogin(login);
     if (user && user.password) {
       const isMatch = await bcrypt.compare(pass, user.password);
@@ -16,6 +17,10 @@ export class ValidateUserUseCase {
         return result as UserEntity;
       }
     }
-    return null;
+    throw new CustomException({
+      message: 'Atenção!',
+      statusCode: HttpStatus.UNAUTHORIZED,
+      data: 'Credenciais inválidas',
+    });
   }
 }

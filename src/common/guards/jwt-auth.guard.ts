@@ -21,14 +21,17 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return super.canActivate(context);
   }
 
-  handleRequest(err: any, user: any) {
+  handleRequest(err: any, user: any, info: any) {
     if (err || !user) {
       throw (
         err ||
         new CustomException({
           message: 'Atenção!',
           statusCode: HttpStatus.UNAUTHORIZED,
-          data: 'Informe o token de autenticação',
+          data:
+            info?.message === 'No auth token'
+              ? 'Informe o token de autenticação'
+              : 'Sessão inválida ou expirada',
         })
       );
     }

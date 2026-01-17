@@ -24,12 +24,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
       data = exception.data;
     } else if (exception instanceof HttpException) {
       status = exception.getStatus();
-      const res = exception.getResponse() as any;
+      const responseBody = exception.getResponse() as any;
 
-      if (typeof res === 'object' && res !== null) {
+      if (typeof responseBody === 'object' && responseBody !== null) {
         // Handle ValidationPipe errors from exceptionFactory
-        if (status === HttpStatus.BAD_REQUEST && Array.isArray(res.message)) {
-          const errors = res.message as { property: string; message: string }[];
+        if (
+          status === HttpStatus.BAD_REQUEST &&
+          Array.isArray(responseBody.message)
+        ) {
+          const errors = responseBody.message as {
+            property: string;
+            message: string;
+          }[];
 
           const errorMap: Record<string, string> = {};
           let hasMissingField = false;
@@ -53,25 +59,31 @@ export class AllExceptionsFilter implements ExceptionFilter {
           data = errorMap;
         } else if (
           status === HttpStatus.UNAUTHORIZED &&
-          (res.message === 'Unauthorized' || !res.message)
+          (responseBody.message === 'Unauthorized' || !responseBody.message)
         ) {
           message = 'Atenção!';
           data = 'Informe o token de autenticação';
         } else if (
           status === HttpStatus.FORBIDDEN &&
-          (res.message === 'Forbidden resource' || !res.message)
+          (responseBody.message === 'Forbidden resource' ||
+            !responseBody.message)
         ) {
           message = 'Atenção!';
           data = 'Você não tem permissão para acessar este recurso';
         } else {
-          message = res.message || exception.message;
-          data = typeof res.error === 'string' ? res.error : res.message || {};
+          message = responseBody.message || exception.message;
+          data =
+            typeof responseBody.error === 'string'
+              ? responseBody.error
+              : responseBody.message || {};
         }
       } else {
-        message = exception.message;
+        message = 'Atenção!';
+        data = exception.message;
       }
     } else if (exception instanceof Error) {
-      message = exception.message;
+      message = 'Atenção!';
+      data = exception.message;
     }
 
     void response.status(status).send({
