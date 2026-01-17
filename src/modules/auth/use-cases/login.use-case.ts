@@ -1,4 +1,5 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 import { JwtService } from '@nestjs/jwt';
 import { RoleEntity } from 'src/modules/users/entities/role.entity';
 import { LicenseRepository } from '../../license/repositories/license.repository';
@@ -29,9 +30,11 @@ export class LoginUseCase {
     const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
 
     if (!license) {
-      throw new ForbiddenException(
-        'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
-      );
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
+      });
     }
 
     const payload = {

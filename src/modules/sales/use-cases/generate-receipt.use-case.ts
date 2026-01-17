@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { SaleRepository } from '../repositories/sale.repository';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class GenerateReceiptUseCase {
@@ -8,7 +9,11 @@ export class GenerateReceiptUseCase {
   async execute(saleUuid: string): Promise<string> {
     const sale = await this.saleRepository.findByUuid(saleUuid);
     if (!sale) {
-      throw new NotFoundException('Sale not found');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.NOT_FOUND,
+        data: 'Venda não encontrada',
+      });
     }
 
     const lines: string[] = [];

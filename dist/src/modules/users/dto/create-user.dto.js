@@ -24,22 +24,30 @@ class CreateUserDto {
 }
 exports.CreateUserDto = CreateUserDto;
 __decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsNotEmpty)({
+        message: 'O nome é obrigatório',
+    }),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "name", void 0);
 __decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsNotEmpty)({
+        message: 'O login é obrigatório',
+    }),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "login", void 0);
 __decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MinLength)(6),
+    (0, class_validator_1.IsNotEmpty)({
+        message: 'A senha é obrigatória',
+    }),
+    (0, class_validator_1.MinLength)(4, {
+        message: 'A senha deve ter pelo menos 4 caracteres',
+    }),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "password", void 0);
 __decorate([
-    (0, class_validator_1.IsEnum)(UserRole),
+    (0, class_validator_1.IsEnum)(UserRole, {
+        message: 'O tipo de usuário deve ser ADMIN ou OPERATOR',
+    }),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "role", void 0);
 //# sourceMappingURL=create-user.dto.js.map

@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.FindUserByUuidUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const user_repository_1 = require("../repositories/user.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let FindUserByUuidUseCase = class FindUserByUuidUseCase {
     userRepository;
     constructor(userRepository) {
@@ -20,7 +21,11 @@ let FindUserByUuidUseCase = class FindUserByUuidUseCase {
     async execute(uuid) {
         const user = await this.userRepository.findByUuid(uuid);
         if (!user) {
-            throw new common_1.NotFoundException('User not found');
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: 'Usuário não encontrado',
+            });
         }
         return user;
     }

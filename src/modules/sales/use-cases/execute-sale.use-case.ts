@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { SaleRepository } from '../repositories/sale.repository';
 import { ProductRepository } from '../../products/repositories/product.repository';
 import { CashierRepository } from '../../cashier/repositories/cashier.repository';
@@ -12,6 +8,7 @@ import { SaleEntity } from '../entities/sale.entity';
 import { StockMovementType } from '../../stock/dto/create-stock-movement.dto';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { CustomerRepository } from '../../customers/repositories/customer.repository';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class ExecuteSaleUseCase {
@@ -28,7 +25,11 @@ export class ExecuteSaleUseCase {
     // 1. Check user
     const user = await this.userRepository.findByUuid(dto.userId);
     if (!user) {
-      throw new NotFoundException(`User with UUID ${dto.userId} not found`);
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.NOT_FOUND,
+        data: `Usuário com UUID ${dto.userId} não encontrado`,
+      });
     }
 
     // 2. Check active cashier session
@@ -36,9 +37,11 @@ export class ExecuteSaleUseCase {
       user.id,
     );
     if (!activeSession) {
-      throw new BadRequestException(
-        'User does not have an active cashier session',
-      );
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.BAD_REQUEST,
+        data: 'Usuário não possui uma sessão de caixa ativa',
+      });
     }
 
     // 3. Check customer if provided
@@ -46,9 +49,11 @@ export class ExecuteSaleUseCase {
     if (dto.customerId) {
       const customer = await this.customerRepository.findByUuid(dto.customerId);
       if (!customer) {
-        throw new NotFoundException(
-          `Customer with UUID ${dto.customerId} not found`,
-        );
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.NOT_FOUND,
+          data: `Cliente com UUID ${dto.customerId} não encontrado`,
+        });
       }
       customerId = customer.id;
     }
@@ -64,14 +69,18 @@ export class ExecuteSaleUseCase {
     for (const item of dto.items) {
       const product = await this.productRepository.findByUuid(item.productId);
       if (!product) {
-        throw new NotFoundException(
-          `Product with UUID ${item.productId} not found`,
-        );
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.NOT_FOUND,
+          data: `Produto com UUID ${item.productId} não encontrado`,
+        });
       }
       if (product.stockQuantity < item.quantity) {
-        throw new BadRequestException(
-          `Insufficient stock for product ${product.name}`,
-        );
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.BAD_REQUEST,
+          data: `Estoque insuficiente para o produto ${product.name}`,
+        });
       }
 
       saleItems.push({
@@ -98,7 +107,7 @@ export class ExecuteSaleUseCase {
         productId: item.productId, // UseCase finds by UUID
         type: StockMovementType.OUT,
         quantity: item.quantity,
-        reason: `Sale ${sale.uuid}`,
+        reason: `Venda ${sale.uuid}`,
       });
     }
 

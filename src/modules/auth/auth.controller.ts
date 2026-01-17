@@ -1,18 +1,15 @@
-import {
-  Controller,
-  Post,
-  Body,
-  UnauthorizedException,
-  HttpCode,
-} from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { Public } from '../../common/decorators/public.decorator';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
-import { ValidateUserUseCase } from './use-cases/validate-user.use-case';
-import { LoginUseCase } from './use-cases/login.use-case';
-import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
-import { AuthMapper } from './mappers/auth.mapper';
+import { CustomException } from '../../common/exceptions/custom.exception';
+import { ApiLogin } from '../../common/decorators/docs/swagger/login.decorator';
+import { ApiRefreshToken } from '../../common/decorators/docs/swagger/refresh-token.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { AuthMapper } from './mappers/auth.mapper';
+import { LoginUseCase } from './use-cases/login.use-case';
+import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
+import { ValidateUserUseCase } from './use-cases/validate-user.use-case';
 
 @Controller('auth')
 export class AuthController {
@@ -22,9 +19,9 @@ export class AuthController {
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
   ) {}
 
+  @ApiLogin()
   @Public()
-  @ResponseMessage('Login realizado com sucesso!')
-  @HttpCode(200)
+  @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
     const user = await this.validateUserUseCase.execute(
@@ -32,15 +29,19 @@ export class AuthController {
       loginDto.password,
     );
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.UNAUTHORIZED,
+        data: 'Credenciais inválidas',
+      });
     }
     const result = await this.loginUseCase.execute(user);
     return AuthMapper.toResponse(result);
   }
 
+  @ApiRefreshToken()
   @Public()
-  @ResponseMessage('Token atualizado com sucesso!')
-  @HttpCode(200)
+  @HttpCode(HttpStatus.OK)
   @Post('refresh')
   async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
     const result = await this.refreshTokenUseCase.execute(
@@ -49,8 +50,7 @@ export class AuthController {
     return AuthMapper.toResponse(result);
   }
 
-  @ResponseMessage('Logout realizado com sucesso!')
-  @HttpCode(200)
+  @HttpCode(HttpStatus.OK)
   @Post('logout')
   logout() {
     return {};

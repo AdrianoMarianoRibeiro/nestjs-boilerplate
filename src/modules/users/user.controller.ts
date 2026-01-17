@@ -1,23 +1,23 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
-  Put,
+  Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Post,
+  Put,
 } from '@nestjs/common';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { UserMapper } from './mappers/user.mapper';
 import { CreateUserUseCase } from './use-cases/create-user.use-case';
+import { DeleteUserUseCase } from './use-cases/delete-user.use-case';
 import { FindAllUsersUseCase } from './use-cases/find-all-users.use-case';
 import { FindUserByUuidUseCase } from './use-cases/find-user-by-id.use-case';
 import { UpdateUserUseCase } from './use-cases/update-user.use-case';
-import { DeleteUserUseCase } from './use-cases/delete-user.use-case';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { UserMapper } from './mappers/user.mapper';
 
 @Roles('ADMIN')
 @Controller('users')

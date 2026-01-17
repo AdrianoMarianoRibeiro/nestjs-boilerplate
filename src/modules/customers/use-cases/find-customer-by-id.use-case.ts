@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomerRepository } from '../repositories/customer.repository';
 import { CustomerEntity } from '../entities/customer.entity';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class FindCustomerByUuidUseCase {
@@ -9,7 +10,11 @@ export class FindCustomerByUuidUseCase {
   async execute(uuid: string): Promise<CustomerEntity> {
     const customer = await this.customerRepository.findByUuid(uuid);
     if (!customer) {
-      throw new NotFoundException('Customer not found');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.NOT_FOUND,
+        data: 'Cliente não encontrado',
+      });
     }
     return customer;
   }

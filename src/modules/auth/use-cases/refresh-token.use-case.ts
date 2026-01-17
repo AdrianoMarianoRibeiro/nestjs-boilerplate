@@ -1,4 +1,5 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 import { JwtService } from '@nestjs/jwt';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { LoginResult, LoginUseCase } from './login.use-case';
@@ -16,11 +17,22 @@ export class RefreshTokenUseCase {
       const payload = this.jwtService.verify<{ sub: string }>(token);
       const user = await this.userRepository.findByUuid(payload.sub);
       if (!user) {
-        throw new UnauthorizedException();
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.UNAUTHORIZED,
+          data: 'Usuário não encontrado',
+        });
       }
       return this.loginUseCase.execute(user);
-    } catch {
-      throw new UnauthorizedException('Invalid refresh token');
+    } catch (error) {
+      if (error instanceof CustomException) {
+        throw error;
+      }
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.UNAUTHORIZED,
+        data: 'Token de atualização inválido',
+      });
     }
   }
 }

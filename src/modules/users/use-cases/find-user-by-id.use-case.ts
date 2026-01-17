@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { UserRepository } from '../repositories/user.repository';
 import { UserEntity } from '../entities/user.entity';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class FindUserByUuidUseCase {
@@ -9,7 +10,11 @@ export class FindUserByUuidUseCase {
   async execute(uuid: string): Promise<UserEntity> {
     const user = await this.userRepository.findByUuid(uuid);
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.NOT_FOUND,
+        data: 'Usuário não encontrado',
+      });
     }
     return user;
   }

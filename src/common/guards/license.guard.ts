@@ -2,13 +2,14 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
-  ForbiddenException,
+  HttpStatus,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { FastifyRequest } from 'fastify';
 import { LicenseRepository } from '../../modules/license/repositories/license.repository';
 import { UserEntity } from '../../modules/users/entities/user.entity';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { CustomException } from '../exceptions/custom.exception';
 
 interface AuthenticatedRequest extends FastifyRequest {
   user: UserEntity;
@@ -48,9 +49,11 @@ export class LicenseGuard implements CanActivate {
     const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
 
     if (!license) {
-      throw new ForbiddenException(
-        'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
-      );
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
+      });
     }
 
     return true;

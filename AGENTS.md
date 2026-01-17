@@ -1,5 +1,7 @@
 # Projeto: API Clothing Store
 
+API RESTful para gerenciamento de loja de roupas.
+
 ## Tecnologias Utilizadas
 
 - **NestJS 11**: Framework Node.js para construção de aplicações eficientes e escaláveis.
@@ -8,6 +10,19 @@
 - **TypeScript**: Superset de JavaScript que adiciona tipagem estática.
 - **UUID v7**: Identificadores únicos universais ordenáveis por tempo.
 - **BigInt**: Para IDs internos de alto desempenho e escalabilidade.
+
+## Regras de Negócio
+
+- A documentação da API deve ser feita em Português do Brasil.
+- Usar o Swagger para documentação da API.
+- Criar uma coleção em API_CLOTHING_STORE.postman_collection.json para importação no Postman na pasta docs.
+- Para cada api dos controllers criar um decorator em src/common/decorators/docs/swagger com a documentação de como usar a api.
+  - Explicar no decorator como usar a api.
+  - Explicar no decorator quais são os parâmetros que a api recebe.
+  - Explicar no decorator quais são os parâmetros que a api retorna.
+  - Explicar no decorator quais são os erros que a api pode retornar.
+  - Explicar no decorator quais são os códigos de status que a api pode retornar.
+  - Explicar no decorator quais são os métodos HTTP que a api pode retornar.
 
 ## Princípios e Métodos de Aplicação
 

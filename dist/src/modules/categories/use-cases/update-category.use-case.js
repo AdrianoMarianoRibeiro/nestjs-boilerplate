@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateCategoryUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const category_repository_1 = require("../repositories/category.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let UpdateCategoryUseCase = class UpdateCategoryUseCase {
     categoryRepository;
     constructor(categoryRepository) {
@@ -20,7 +21,11 @@ let UpdateCategoryUseCase = class UpdateCategoryUseCase {
     async execute(uuid, data) {
         const category = await this.categoryRepository.findByUuid(uuid);
         if (!category) {
-            throw new common_1.NotFoundException(`Category with UUID ${uuid} not found`);
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: `Categoria com UUID ${uuid} não encontrada`,
+            });
         }
         return this.categoryRepository.update(uuid, data);
     }

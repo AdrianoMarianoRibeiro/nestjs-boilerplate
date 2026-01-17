@@ -1,7 +1,6 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty } from 'class-validator';
 
 export class RefreshTokenDto {
-  @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'O token de atualização é obrigatório' })
   refreshToken: string;
 }

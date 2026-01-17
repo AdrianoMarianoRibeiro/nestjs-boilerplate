@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateCategoryUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const category_repository_1 = require("../repositories/category.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let CreateCategoryUseCase = class CreateCategoryUseCase {
     categoryRepository;
     constructor(categoryRepository) {
@@ -20,7 +21,11 @@ let CreateCategoryUseCase = class CreateCategoryUseCase {
     async execute(dto) {
         const existing = await this.categoryRepository.findByName(dto.name);
         if (existing) {
-            throw new common_1.ConflictException('Category with this name already exists');
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.CONFLICT,
+                data: 'Categoria com este nome já existe',
+            });
         }
         return this.categoryRepository.create(dto);
     }

@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CloseCashierUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const cashier_repository_1 = require("../repositories/cashier.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let CloseCashierUseCase = class CloseCashierUseCase {
     cashierRepository;
     constructor(cashierRepository) {
@@ -20,10 +21,18 @@ let CloseCashierUseCase = class CloseCashierUseCase {
     async execute(uuid, dto) {
         const session = await this.cashierRepository.findByUuid(uuid);
         if (!session) {
-            throw new common_1.NotFoundException('Cashier session not found');
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: 'Sessão de caixa não encontrada',
+            });
         }
         if (session.status === 'CLOSED') {
-            throw new common_1.BadRequestException('Cashier session is already closed');
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.BAD_REQUEST,
+                data: 'Sessão de caixa já está fechada',
+            });
         }
         return this.cashierRepository.update(uuid, {
             closingBalance: dto.closingBalance,

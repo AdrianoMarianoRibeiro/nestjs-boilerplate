@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateCustomerUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const customer_repository_1 = require("../repositories/customer.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let CreateCustomerUseCase = class CreateCustomerUseCase {
     customerRepository;
     constructor(customerRepository) {
@@ -21,7 +22,11 @@ let CreateCustomerUseCase = class CreateCustomerUseCase {
         if (dto.cpf) {
             const existingCustomer = await this.customerRepository.findByCpf(dto.cpf);
             if (existingCustomer) {
-                throw new common_1.ConflictException('Customer with this CPF already exists');
+                throw new custom_exception_1.CustomException({
+                    message: 'Atenção!',
+                    statusCode: common_1.HttpStatus.CONFLICT,
+                    data: 'Cliente com este CPF já existe',
+                });
             }
         }
         return this.customerRepository.create(dto);

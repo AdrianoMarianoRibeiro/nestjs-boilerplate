@@ -1,11 +1,8 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { CashierRepository } from '../repositories/cashier.repository';
 import { CloseCashierSessionDto } from '../dto/close-cashier-session.dto';
 import { CashierSessionEntity } from '../entities/cashier-session.entity';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class CloseCashierUseCase {
@@ -17,10 +14,18 @@ export class CloseCashierUseCase {
   ): Promise<CashierSessionEntity> {
     const session = await this.cashierRepository.findByUuid(uuid);
     if (!session) {
-      throw new NotFoundException('Cashier session not found');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.NOT_FOUND,
+        data: 'Sessão de caixa não encontrada',
+      });
     }
     if (session.status === 'CLOSED') {
-      throw new BadRequestException('Cashier session is already closed');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.BAD_REQUEST,
+        data: 'Sessão de caixa já está fechada',
+      });
     }
 
     return this.cashierRepository.update(uuid, {

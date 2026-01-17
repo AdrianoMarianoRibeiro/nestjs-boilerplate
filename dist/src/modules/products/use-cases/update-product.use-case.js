@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateProductUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const product_repository_1 = require("../repositories/product.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let UpdateProductUseCase = class UpdateProductUseCase {
     productRepository;
     constructor(productRepository) {
@@ -20,7 +21,11 @@ let UpdateProductUseCase = class UpdateProductUseCase {
     async execute(uuid, data) {
         const product = await this.productRepository.findByUuid(uuid);
         if (!product) {
-            throw new common_1.NotFoundException(`Product with UUID ${uuid} not found`);
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: `Produto com UUID ${uuid} não encontrado`,
+            });
         }
         return this.productRepository.update(uuid, data);
     }

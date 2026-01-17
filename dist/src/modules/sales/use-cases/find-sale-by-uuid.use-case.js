@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.FindSaleByUuidUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const sale_repository_1 = require("../repositories/sale.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let FindSaleByUuidUseCase = class FindSaleByUuidUseCase {
     saleRepository;
     constructor(saleRepository) {
@@ -20,7 +21,11 @@ let FindSaleByUuidUseCase = class FindSaleByUuidUseCase {
     async execute(uuid) {
         const sale = await this.saleRepository.findByUuid(uuid);
         if (!sale) {
-            throw new common_1.NotFoundException(`Sale with UUID ${uuid} not found`);
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: `Venda com UUID ${uuid} não encontrada`,
+            });
         }
         return sale;
     }

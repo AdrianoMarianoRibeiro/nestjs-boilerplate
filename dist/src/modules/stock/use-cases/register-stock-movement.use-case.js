@@ -14,6 +14,7 @@ const common_1 = require("@nestjs/common");
 const stock_repository_1 = require("../repositories/stock.repository");
 const product_repository_1 = require("../../products/repositories/product.repository");
 const create_stock_movement_dto_1 = require("../dto/create-stock-movement.dto");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let RegisterStockMovementUseCase = class RegisterStockMovementUseCase {
     stockRepository;
     productRepository;
@@ -24,7 +25,11 @@ let RegisterStockMovementUseCase = class RegisterStockMovementUseCase {
     async execute(dto) {
         const product = await this.productRepository.findByUuid(dto.productId);
         if (!product) {
-            throw new common_1.NotFoundException(`Product with UUID ${dto.productId} not found`);
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: `Produto com UUID ${dto.productId} não encontrado`,
+            });
         }
         const movement = await this.stockRepository.create({
             productId: product.id,

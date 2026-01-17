@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.FindStockMovementByUuidUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const stock_repository_1 = require("../repositories/stock.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let FindStockMovementByUuidUseCase = class FindStockMovementByUuidUseCase {
     stockRepository;
     constructor(stockRepository) {
@@ -20,7 +21,11 @@ let FindStockMovementByUuidUseCase = class FindStockMovementByUuidUseCase {
     async execute(uuid) {
         const movement = await this.stockRepository.findByUuid(uuid);
         if (!movement) {
-            throw new common_1.NotFoundException(`Stock movement with UUID ${uuid} not found`);
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: `Movimentação de estoque com UUID ${uuid} não encontrada`,
+            });
         }
         return movement;
     }

@@ -13,6 +13,7 @@ exports.CreateProductUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const product_repository_1 = require("../repositories/product.repository");
 const category_repository_1 = require("../../categories/repositories/category.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let CreateProductUseCase = class CreateProductUseCase {
     productRepository;
     categoryRepository;
@@ -23,17 +24,31 @@ let CreateProductUseCase = class CreateProductUseCase {
     async execute(dto) {
         const category = await this.categoryRepository.findByUuid(dto.categoryId);
         if (!category) {
-            throw new common_1.NotFoundException('Category not found');
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: 'Categoria não encontrada',
+            });
         }
         if (dto.internalCode) {
             const existing = await this.productRepository.findByCode(dto.internalCode);
-            if (existing)
-                throw new common_1.ConflictException('Product with this internal code already exists');
+            if (existing) {
+                throw new custom_exception_1.CustomException({
+                    message: 'Atenção!',
+                    statusCode: common_1.HttpStatus.CONFLICT,
+                    data: 'Produto com este código interno já existe',
+                });
+            }
         }
         if (dto.barcode) {
             const existing = await this.productRepository.findByCode(dto.barcode);
-            if (existing)
-                throw new common_1.ConflictException('Product with this barcode already exists');
+            if (existing) {
+                throw new custom_exception_1.CustomException({
+                    message: 'Atenção!',
+                    statusCode: common_1.HttpStatus.CONFLICT,
+                    data: 'Produto com este código de barras já existe',
+                });
+            }
         }
         return this.productRepository.create(dto);
     }

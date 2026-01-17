@@ -14,6 +14,7 @@ const common_1 = require("@nestjs/common");
 const core_1 = require("@nestjs/core");
 const license_repository_1 = require("../../modules/license/repositories/license.repository");
 const public_decorator_1 = require("../decorators/public.decorator");
+const custom_exception_1 = require("../exceptions/custom.exception");
 let LicenseGuard = class LicenseGuard {
     licenseRepository;
     reflector;
@@ -39,7 +40,11 @@ let LicenseGuard = class LicenseGuard {
         }
         const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
         if (!license) {
-            throw new common_1.ForbiddenException('Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.');
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.FORBIDDEN,
+                data: 'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
+            });
         }
         return true;
     }

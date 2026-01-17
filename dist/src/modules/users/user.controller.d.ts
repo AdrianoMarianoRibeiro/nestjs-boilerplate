@@ -1,10 +1,10 @@
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateUserUseCase } from './use-cases/create-user.use-case';
+import { DeleteUserUseCase } from './use-cases/delete-user.use-case';
 import { FindAllUsersUseCase } from './use-cases/find-all-users.use-case';
 import { FindUserByUuidUseCase } from './use-cases/find-user-by-id.use-case';
 import { UpdateUserUseCase } from './use-cases/update-user.use-case';
-import { DeleteUserUseCase } from './use-cases/delete-user.use-case';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 export declare class UserController {
     private readonly createUserUseCase;
     private readonly findAllUsersUseCase;

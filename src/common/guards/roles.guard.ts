@@ -2,6 +2,7 @@ import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { RoleEntity } from 'src/modules/users/entities/role.entity';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -30,8 +31,8 @@ export class RolesGuard implements CanActivate {
 
     // User roles are attached to request.user by JwtStrategy or another mechanism
     // In our case, UserEntity has a 'roles' property which is RoleEntity[]
-    const userRoles = user?.roles?.map((role) => role.name) || [];
+    const userRoles = user?.roles?.map((role: RoleEntity) => role.name) || [];
 
-    return requiredRoles.some((role) => userRoles.includes(role));
+    return requiredRoles.some((role: string) => userRoles.includes(role));
   }
 }

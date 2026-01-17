@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.GenerateReceiptUseCase = void 0;
 const common_1 = require("@nestjs/common");
 const sale_repository_1 = require("../repositories/sale.repository");
+const custom_exception_1 = require("../../../common/exceptions/custom.exception");
 let GenerateReceiptUseCase = class GenerateReceiptUseCase {
     saleRepository;
     constructor(saleRepository) {
@@ -20,7 +21,11 @@ let GenerateReceiptUseCase = class GenerateReceiptUseCase {
     async execute(saleUuid) {
         const sale = await this.saleRepository.findByUuid(saleUuid);
         if (!sale) {
-            throw new common_1.NotFoundException('Sale not found');
+            throw new custom_exception_1.CustomException({
+                message: 'Atenção!',
+                statusCode: common_1.HttpStatus.NOT_FOUND,
+                data: 'Venda não encontrada',
+            });
         }
         const lines = [];
         lines.push('================================');

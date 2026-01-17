@@ -1,7 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomerRepository } from '../repositories/customer.repository';
 import { CreateCustomerDto } from '../dto/create-customer.dto';
 import { CustomerEntity } from '../entities/customer.entity';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class CreateCustomerUseCase {
@@ -11,7 +12,11 @@ export class CreateCustomerUseCase {
     if (dto.cpf) {
       const existingCustomer = await this.customerRepository.findByCpf(dto.cpf);
       if (existingCustomer) {
-        throw new ConflictException('Customer with this CPF already exists');
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.CONFLICT,
+          data: 'Cliente com este CPF já existe',
+        });
       }
     }
     return this.customerRepository.create(dto);

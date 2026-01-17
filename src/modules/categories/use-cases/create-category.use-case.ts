@@ -1,7 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { CategoryRepository } from '../repositories/category.repository';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { CategoryEntity } from '../entities/category.entity';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class CreateCategoryUseCase {
@@ -10,7 +11,11 @@ export class CreateCategoryUseCase {
   async execute(dto: CreateCategoryDto): Promise<CategoryEntity> {
     const existing = await this.categoryRepository.findByName(dto.name);
     if (existing) {
-      throw new ConflictException('Category with this name already exists');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.CONFLICT,
+        data: 'Categoria com este nome já existe',
+      });
     }
     return this.categoryRepository.create(dto);
   }

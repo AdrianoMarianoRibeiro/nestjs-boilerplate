@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsEnum, IsNotEmpty, MinLength } from 'class-validator';
 
 export enum UserRole {
   ADMIN = 'ADMIN',
@@ -6,18 +6,26 @@ export enum UserRole {
 }
 
 export class CreateUserDto {
-  @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({
+    message: 'O nome é obrigatório',
+  })
   name: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({
+    message: 'O login é obrigatório',
+  })
   login: string;
 
-  @IsString()
-  @MinLength(6)
+  @IsNotEmpty({
+    message: 'A senha é obrigatória',
+  })
+  @MinLength(4, {
+    message: 'A senha deve ter pelo menos 4 caracteres',
+  })
   password: string;
 
-  @IsEnum(UserRole)
+  @IsEnum(UserRole, {
+    message: 'O tipo de usuário deve ser ADMIN ou OPERATOR',
+  })
   role: UserRole;
 }
