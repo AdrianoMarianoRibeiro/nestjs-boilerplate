@@ -3,6 +3,8 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class CashierMapper {
   static toResponse(session: CashierSessionEntity) {
+    const { id, ...sessionResponse } = session;
+    void id;
     const links = [
       { rel: 'self', method: 'GET', href: `/cashier/session/${session.uuid}` },
     ];
@@ -15,6 +17,6 @@ export abstract class CashierMapper {
       });
     }
 
-    return HateoasUtil.format(session, links);
+    return HateoasUtil.format(sessionResponse, links);
   }
 }

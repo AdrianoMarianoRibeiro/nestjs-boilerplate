@@ -18,6 +18,13 @@ import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CategoryMapper } from './mappers/category.mapper';
+import {
+  ApiCreateCategory,
+  ApiDeleteCategory,
+  ApiFindAllCategories,
+  ApiFindCategoryByUuid,
+  ApiUpdateCategory,
+} from '../../common/decorators/docs/swagger/categories.decorator';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('categories')
@@ -30,6 +37,7 @@ export class CategoryController {
     private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
   ) {}
 
+  @ApiCreateCategory()
   @Post()
   async create(@Body() createCategoryDto: CreateCategoryDto) {
     const category =
@@ -37,18 +45,21 @@ export class CategoryController {
     return CategoryMapper.toResponse(category);
   }
 
+  @ApiFindAllCategories()
   @Get()
   async findAll() {
     const categories = await this.findAllCategoriesUseCase.execute();
     return CategoryMapper.toCollectionResponse(categories);
   }
 
+  @ApiFindCategoryByUuid()
   @Get(':uuid')
   async findOne(@Param('uuid') uuid: string) {
     const category = await this.findCategoryByUuidUseCase.execute(uuid);
     return CategoryMapper.toResponse(category);
   }
 
+  @ApiUpdateCategory()
   @Put(':uuid')
   async update(
     @Param('uuid') uuid: string,
@@ -61,6 +72,7 @@ export class CategoryController {
     return CategoryMapper.toResponse(category);
   }
 
+  @ApiDeleteCategory()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('uuid') uuid: string) {

@@ -8,7 +8,7 @@ export abstract class AuthMapper {
 
     const loginData = {
       user: {
-        id: authResult.user.id,
+        uuid: authResult.user.id,
         name: authResult.user.name,
         expiresAt:
           authResult.user.expiresAt instanceof Date

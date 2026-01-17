@@ -39,8 +39,11 @@ export class SalePaymentEntity extends BaseEntity {
 
 export class SaleEntity extends BaseEntity {
   customer?: CustomerEntity;
+  customerId?: bigint | null;
   user?: UserEntity;
+  userId?: bigint | null;
   cashierSession?: CashierSessionEntity;
+  cashierSessionId?: bigint | null;
   totalValue: number;
   status: 'OPEN' | 'PAID' | 'CANCELED';
   items?: SaleItemEntity[];

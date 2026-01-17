@@ -10,6 +10,13 @@ import {
   Put,
 } from '@nestjs/common';
 import { Roles } from '../../common/decorators/roles.decorator';
+import {
+  ApiCreateUser,
+  ApiDeleteUser,
+  ApiFindAllUsers,
+  ApiFindUserByUuid,
+  ApiUpdateUser,
+} from '../../common/decorators/docs/swagger/users.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserMapper } from './mappers/user.mapper';
@@ -30,6 +37,7 @@ export class UserController {
     private readonly deleteUserUseCase: DeleteUserUseCase,
   ) {}
 
+  @ApiCreateUser()
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() createUserDto: CreateUserDto) {
@@ -37,18 +45,21 @@ export class UserController {
     return UserMapper.toResponse(user);
   }
 
+  @ApiFindAllUsers()
   @Get()
   async findAll() {
     const users = await this.findAllUsersUseCase.execute();
     return UserMapper.toCollectionResponse(users);
   }
 
+  @ApiFindUserByUuid()
   @Get(':uuid')
   async findOne(@Param('uuid') uuid: string) {
     const user = await this.findUserByUuidUseCase.execute(uuid);
     return UserMapper.toResponse(user);
   }
 
+  @ApiUpdateUser()
   @Put(':uuid')
   async update(
     @Param('uuid') uuid: string,
@@ -58,6 +69,7 @@ export class UserController {
     return UserMapper.toResponse(user);
   }
 
+  @ApiDeleteUser()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('uuid') uuid: string) {

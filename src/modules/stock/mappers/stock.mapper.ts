@@ -3,22 +3,28 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class StockMapper {
   static toResponse(movement: StockMovementEntity) {
-    return HateoasUtil.format(movement, [
+    const { id, productId, ...movementResponse } = movement;
+    void id;
+    void productId;
+    return HateoasUtil.format(movementResponse, [
       { rel: 'self', method: 'GET', href: `/stock/movements/${movement.uuid}` },
       { rel: 'all', method: 'GET', href: '/stock/movements' },
     ]);
   }
 
   static toCollectionResponse(movements: StockMovementEntity[]) {
-    const items = movements.map((movement) =>
-      HateoasUtil.format(movement, [
+    const items = movements.map((movement) => {
+      const { id, productId, ...movementResponse } = movement;
+      void id;
+      void productId;
+      return HateoasUtil.format(movementResponse, [
         {
           rel: 'self',
           method: 'GET',
           href: `/stock/movements/${movement.uuid}`,
         },
-      ]),
-    );
+      ]);
+    });
     return HateoasUtil.formatCollection(items, [
       { rel: 'create', method: 'POST', href: '/stock/movements' },
     ]);
@@ -28,15 +34,18 @@ export abstract class StockMapper {
     movements: StockMovementEntity[],
     productUuid: string,
   ) {
-    const items = movements.map((movement) =>
-      HateoasUtil.format(movement, [
+    const items = movements.map((movement) => {
+      const { id, productId, ...movementResponse } = movement;
+      void id;
+      void productId;
+      return HateoasUtil.format(movementResponse, [
         {
           rel: 'self',
           method: 'GET',
           href: `/stock/movements/${movement.uuid}`,
         },
-      ]),
-    );
+      ]);
+    });
     return HateoasUtil.formatCollection(items, [
       { rel: 'product', method: 'GET', href: `/products/${productUuid}` },
     ]);

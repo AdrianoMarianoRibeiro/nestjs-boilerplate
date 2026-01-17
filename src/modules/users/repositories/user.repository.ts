@@ -9,13 +9,14 @@ export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CreateUserDto): Promise<UserEntity> {
+    const { role, ...userData } = data;
     const user = await this.prisma.user.create({
       data: {
-        ...data,
+        ...userData,
         roles: {
           create: {
             role: {
-              connect: { name: 'OPERATOR' },
+              connect: { name: role },
             },
           },
         },

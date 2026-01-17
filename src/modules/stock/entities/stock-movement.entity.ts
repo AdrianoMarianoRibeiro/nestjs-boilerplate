@@ -3,6 +3,7 @@ import { ProductEntity } from '../../products/entities/product.entity';
 
 export class StockMovementEntity extends BaseEntity {
   product?: ProductEntity;
+  productId?: bigint | null;
   type: 'IN' | 'OUT';
   quantity: number;
   reason?: string;

@@ -6,6 +6,11 @@ import { CloseCashierSessionDto } from './dto/close-cashier-session.dto';
 import { CashierRepository } from './repositories/cashier.repository';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CashierMapper } from './mappers/cashier.mapper';
+import {
+  ApiCloseCashier,
+  ApiFindCashierSessionByUuid,
+  ApiOpenCashier,
+} from '../../common/decorators/docs/swagger/cashier.decorator';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('cashier')
@@ -16,6 +21,7 @@ export class CashierController {
     private readonly cashierRepository: CashierRepository,
   ) {}
 
+  @ApiOpenCashier()
   @Post('open')
   async open(@Body() openCashierSessionDto: OpenCashierSessionDto) {
     const session = await this.openCashierUseCase.execute(
@@ -24,6 +30,7 @@ export class CashierController {
     return CashierMapper.toResponse(session);
   }
 
+  @ApiCloseCashier()
   @Post(':uuid/close')
   async close(
     @Param('uuid') uuid: string,
@@ -36,6 +43,7 @@ export class CashierController {
     return CashierMapper.toResponse(session);
   }
 
+  @ApiFindCashierSessionByUuid()
   @Get('session/:uuid')
   async findOne(@Param('uuid') uuid: string) {
     const session = await this.cashierRepository.findByUuid(uuid);

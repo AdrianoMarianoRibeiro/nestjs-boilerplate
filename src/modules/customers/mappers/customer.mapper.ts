@@ -3,7 +3,9 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class CustomerMapper {
   static toResponse(customer: CustomerEntity) {
-    return HateoasUtil.format(customer, [
+    const { id, ...customerResponse } = customer;
+    void id;
+    return HateoasUtil.format(customerResponse, [
       { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
       { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
       { rel: 'delete', href: `/customers/${customer.uuid}`, method: 'DELETE' },
@@ -11,7 +13,12 @@ export abstract class CustomerMapper {
   }
 
   static toCollectionResponse(customers: CustomerEntity[]) {
-    return HateoasUtil.formatCollection(customers, [
+    const formattedCustomers = customers.map((customer) => {
+      const { id, ...customerResponse } = customer;
+      void id;
+      return customerResponse;
+    });
+    return HateoasUtil.formatCollection(formattedCustomers, [
       { rel: 'self', href: '/customers', method: 'GET' },
       { rel: 'create', href: '/customers', method: 'POST' },
     ]);

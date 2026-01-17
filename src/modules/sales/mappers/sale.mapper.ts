@@ -3,7 +3,12 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class SaleMapper {
   static toResponse(sale: SaleEntity) {
-    return HateoasUtil.format(sale, [
+    const { id, userId, customerId, cashierSessionId, ...saleResponse } = sale;
+    void id;
+    void userId;
+    void customerId;
+    void cashierSessionId;
+    return HateoasUtil.format(saleResponse, [
       { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
       { rel: 'receipt', method: 'GET', href: `/sales/${sale.uuid}/receipt` },
       { rel: 'all', method: 'GET', href: '/sales' },
@@ -11,11 +16,17 @@ export abstract class SaleMapper {
   }
 
   static toCollectionResponse(sales: SaleEntity[]) {
-    const items = sales.map((sale) =>
-      HateoasUtil.format(sale, [
+    const items = sales.map((sale) => {
+      const { id, userId, customerId, cashierSessionId, ...saleResponse } =
+        sale;
+      void id;
+      void userId;
+      void customerId;
+      void cashierSessionId;
+      return HateoasUtil.format(saleResponse, [
         { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
-      ]),
-    );
+      ]);
+    });
     return HateoasUtil.formatCollection(items, [
       { rel: 'create', method: 'POST', href: '/sales' },
     ]);

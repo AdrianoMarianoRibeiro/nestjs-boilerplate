@@ -18,6 +18,13 @@ import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CustomerMapper } from './mappers/customer.mapper';
+import {
+  ApiCreateCustomer,
+  ApiDeleteCustomer,
+  ApiFindAllCustomers,
+  ApiFindCustomerByUuid,
+  ApiUpdateCustomer,
+} from '../../common/decorators/docs/swagger/customers.decorator';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('customers')
@@ -30,6 +37,7 @@ export class CustomerController {
     private readonly deleteCustomerUseCase: DeleteCustomerUseCase,
   ) {}
 
+  @ApiCreateCustomer()
   @Post()
   async create(@Body() createCustomerDto: CreateCustomerDto) {
     const customer =
@@ -37,18 +45,21 @@ export class CustomerController {
     return CustomerMapper.toResponse(customer);
   }
 
+  @ApiFindAllCustomers()
   @Get()
   async findAll() {
     const customers = await this.findAllCustomersUseCase.execute();
     return CustomerMapper.toCollectionResponse(customers);
   }
 
+  @ApiFindCustomerByUuid()
   @Get(':uuid')
   async findOne(@Param('uuid') uuid: string) {
     const customer = await this.findCustomerByUuidUseCase.execute(uuid);
     return CustomerMapper.toResponse(customer);
   }
 
+  @ApiUpdateCustomer()
   @Put(':uuid')
   async update(
     @Param('uuid') uuid: string,
@@ -61,6 +72,7 @@ export class CustomerController {
     return CustomerMapper.toResponse(customer);
   }
 
+  @ApiDeleteCustomer()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('uuid') uuid: string) {

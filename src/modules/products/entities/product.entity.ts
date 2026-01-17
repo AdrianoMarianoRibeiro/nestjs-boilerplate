@@ -8,6 +8,7 @@ export class ProductEntity extends BaseEntity {
   costPrice: number;
   status: 'ACTIVE' | 'INACTIVE';
   category?: CategoryEntity;
+  categoryId?: bigint | null;
   stockQuantity: number;
   internalCode?: string | null;
   barcode?: string | null;

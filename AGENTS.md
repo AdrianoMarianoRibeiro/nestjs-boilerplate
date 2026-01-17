@@ -9,7 +9,6 @@ API RESTful para gerenciamento de loja de roupas.
 - **PostgreSQL**: Banco de dados relacional de código aberto.
 - **TypeScript**: Superset de JavaScript que adiciona tipagem estática.
 - **UUID v7**: Identificadores únicos universais ordenáveis por tempo.
-- **BigInt**: Para IDs internos de alto desempenho e escalabilidade.
 
 ## Regras de Negócio
 

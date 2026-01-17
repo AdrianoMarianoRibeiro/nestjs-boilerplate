@@ -3,9 +3,10 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class UserMapper {
   static toResponse(user: UserEntity) {
-    const { password, ...userWithoutPassword } = user;
+    const { password, id, ...userResponse } = user;
     void password;
-    return HateoasUtil.format(userWithoutPassword, [
+    void id;
+    return HateoasUtil.format(userResponse, [
       { rel: 'self', href: `/users/${user.uuid}`, method: 'GET' },
       { rel: 'update', href: `/users/${user.uuid}`, method: 'PUT' },
       { rel: 'delete', href: `/users/${user.uuid}`, method: 'DELETE' },
@@ -14,9 +15,10 @@ export abstract class UserMapper {
 
   static toCollectionResponse(users: UserEntity[]) {
     const formattedUsers = users.map((user) => {
-      const { password, ...userWithoutPassword } = user;
+      const { password, id, ...userResponse } = user;
       void password;
-      return userWithoutPassword;
+      void id;
+      return userResponse;
     });
     return HateoasUtil.formatCollection(formattedUsers, [
       { rel: 'self', href: '/users', method: 'GET' },
