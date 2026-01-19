@@ -1,11 +1,8 @@
-import { LoginResult } from '../use-cases/login.use-case';
 import { HateoasUtil } from '../../../common/utils/hateoas.util';
+import { LoginResult } from '../use-cases/login.use-case';
 
 export abstract class AuthMapper {
   static toResponse(authResult: LoginResult) {
-    const apiPrefix = process.env.API_PREFIX || 'api/v1';
-    const baseUrl = process.env.BACKEND_URL_BASE || 'http://localhost:3335';
-
     const loginData = {
       user: {
         uuid: authResult.user.id,
@@ -27,7 +24,7 @@ export abstract class AuthMapper {
       {
         rel: 'logout',
         type: 'POST',
-        href: `${baseUrl}/${apiPrefix}/auth/logout`,
+        href: `/auth/logout`,
         description: 'Fazer logout',
       },
     ]);

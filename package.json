@@ -25,7 +25,10 @@
     "pnpm:rollback": "pnpm prisma migrate resolve --rolled-back",
     "pnpm:status": "pnpm prisma migrate status",
     "pnpm:seed": "pnpm prisma db seed",
-    "pnpm:reset": "pnpm prisma migrate reset"
+    "pnpm:reset": "pnpm prisma migrate reset",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "setup": "pnpm install && pnpm run prisma:generate && pnpm run prisma:deploy-dev && pnpm run prisma:seed",
+    "setup:fresh": "pnpm install && pnpm run prisma:generate && pnpm run prisma:reset --force"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

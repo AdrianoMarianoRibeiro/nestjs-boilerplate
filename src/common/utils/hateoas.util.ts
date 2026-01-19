@@ -7,13 +7,15 @@ export interface HateoasLink {
 }
 
 export class HateoasUtil {
+  static apiPrefix = process.env.API_PREFIX || 'api/v1';
+  static baseUrl = process.env.BACKEND_URL_BASE || 'http://localhost:3335';
   static format<T>(data: T, links: HateoasLink[]) {
     const formattedLinks = links.reduce(
       (acc, link) => {
         const { rel, ...rest } = link;
         acc[rel] = {
           type: rest.type || rest.method,
-          href: rest.href,
+          href: `${this.baseUrl}/${this.apiPrefix}${rest.href}`,
           description: rest.description,
         };
         return acc;
@@ -33,7 +35,7 @@ export class HateoasUtil {
         const { rel, ...rest } = link;
         acc[rel] = {
           type: rest.type || rest.method,
-          href: rest.href,
+          href: `${this.baseUrl}/${this.apiPrefix}${rest.href}`,
           description: rest.description,
         };
         return acc;
