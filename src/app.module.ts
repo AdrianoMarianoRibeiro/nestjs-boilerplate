@@ -9,6 +9,7 @@ import { StockModule } from './modules/stock/stock.module';
 import { CashierModule } from './modules/cashier/cashier.module';
 import { SaleModule } from './modules/sales/sale.module';
 import { LicenseModule } from './modules/license/license.module';
+import { CustomerLicenseModule } from './modules/customer-license/customer-license.module';
 import { APP_GUARD } from '@nestjs/core';
 import { LicenseGuard } from './common/guards/license.guard';
 import { AuthModule } from './modules/auth/auth.module';
@@ -29,6 +30,7 @@ import { RolesGuard } from './common/guards/roles.guard';
     CashierModule,
     SaleModule,
     LicenseModule,
+    CustomerLicenseModule,
     AuthModule,
   ],
   controllers: [],

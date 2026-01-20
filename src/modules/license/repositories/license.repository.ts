@@ -10,7 +10,7 @@ export class LicenseRepository {
     key: string;
     validityInDays: number;
     expiresAt: Date;
-    userId: bigint;
+    customerLicenseId: bigint;
   }): Promise<LicenseEntity> {
     const license = await this.prisma.license.create({
       data,
@@ -22,7 +22,7 @@ export class LicenseRepository {
     const license = await this.prisma.license.findFirst({
       where: { deletedAt: null },
       orderBy: { createdAt: 'desc' },
-      include: { user: true },
+      include: { customerLicense: true },
     });
     return license ? new LicenseEntity(license) : null;
   }
@@ -30,12 +30,20 @@ export class LicenseRepository {
   async findValidByUserUuid(userUuid: string): Promise<LicenseEntity | null> {
     const license = await this.prisma.license.findFirst({
       where: {
-        user: { uuid: userUuid },
+        customerLicense: {
+          users: {
+            some: {
+              uuid: userUuid,
+              deletedAt: null,
+            },
+          },
+          deletedAt: null,
+        },
         expiresAt: { gt: new Date() },
         deletedAt: null,
       },
       orderBy: { expiresAt: 'desc' },
-      include: { user: true },
+      include: { customerLicense: true },
     });
     return license ? new LicenseEntity(license) : null;
   }

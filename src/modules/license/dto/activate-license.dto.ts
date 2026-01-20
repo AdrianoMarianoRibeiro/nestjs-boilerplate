@@ -11,5 +11,5 @@ export class ActivateLicenseDto {
 
   @IsString()
   @IsNotEmpty()
-  userId: string;
+  customerLicenseId: string;
 }

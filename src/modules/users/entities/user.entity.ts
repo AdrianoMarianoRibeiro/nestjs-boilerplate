@@ -9,7 +9,16 @@ export class UserEntity extends BaseEntity {
   name: string;
   login: string;
   password?: string;
+  customerLicenseId?: bigint | null;
   roles?: RoleEntity[];
+  customerLicense?: {
+    uuid: string;
+    name: string;
+    document: string;
+    validityInDays: number;
+    expiresAt: Date;
+    isActive: boolean;
+  };
 
   constructor(partial: Partial<UserEntity>) {
     super(partial);

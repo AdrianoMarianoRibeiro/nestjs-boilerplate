@@ -6,7 +6,13 @@ export class CustomerEntity extends BaseEntity {
   phone?: string;
   cpf?: string;
   address?: string;
+  customerLicenseId: bigint;
   sales?: SaleEntity[];
+  customerLicense?: {
+    uuid: string;
+    name: string;
+    document: string;
+  };
 
   constructor(partial: Partial<CustomerEntity>) {
     super(partial);

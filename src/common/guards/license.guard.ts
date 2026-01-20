@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { FastifyRequest } from 'fastify';
-import { LicenseRepository } from '../../modules/license/repositories/license.repository';
+import { CustomerLicenseRepository } from '../../modules/customer-license/repositories/customer-license.repository';
 import { UserEntity } from '../../modules/users/entities/user.entity';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { CustomException } from '../exceptions/custom.exception';
@@ -18,7 +18,7 @@ interface AuthenticatedRequest extends FastifyRequest {
 @Injectable()
 export class LicenseGuard implements CanActivate {
   constructor(
-    private readonly licenseRepository: LicenseRepository,
+    private readonly customerLicenseRepository: CustomerLicenseRepository,
     private readonly reflector: Reflector,
   ) {}
 
@@ -28,31 +28,38 @@ export class LicenseGuard implements CanActivate {
       context.getClass(),
     ]);
 
-    if (isPublic) {
-      return true;
-    }
+    const isPublicRoute = isPublic ? true : false;
+    if (isPublicRoute) return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
-    // We allow access to the license activation endpoint even if expired
-    if (request.url && request.url.includes('/license/activate')) {
-      return true;
-    }
+    const isLicenseActivationEndpoint =
+      request.url?.includes('/license/activate') ?? false;
+    if (isLicenseActivationEndpoint) return true;
 
     const user = request.user;
-    if (!user) {
-      // If there is no user, we can't check the license.
-      // This might happen if JwtAuthGuard failed or isn't applied.
-      return true;
-    }
+    const hasUser = user ? true : false;
+    if (!hasUser) return true;
 
-    const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
+    const customerLicense = await this.customerLicenseRepository.findByUserUuid(
+      user.uuid,
+    );
 
-    if (!license) {
+    const hasCustomerLicense = customerLicense ? true : false;
+    if (!hasCustomerLicense) {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.FORBIDDEN,
-        data: 'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
+        data: 'O usuário não está associado a nenhuma licença de cliente. Entre em contato com o suporte.',
+      });
+    }
+
+    const hasValidLicense = customerLicense!.hasValidLicense;
+    if (!hasValidLicense) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'A licença do cliente expirou ou não é válida. Por favor, entre em contato com o suporte.',
       });
     }
 

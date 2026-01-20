@@ -9,8 +9,33 @@ export class CustomerRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CreateCustomerDto): Promise<CustomerEntity> {
+    // Look up the CustomerLicense by UUID to get its BigInt ID
+    const customerLicense = await this.prisma.customerLicense.findUnique({
+      where: { uuid: data.customerLicenseId },
+      select: { id: true },
+    });
+
+    if (!customerLicense) {
+      throw new Error('CustomerLicense not found');
+    }
+
     const customer = await this.prisma.customer.create({
-      data,
+      data: {
+        name: data.name,
+        phone: data.phone,
+        cpf: data.cpf,
+        address: data.address,
+        customerLicenseId: customerLicense.id,
+      },
+      include: {
+        customerLicense: {
+          select: {
+            uuid: true,
+            name: true,
+            document: true,
+          },
+        },
+      },
     });
     return new CustomerEntity({
       ...customer,
@@ -23,6 +48,15 @@ export class CustomerRepository {
   async findAll(): Promise<CustomerEntity[]> {
     const customers = await this.prisma.customer.findMany({
       where: { deletedAt: null },
+      include: {
+        customerLicense: {
+          select: {
+            uuid: true,
+            name: true,
+            document: true,
+          },
+        },
+      },
     });
     return customers.map(
       (customer) =>
@@ -38,6 +72,15 @@ export class CustomerRepository {
   async findById(id: bigint): Promise<CustomerEntity | null> {
     const customer = await this.prisma.customer.findUnique({
       where: { id, deletedAt: null },
+      include: {
+        customerLicense: {
+          select: {
+            uuid: true,
+            name: true,
+            document: true,
+          },
+        },
+      },
     });
     return customer
       ? new CustomerEntity({
@@ -52,6 +95,15 @@ export class CustomerRepository {
   async findByUuid(uuid: string): Promise<CustomerEntity | null> {
     const customer = await this.prisma.customer.findUnique({
       where: { uuid, deletedAt: null },
+      include: {
+        customerLicense: {
+          select: {
+            uuid: true,
+            name: true,
+            document: true,
+          },
+        },
+      },
     });
     return customer
       ? new CustomerEntity({
@@ -66,6 +118,15 @@ export class CustomerRepository {
   async findByCpf(cpf: string): Promise<CustomerEntity | null> {
     const customer = await this.prisma.customer.findUnique({
       where: { cpf, deletedAt: null },
+      include: {
+        customerLicense: {
+          select: {
+            uuid: true,
+            name: true,
+            document: true,
+          },
+        },
+      },
     });
     return customer
       ? new CustomerEntity({
@@ -81,6 +142,15 @@ export class CustomerRepository {
     const customer = await this.prisma.customer.update({
       where: { uuid, deletedAt: null },
       data,
+      include: {
+        customerLicense: {
+          select: {
+            uuid: true,
+            name: true,
+            document: true,
+          },
+        },
+      },
     });
     return new CustomerEntity({
       ...customer,

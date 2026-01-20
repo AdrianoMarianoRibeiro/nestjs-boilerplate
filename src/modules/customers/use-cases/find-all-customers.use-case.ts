@@ -7,6 +7,6 @@ export class FindAllCustomersUseCase {
   constructor(private readonly customerRepository: CustomerRepository) {}
 
   async execute(): Promise<CustomerEntity[]> {
-    return this.customerRepository.findAll();
+    return await this.customerRepository.findAll();
   }
 }

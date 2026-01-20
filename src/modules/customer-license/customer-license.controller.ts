@@ -1,0 +1,74 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
+import {
+  ApiCreateCustomerLicense,
+  ApiDeleteCustomerLicense,
+  ApiFindCustomerLicenseByUuid,
+  ApiUpdateCustomerLicense,
+} from '../../common/decorators/docs/swagger/customer-license.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { CreateCustomerLicenseDto } from './dto/create-customer-license.dto';
+import { UpdateCustomerLicenseDto } from './dto/update-customer-license.dto';
+import { CustomerLicenseMapper } from './mappers/customer-license.mapper';
+import { CreateCustomerLicenseUseCase } from './use-cases/create-customer-license.use-case';
+import { DeleteCustomerLicenseUseCase } from './use-cases/delete-customer-license.use-case';
+import { FindCustomerLicenseByUuidUseCase } from './use-cases/find-customer-license-by-uuid.use-case';
+import { UpdateCustomerLicenseUseCase } from './use-cases/update-customer-license.use-case';
+
+@Roles('ADMIN')
+@Controller('customer-licenses')
+export class CustomerLicenseController {
+  constructor(
+    private readonly createCustomerLicenseUseCase: CreateCustomerLicenseUseCase,
+    private readonly findCustomerLicenseByUuidUseCase: FindCustomerLicenseByUuidUseCase,
+    private readonly updateCustomerLicenseUseCase: UpdateCustomerLicenseUseCase,
+    private readonly deleteCustomerLicenseUseCase: DeleteCustomerLicenseUseCase,
+  ) {}
+
+  @ApiCreateCustomerLicense()
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Body() createCustomerLicenseDto: CreateCustomerLicenseDto) {
+    const customerLicense = await this.createCustomerLicenseUseCase.execute(
+      createCustomerLicenseDto,
+    );
+    return CustomerLicenseMapper.toResponse(customerLicense);
+  }
+
+  @ApiFindCustomerLicenseByUuid()
+  @Get(':uuid')
+  async findOne(@Param('uuid') uuid: string) {
+    const customerLicense =
+      await this.findCustomerLicenseByUuidUseCase.execute(uuid);
+    return CustomerLicenseMapper.toResponse(customerLicense);
+  }
+
+  @ApiUpdateCustomerLicense()
+  @Put(':uuid')
+  async update(
+    @Param('uuid') uuid: string,
+    @Body() updateCustomerLicenseDto: UpdateCustomerLicenseDto,
+  ) {
+    const customerLicense = await this.updateCustomerLicenseUseCase.execute(
+      uuid,
+      updateCustomerLicenseDto,
+    );
+    return CustomerLicenseMapper.toResponse(customerLicense);
+  }
+
+  @ApiDeleteCustomerLicense()
+  @Delete(':uuid')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('uuid') uuid: string) {
+    return this.deleteCustomerLicenseUseCase.execute(uuid);
+  }
+}

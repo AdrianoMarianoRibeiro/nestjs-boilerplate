@@ -188,6 +188,81 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Licenças de Clientes",
+      "item": [
+        {
+          "name": "Criar Licença de Cliente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Empresa XYZ Ltda\",\n    \"document\": \"12.345.678/0001-90\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/customer-licenses",
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Licença de Cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses", "{{customer_license_uuid}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Licença de Cliente",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Empresa ABC Ltda\",\n    \"document\": \"98.765.432/0001-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses", "{{customer_license_uuid}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deletar Licença de Cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses", "{{customer_license_uuid}}"]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "auth": {
@@ -244,6 +319,11 @@
     },
     {
       "key": "customer_uuid",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customer_license_uuid",
       "value": "",
       "type": "string"
     }

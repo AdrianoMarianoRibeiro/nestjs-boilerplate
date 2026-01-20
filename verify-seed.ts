@@ -7,12 +7,12 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
-interface LicenseWithUser {
+interface LicenseWithCustomerLicense {
   key: string;
   expiresAt: Date;
-  user?: {
-    login: string;
+  customerLicense?: {
     name: string;
+    document: string;
   };
 }
 
@@ -20,14 +20,14 @@ async function verify() {
   console.log('Verifying licenses...');
   const licenses = (await prisma.license.findMany({
     include: {
-      user: {
+      customerLicense: {
         select: {
-          login: true,
           name: true,
+          document: true,
         },
       },
     },
-  })) as unknown as LicenseWithUser[];
+  })) as unknown as LicenseWithCustomerLicense[];
 
   if (licenses.length === 0) {
     console.error('No licenses found!');
@@ -36,8 +36,8 @@ async function verify() {
 
   licenses.forEach((l) => {
     console.log(
-      `License Key: ${l.key} | User: ${l.user?.login} (${
-        l.user?.name
+      `License Key: ${l.key} | Customer: ${l.customerLicense?.name} (${
+        l.customerLicense?.document
       }) | Expires: ${l.expiresAt.toLocaleString()}`,
     );
   });

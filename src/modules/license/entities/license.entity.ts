@@ -1,17 +1,26 @@
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { UserEntity } from '../../users/entities/user.entity';
 
 export class LicenseEntity extends BaseEntity {
   key: string;
   validityInDays: number;
   expiresAt: Date;
-  user?: UserEntity;
+  customerLicenseId: bigint;
+  customerLicense?: {
+    uuid: string;
+    name: string;
+    document: string;
+  };
 
   constructor(partial: Partial<LicenseEntity>) {
     super(partial);
     Object.assign(this, partial);
-    if (partial.user) {
-      this.user = new UserEntity(partial.user);
-    }
+  }
+
+  get isExpired(): boolean {
+    return new Date() > this.expiresAt;
+  }
+
+  get isValid(): boolean {
+    return !this.isExpired && !this.deletedAt;
   }
 }

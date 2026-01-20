@@ -14,7 +14,7 @@ export class ActivateLicenseUseCase {
     return this.licenseRepository.activate({
       ...dto,
       expiresAt,
-      userId: BigInt(dto.userId),
+      customerLicenseId: BigInt(dto.customerLicenseId),
     });
   }
 }

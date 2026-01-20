@@ -16,4 +16,8 @@ export class CreateCustomerDto {
   @IsString()
   @IsOptional()
   address?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  customerLicenseId: string;
 }
