@@ -1,8 +1,8 @@
 import {
   CanActivate,
   ExecutionContext,
-  Injectable,
   HttpStatus,
+  Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { FastifyRequest } from 'fastify';
@@ -28,8 +28,7 @@ export class LicenseGuard implements CanActivate {
       context.getClass(),
     ]);
 
-    const isPublicRoute = isPublic ? true : false;
-    if (isPublicRoute) return true;
+    if (isPublic) return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
@@ -37,16 +36,13 @@ export class LicenseGuard implements CanActivate {
       request.url?.includes('/license/activate') ?? false;
     if (isLicenseActivationEndpoint) return true;
 
-    const user = request.user;
-    const hasUser = user ? true : false;
-    if (!hasUser) return true;
+    if (!request.user) return true;
 
     const customerLicense = await this.customerLicenseRepository.findByUserUuid(
-      user.uuid,
+      request.user.uuid,
     );
 
-    const hasCustomerLicense = customerLicense ? true : false;
-    if (!hasCustomerLicense) {
+    if (!customerLicense) {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.FORBIDDEN,
@@ -54,8 +50,7 @@ export class LicenseGuard implements CanActivate {
       });
     }
 
-    const hasValidLicense = customerLicense!.hasValidLicense;
-    if (!hasValidLicense) {
+    if (!customerLicense!.hasValidLicense) {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.FORBIDDEN,
