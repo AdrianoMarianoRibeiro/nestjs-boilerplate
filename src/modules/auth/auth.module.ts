@@ -1,14 +1,15 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { ConfigService } from '@nestjs/config';
-import { AuthController } from './auth.controller';
-import { JwtStrategy } from './strategies/jwt.strategy';
-import { UsersModule } from '../users/users.module';
 import { LicenseModule } from '../license/license.module';
-import { ValidateUserUseCase } from './use-cases/validate-user.use-case';
+import { UsersModule } from '../users/users.module';
+import { AuthController } from './auth.controller';
+import { BcryptService } from './service/bcrypt.service';
+import { JwtStrategy } from './strategies/jwt.strategy';
 import { LoginUseCase } from './use-cases/login.use-case';
 import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
+import { ValidateUserUseCase } from './use-cases/validate-user.use-case';
 
 @Module({
   imports: [
@@ -29,6 +30,8 @@ import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
     ValidateUserUseCase,
     LoginUseCase,
     RefreshTokenUseCase,
+    BcryptService,
   ],
+  exports: [BcryptService],
 })
 export class AuthModule {}

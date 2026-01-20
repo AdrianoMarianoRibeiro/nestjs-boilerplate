@@ -1,12 +1,16 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { UserRepository } from '../repositories/user.repository';
+import { BcryptService } from 'src/modules/auth/service/bcrypt.service';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UserEntity } from '../entities/user.entity';
-import { CustomException } from '../../../common/exceptions/custom.exception';
+import { UserRepository } from '../repositories/user.repository';
 
 @Injectable()
 export class CreateUserUseCase {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly bcryptService: BcryptService,
+  ) {}
 
   async execute(dto: CreateUserDto): Promise<UserEntity> {
     const existingUser = await this.userRepository.findByLogin(dto.login);
@@ -17,7 +21,9 @@ export class CreateUserUseCase {
         data: 'Usuário com este login já existe',
       });
     }
-    // In a real scenario, we would hash the password here.
-    return this.userRepository.create(dto);
+
+    const hashedPassword = await this.bcryptService.hash(dto.password);
+
+    return this.userRepository.create({ ...dto, password: hashedPassword });
   }
 }
