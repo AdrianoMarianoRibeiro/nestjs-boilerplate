@@ -8,9 +8,11 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { QueryDto } from 'src/common/dtos';
+import { IPagination } from 'src/common/interfaces';
+import { HateoasUtil } from 'src/common/utils/hateoas.util';
 import {
   ApiCreateUser,
   ApiDeleteUser,
@@ -18,8 +20,12 @@ import {
   ApiFindUserByUuid,
   ApiUpdateUser,
 } from '../../common/decorators/docs/swagger/users.decorator';
+import { Public } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { PaginationMapper } from '../../common/mappers';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UserEntity } from './entities/user.entity';
 import { UserMapper } from './mappers/user.mapper';
 import { CreateUserUseCase } from './use-cases/create-user.use-case';
 import { DeleteUserUseCase } from './use-cases/delete-user.use-case';
@@ -49,9 +55,32 @@ export class UserController {
 
   @ApiFindAllUsers()
   @Get()
-  async findAll() {
-    const users = await this.findAllUsersUseCase.execute();
-    return UserMapper.toCollectionResponse(users);
+  async findAll(@Query() queryDto: QueryDto): Promise<IPagination<any>> {
+    const page = queryDto.page ?? 1;
+    const limit = queryDto.limit ?? 10;
+
+    // 1. Executar UseCase
+    const { users, total } = await this.findAllUsersUseCase.executePaginated(
+      page,
+      limit,
+    );
+
+    // 2. Mapear dados
+    const mappedUsers = users.map((user: UserEntity) =>
+      UserMapper.toResponse(user),
+    );
+
+    // 3. Calcular metadados
+    const meta = PaginationMapper.calculateMeta(total, page, limit);
+
+    return HateoasUtil.formatPaginated(mappedUsers, meta, [
+      {
+        rel: 'create',
+        href: `/users`,
+        method: 'POST',
+        description: 'Criar novo usuário',
+      },
+    ]);
   }
 
   @ApiFindUserByUuid()

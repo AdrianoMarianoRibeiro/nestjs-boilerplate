@@ -46,6 +46,37 @@ export class UserRepository {
     return users.map((user) => new UserEntity(user as unknown as UserEntity));
   }
 
+  async findAllPaginated(
+    page: number,
+    limit: number,
+  ): Promise<{ users: UserEntity[]; total: number }> {
+    const skip = (page - 1) * limit;
+
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where: { deletedAt: null },
+        skip,
+        take: limit,
+        include: {
+          roles: {
+            include: {
+              role: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.user.count({
+        where: { deletedAt: null },
+      }),
+    ]);
+
+    return {
+      users: users.map((user) => new UserEntity(user as unknown as UserEntity)),
+      total,
+    };
+  }
+
   async findById(id: bigint): Promise<UserEntity | null> {
     const user = await this.prisma.user.findUnique({
       where: { id, deletedAt: null },

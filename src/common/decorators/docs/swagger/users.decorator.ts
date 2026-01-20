@@ -3,6 +3,7 @@ import {
   ApiBody,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -53,11 +54,89 @@ export function ApiFindAllUsers() {
     ApiTags('Usuários'),
     ApiOperation({
       summary: 'Listar todos os usuários',
-      description: 'Retorna uma lista de todos os usuários ativos no sistema.',
+      description: `
+        Lista todos os usuários cadastrados no sistema com paginação.
+        
+        **Parâmetros de Query:**
+        - page: Número da página (mínimo: 1, padrão: 1)
+        - limit: Quantidade de itens por página (mínimo: 1, máximo: 100, padrão: 10)
+        
+        **Retorno:**
+        - statusCode: Código de status HTTP (200)
+        - message: Mensagem descritiva
+        - data.items: Array de usuários
+        - data.meta: Metadados de paginação (total, page, limit, totalPages, hasNextPage, hasPreviousPage)
+        - data._links: Links HATEOAS para navegação
+      `,
+    }),
+    ApiQuery({
+      name: 'page',
+      required: false,
+      type: Number,
+      description: 'Número da página',
+      example: 1,
+    }),
+    ApiQuery({
+      name: 'limit',
+      required: false,
+      type: Number,
+      description: 'Quantidade de itens por página',
+      example: 10,
     }),
     ApiResponse({
       status: 200,
-      description: 'Lista de usuários retornada com sucesso.',
+      description: 'Usuários listados com sucesso.',
+      schema: {
+        example: {
+          statusCode: 200,
+          message: 'Usuários listados com sucesso',
+          data: {
+            items: [
+              {
+                uuid: '01JQXXX...',
+                name: 'admin',
+                login: 'admin',
+                role: 'OPERATOR',
+                createdAt: '2024-01-01T00:00:00.000Z',
+              },
+            ],
+            meta: {
+              total: 100,
+              page: 1,
+              limit: 10,
+              totalPages: 10,
+              hasNextPage: true,
+              hasPreviousPage: false,
+            },
+            _links: {
+              self: {
+                type: 'GET',
+                href: 'http://localhost:3335/api/v1/users?page=1&limit=10',
+                description: 'Página atual',
+              },
+              next: {
+                type: 'GET',
+                href: 'http://localhost:3335/api/v1/users?page=2&limit=10',
+                description: 'Próxima página',
+              },
+              first: {
+                type: 'GET',
+                href: 'http://localhost:3335/api/v1/users?page=1&limit=10',
+                description: 'Primeira página',
+              },
+              create: {
+                type: 'POST',
+                href: 'http://localhost:3335/api/v1/users',
+                description: 'Criar novo usuário',
+              },
+            },
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: 400,
+      description: 'Parâmetros de paginação inválidos.',
     }),
     ApiResponse({
       status: 401,
