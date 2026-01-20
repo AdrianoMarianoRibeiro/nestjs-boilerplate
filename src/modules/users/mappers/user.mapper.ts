@@ -37,4 +37,15 @@ export abstract class UserMapper {
     });
     return HateoasUtil.format(formattedUsers, []);
   }
+
+  static toLinksDefault() {
+    return HateoasUtil.format({}, [
+      {
+        rel: 'create',
+        href: `/users`,
+        method: 'POST',
+        description: 'Criar novo usuário',
+      },
+    ]);
+  }
 }

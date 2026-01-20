@@ -37,6 +37,18 @@ export class TransformInterceptor<T> implements NestInterceptor<
 
     return next.handle().pipe(
       map((data: T) => {
+        // Se a resposta já está no formato IResponse (com statusCode, message, data), retorna diretamente
+        if (
+          data &&
+          typeof data === 'object' &&
+          'statusCode' in data &&
+          'message' in data &&
+          'data' in data
+        ) {
+          return data as Response<T>;
+        }
+
+        // Caso contrário, faz o wrap padrão
         return {
           statusCode,
           message,

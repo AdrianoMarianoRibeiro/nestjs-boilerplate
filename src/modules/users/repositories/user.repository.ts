@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
-import { UserEntity } from '../entities/user.entity';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
+import { UserEntity } from '../entities/user.entity';
 
 @Injectable()
 export class UserRepository {
@@ -49,12 +49,21 @@ export class UserRepository {
   async findAllPaginated(
     page: number,
     limit: number,
+    search?: string,
   ): Promise<{ users: UserEntity[]; total: number }> {
     const skip = (page - 1) * limit;
 
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
-        where: { deletedAt: null },
+        where: {
+          deletedAt: null,
+          OR: search
+            ? [
+                { name: { contains: search, mode: 'insensitive' } },
+                { login: { contains: search, mode: 'insensitive' } },
+              ]
+            : undefined,
+        },
         skip,
         take: limit,
         include: {
@@ -67,7 +76,15 @@ export class UserRepository {
         orderBy: { createdAt: 'desc' },
       }),
       this.prisma.user.count({
-        where: { deletedAt: null },
+        where: {
+          deletedAt: null,
+          OR: search
+            ? [
+                { name: { contains: search, mode: 'insensitive' } },
+                { login: { contains: search, mode: 'insensitive' } },
+              ]
+            : undefined,
+        },
       }),
     ]);
 

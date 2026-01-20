@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { UserRepository } from '../repositories/user.repository';
 import { UserEntity } from '../entities/user.entity';
+import { QueryDto } from 'src/common/dtos';
 
 @Injectable()
 export class FindAllUsersUseCase {
@@ -11,9 +12,10 @@ export class FindAllUsersUseCase {
   }
 
   async executePaginated(
-    page: number,
-    limit: number,
+    queryDto: QueryDto,
   ): Promise<{ users: UserEntity[]; total: number }> {
-    return this.userRepository.findAllPaginated(page, limit);
+    const page = queryDto.page ?? 1;
+    const limit = queryDto.limit ?? 10;
+    return this.userRepository.findAllPaginated(page, limit, queryDto.search);
   }
 }

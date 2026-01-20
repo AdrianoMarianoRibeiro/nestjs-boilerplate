@@ -11,8 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { QueryDto } from 'src/common/dtos';
-import { IPagination } from 'src/common/interfaces';
-import { HateoasUtil } from 'src/common/utils/hateoas.util';
+import { IResponse } from 'src/common/interfaces';
 import {
   ApiCreateUser,
   ApiDeleteUser,
@@ -22,7 +21,7 @@ import {
 } from '../../common/decorators/docs/swagger/users.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { PaginationMapper } from '../../common/mappers';
+import { PaginationMapper, ResponseApiMapper } from '../../common/mappers';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserEntity } from './entities/user.entity';
@@ -55,32 +54,23 @@ export class UserController {
 
   @ApiFindAllUsers()
   @Get()
-  async findAll(@Query() queryDto: QueryDto): Promise<IPagination<any>> {
-    const page = queryDto.page ?? 1;
-    const limit = queryDto.limit ?? 10;
+  async findAll(@Query() queryDto: QueryDto): Promise<IResponse<any>> {
+    const { users, total } =
+      await this.findAllUsersUseCase.executePaginated(queryDto);
 
-    // 1. Executar UseCase
-    const { users, total } = await this.findAllUsersUseCase.executePaginated(
-      page,
-      limit,
-    );
-
-    // 2. Mapear dados
-    const mappedUsers = users.map((user: UserEntity) =>
-      UserMapper.toResponse(user),
-    );
-
-    // 3. Calcular metadados
-    const meta = PaginationMapper.calculateMeta(total, page, limit);
-
-    return HateoasUtil.formatPaginated(mappedUsers, meta, [
-      {
-        rel: 'create',
-        href: `/users`,
-        method: 'POST',
-        description: 'Criar novo usuário',
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: users.map((user: UserEntity) => UserMapper.toResponse(user)),
+        meta: PaginationMapper.calculateMeta(
+          total,
+          queryDto.page || 1,
+          queryDto.limit || 10,
+        ),
+        _links: UserMapper.toLinksDefault()._links,
       },
-    ]);
+    });
   }
 
   @ApiFindUserByUuid()
