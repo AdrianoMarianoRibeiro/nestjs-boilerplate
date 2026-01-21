@@ -97,120 +97,94 @@ async function main() {
     },
   });
 
-  // Create Customer License
-  const customerLicense = await prisma.customerLicense.upsert({
-    where: { document: '112233' },
-    update: {},
-    create: {
-      uuid: generateUuidV7(),
-      name: 'Empresa Demo Ltda',
-      document: '112233',
-    },
-  });
-
-  // Create Users
+  // Create Admins and Users
   const hashedPassword = await bcrypt.hash('Senha123', 10);
 
-  const adminUser = await prisma.user.upsert({
-    where: { login: 'admin' },
-    update: {
-      password: hashedPassword,
-      customerLicenseId: customerLicense.id,
-      roles: {
-        deleteMany: {},
-        create: [{ roleId: adminRole.id }],
+  for (let i = 1; i <= 2; i++) {
+    // Create Customer License
+    const customerLicense = await prisma.customerLicense.upsert({
+      where: { document: `112233${i}` },
+      update: {},
+      create: {
+        uuid: generateUuidV7(),
+        name: `Empresa Demo ${i} Ltda`,
+        document: `112233${i}`,
       },
-    },
-    create: {
-      uuid: generateUuidV7(),
-      name: 'Global Administrator',
-      login: 'admin',
-      password: hashedPassword,
-      customerLicenseId: customerLicense.id,
-      roles: {
-        create: [{ roleId: adminRole.id }],
+    });
+
+    // Create License for Customer License
+    const expirationDate = new Date();
+    expirationDate.setFullYear(expirationDate.getFullYear() + 1);
+
+    await prisma.license.upsert({
+      where: { key: `DEMO-LICENSE-KEY-${i}` },
+      update: {
+        customerLicenseId: customerLicense.id,
+        expiresAt: expirationDate,
       },
-    },
-  });
-
-  const operatorUser = await prisma.user.upsert({
-    where: { login: 'operator' },
-    update: {
-      password: hashedPassword,
-      customerLicenseId: customerLicense.id,
-      roles: {
-        deleteMany: {},
-        create: [{ roleId: operatorRole.id }],
+      create: {
+        uuid: generateUuidV7(),
+        key: `DEMO-LICENSE-KEY-${i}`,
+        validityInDays: 365,
+        expiresAt: expirationDate,
+        customerLicenseId: customerLicense.id,
       },
-    },
-    create: {
-      uuid: generateUuidV7(),
-      name: 'Store Operator',
-      login: 'operator',
-      password: hashedPassword,
-      customerLicenseId: customerLicense.id,
-      roles: {
-        create: [{ roleId: operatorRole.id }],
+    });
+
+    // Create Admin User
+    const adminUser = await prisma.user.upsert({
+      where: { login: `admin${i}` },
+      update: {
+        password: hashedPassword,
+        customerLicenseId: customerLicense.id,
+        roles: {
+          deleteMany: {},
+          create: [{ roleId: adminRole.id }],
+        },
       },
-    },
-  });
+      create: {
+        uuid: generateUuidV7(),
+        name: `Global Administrator ${i}`,
+        login: `admin${i}`,
+        password: hashedPassword,
+        customerLicenseId: customerLicense.id,
+        roles: {
+          create: [{ roleId: adminRole.id }],
+        },
+      },
+    });
 
-  // Create License for Customer License
-  const expirationDate = new Date();
-  expirationDate.setFullYear(expirationDate.getFullYear() + 1);
+    console.log(`Admin user created: ${adminUser.login}`);
 
-  await prisma.license.upsert({
-    where: { key: 'DEMO-LICENSE-KEY' },
-    update: {
-      customerLicenseId: customerLicense.id,
-      expiresAt: expirationDate,
-    },
-    create: {
-      uuid: generateUuidV7(),
-      key: 'DEMO-LICENSE-KEY',
-      validityInDays: 365,
-      expiresAt: expirationDate,
-      customerLicenseId: customerLicense.id,
-    },
-  });
-
-  // Create Customers linked to Customer License
-  await prisma.customer.upsert({
-    where: { cpf: '12345678901' },
-    update: {
-      customerLicenseId: customerLicense.id,
-    },
-    create: {
-      uuid: generateUuidV7(),
-      name: 'João da Silva',
-      cpf: '12345678901',
-      phone: '(11) 98765-4321',
-      address: 'Rua das Flores, 123',
-      customerLicenseId: customerLicense.id,
-    },
-  });
-
-  await prisma.customer.upsert({
-    where: { cpf: '98765432100' },
-    update: {
-      customerLicenseId: customerLicense.id,
-    },
-    create: {
-      uuid: generateUuidV7(),
-      name: 'Maria Santos',
-      cpf: '98765432100',
-      phone: '(11) 91234-5678',
-      address: 'Av. Principal, 456',
-      customerLicenseId: customerLicense.id,
-    },
-  });
+    // Create 10 Operator Users
+    for (let j = 1; j <= 10; j++) {
+      const login = `user${i}_${j}`;
+      await prisma.user.upsert({
+        where: { login },
+        update: {
+          password: hashedPassword,
+          customerLicenseId: customerLicense.id,
+          roles: {
+            deleteMany: {},
+            create: [{ roleId: operatorRole.id }],
+          },
+        },
+        create: {
+          uuid: generateUuidV7(),
+          name: `Operator ${j} for Admin ${i}`,
+          login,
+          password: hashedPassword,
+          customerLicenseId: customerLicense.id,
+          roles: {
+            create: [{ roleId: operatorRole.id }],
+          },
+        },
+      });
+    }
+    console.log(`Created 10 users for Admin ${i}`);
+  }
 
   console.log('Seeding complete!');
-  console.log('Customer License created:', customerLicense.name);
-  console.log('Admin user created:', adminUser.login);
-  console.log('Operator user created:', operatorUser.login);
-  console.log('License created and linked to customer license');
-  console.log('Customers created: João da Silva, Maria Santos');
 }
 
 main()

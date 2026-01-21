@@ -8,6 +8,8 @@ import { FindUserByUuidUseCase } from './use-cases/find-user-by-id.use-case';
 import { UpdateUserUseCase } from './use-cases/update-user.use-case';
 import { UserController } from './user.controller';
 
+import { ToggleUserActiveStatusUseCase } from './use-cases/toggle-user-active-status.use-case';
+
 @Module({
   imports: [],
   controllers: [UserController],
@@ -18,6 +20,7 @@ import { UserController } from './user.controller';
     FindUserByUuidUseCase,
     UpdateUserUseCase,
     DeleteUserUseCase,
+    ToggleUserActiveStatusUseCase,
     BcryptService,
   ],
   exports: [UserRepository],

@@ -7,7 +7,11 @@ import { UserEntity } from '../entities/user.entity';
 export class UpdateUserUseCase {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async execute(uuid: string, data: UpdateUserDto): Promise<UserEntity> {
-    return this.userRepository.update(uuid, data);
+  async execute(
+    uuid: string,
+    data: UpdateUserDto,
+    currentUser?: UserEntity,
+  ): Promise<UserEntity> {
+    return this.userRepository.update(uuid, data, currentUser);
   }
 }

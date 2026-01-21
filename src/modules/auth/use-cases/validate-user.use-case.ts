@@ -11,7 +11,16 @@ export class ValidateUserUseCase {
   async execute(login: string, pass: string): Promise<UserEntity> {
     const user = await this.userRepository.findByLogin(login);
     if (user && user.password) {
+      if (!user.isActive) {
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.UNAUTHORIZED,
+          data: 'Usuário inativo. Entre em contato com o administrador.',
+        });
+      }
+
       const isMatch = await bcrypt.compare(pass, user.password);
+
       if (isMatch) {
         const { password: _, ...result } = user;
         return result as UserEntity;

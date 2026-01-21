@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -17,6 +18,7 @@ import {
   ApiDeleteUser,
   ApiFindAllUsers,
   ApiFindUserByUuid,
+  ApiToggleUserActiveStatus,
   ApiUpdateUser,
 } from '../../common/decorators/docs/swagger/users.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -33,6 +35,7 @@ import { CreateUserUseCase } from './use-cases/create-user.use-case';
 import { DeleteUserUseCase } from './use-cases/delete-user.use-case';
 import { FindAllUsersUseCase } from './use-cases/find-all-users.use-case';
 import { FindUserByUuidUseCase } from './use-cases/find-user-by-id.use-case';
+import { ToggleUserActiveStatusUseCase } from './use-cases/toggle-user-active-status.use-case';
 import { UpdateUserUseCase } from './use-cases/update-user.use-case';
 
 @Roles('ADMIN')
@@ -44,6 +47,7 @@ export class UserController {
     private readonly findUserByUuidUseCase: FindUserByUuidUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly deleteUserUseCase: DeleteUserUseCase,
+    private readonly toggleUserActiveStatusUseCase: ToggleUserActiveStatusUseCase,
   ) {}
 
   @ApiCreateUser()
@@ -92,7 +96,7 @@ export class UserController {
     @Param('uuid') uuid: string,
     @AuthUser() currentUser: UserEntity,
   ) {
-    const user = await this.findUserByUuidUseCase.execute(uuid);
+    const user = await this.findUserByUuidUseCase.execute(uuid, currentUser);
     return UserMapper.toResponse(user);
   }
 
@@ -103,7 +107,11 @@ export class UserController {
     @Body() updateUserDto: UpdateUserDto,
     @AuthUser() currentUser: UserEntity,
   ) {
-    const user = await this.updateUserUseCase.execute(uuid, updateUserDto);
+    const user = await this.updateUserUseCase.execute(
+      uuid,
+      updateUserDto,
+      currentUser,
+    );
     return UserMapper.toResponse(user);
   }
 
@@ -114,6 +122,19 @@ export class UserController {
     @Param('uuid') uuid: string,
     @AuthUser() currentUser: UserEntity,
   ) {
-    return this.deleteUserUseCase.execute(uuid);
+    return this.deleteUserUseCase.execute(uuid, currentUser);
+  }
+
+  @ApiToggleUserActiveStatus()
+  @Patch(':uuid/toggle-active')
+  async toggleActive(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const user = await this.toggleUserActiveStatusUseCase.execute(
+      uuid,
+      currentUser,
+    );
+    return UserMapper.toResponse(user);
   }
 }

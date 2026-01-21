@@ -1,5 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOperation,
   ApiParam,
@@ -12,6 +13,7 @@ import { CreateUserDto, UserRole } from 'src/modules/users/dto/create-user.dto';
 export function ApiCreateUser() {
   return applyDecorators(
     ApiTags('User'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Criar um novo usuário',
       description: 'Cria um novo usuário no sistema com o papel especificado.',
@@ -52,6 +54,7 @@ export function ApiCreateUser() {
 export function ApiFindAllUsers() {
   return applyDecorators(
     ApiTags('User'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Listar todos os usuários',
       description: `
@@ -220,6 +223,35 @@ export function ApiDeleteUser() {
     ApiResponse({
       status: 204,
       description: 'Usuário removido com sucesso.',
+    }),
+    ApiResponse({
+      status: 404,
+      description: 'Usuário não encontrado.',
+    }),
+    ApiResponse({
+      status: 401,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+export function ApiToggleUserActiveStatus() {
+  return applyDecorators(
+    ApiTags('User'),
+    ApiOperation({
+      summary: 'Alternar status ativo do usuário',
+      description:
+        'Ativa ou desativa um usuário com base no status atual (isActive).',
+    }),
+    ApiParam({
+      name: 'uuid',
+      description: 'UUID do usuário',
+      type: 'string',
+      example: '550e8400-e29b-41d4-a716-446655440000',
+    }),
+    ApiResponse({
+      status: 200,
+      description: 'Status do usuário atualizado com sucesso.',
     }),
     ApiResponse({
       status: 404,

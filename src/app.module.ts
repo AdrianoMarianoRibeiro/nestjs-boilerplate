@@ -33,6 +33,7 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
       ],
     }),
     PrismaModule,
+    AuthModule,
     UsersModule,
     CustomersModule,
     CategoriesModule,
@@ -42,7 +43,6 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
     SaleModule,
     LicenseModule,
     CustomerLicenseModule,
-    AuthModule,
   ],
   controllers: [],
   providers: [

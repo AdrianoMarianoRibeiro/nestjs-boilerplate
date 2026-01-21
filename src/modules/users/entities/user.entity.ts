@@ -10,6 +10,7 @@ export class UserEntity extends BaseEntity {
   name: string;
   login: string;
   password?: string;
+  isActive: boolean;
   customerLicenseId?: bigint | null;
   customerLicenseUuid?: string | null; // UUID para uso na aplicação
   roles?: RoleEntity[];

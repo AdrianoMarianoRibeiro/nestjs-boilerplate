@@ -7,8 +7,8 @@ import { CustomException } from '../../../common/exceptions/custom.exception';
 export class FindUserByUuidUseCase {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async execute(uuid: string): Promise<UserEntity> {
-    const user = await this.userRepository.findByUuid(uuid);
+  async execute(uuid: string, currentUser?: UserEntity): Promise<UserEntity> {
+    const user = await this.userRepository.findByUuid(uuid, currentUser);
     if (!user) {
       throw new CustomException({
         message: 'Atenção!',

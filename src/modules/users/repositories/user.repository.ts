@@ -123,9 +123,18 @@ export class UserRepository {
     return user ? new UserEntity(user as unknown as UserEntity) : null;
   }
 
-  async findByUuid(uuid: string): Promise<UserEntity | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { uuid, deletedAt: null },
+  async findByUuid(
+    uuid: string,
+    currentUser?: UserEntity,
+  ): Promise<UserEntity | null> {
+    const where: any = { uuid, deletedAt: null };
+
+    if (currentUser?.customerLicenseId) {
+      where.customerLicenseId = currentUser.customerLicenseId;
+    }
+
+    const user = await this.prisma.user.findFirst({
+      where,
       include: {
         roles: {
           include: {
@@ -198,9 +207,27 @@ export class UserRepository {
     return user ? new UserEntity(user as unknown as UserEntity) : null;
   }
 
-  async update(uuid: string, data: UpdateUserDto): Promise<UserEntity> {
+  async update(
+    uuid: string,
+    data: UpdateUserDto,
+    currentUser?: UserEntity,
+  ): Promise<UserEntity> {
+    const where: any = { uuid, deletedAt: null };
+
+    if (currentUser?.customerLicenseId) {
+      where.customerLicenseId = currentUser.customerLicenseId;
+    }
+
+    // Verify existence if filtering by customerLicenseId
+    if (currentUser?.customerLicenseId) {
+      const exists = await this.prisma.user.findFirst({ where });
+      if (!exists) {
+        throw new Error('User not found or access denied');
+      }
+    }
+
     const user = await this.prisma.user.update({
-      where: { uuid, deletedAt: null },
+      where: { uuid },
       data,
       include: {
         roles: {
@@ -213,10 +240,41 @@ export class UserRepository {
     return new UserEntity(user as unknown as UserEntity);
   }
 
-  async delete(uuid: string): Promise<void> {
+  async delete(uuid: string, currentUser?: UserEntity): Promise<void> {
+    const where: any = { uuid, deletedAt: null };
+
+    if (currentUser?.customerLicenseId) {
+      where.customerLicenseId = currentUser.customerLicenseId;
+    }
+
+    if (currentUser?.customerLicenseId) {
+      const exists = await this.prisma.user.findFirst({ where });
+      if (!exists) {
+        throw new Error('User not found or access denied');
+      }
+    }
+
     await this.prisma.user.update({
       where: { uuid },
       data: { deletedAt: new Date() },
     });
+  }
+
+  async toggleActive(
+    uuid: string,
+    currentUser?: UserEntity,
+  ): Promise<UserEntity> {
+    const userFn = await this.findByUuid(uuid, currentUser);
+
+    if (!userFn) {
+      throw new Error('User not found or access denied');
+    }
+
+    const user = await this.prisma.user.update({
+      where: { uuid },
+      data: { isActive: !userFn.isActive },
+    });
+
+    return new UserEntity(user as unknown as UserEntity);
   }
 }

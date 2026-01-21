@@ -77,6 +77,12 @@ export class CashierRepository {
     return session
       ? new CashierSessionEntity({
           ...session,
+          user: session.user
+            ? {
+                ...session.user,
+                customerLicenseUuid: null,
+              }
+            : undefined,
           closingBalance: session.closingBalance ?? undefined,
           closedAt: session.closedAt ?? undefined,
           status: session.status as 'OPEN' | 'CLOSED',
