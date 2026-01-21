@@ -1,9 +1,16 @@
 import { applyDecorators } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 export function ApiCreateCustomer() {
   return applyDecorators(
     ApiTags('Customer'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Cadastrar um novo cliente',
       description: 'Cria um novo registro de cliente no sistema.',
@@ -30,6 +37,7 @@ export function ApiCreateCustomer() {
 export function ApiFindAllCustomers() {
   return applyDecorators(
     ApiTags('Customer'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Listar todos os clientes',
       description: 'Retorna uma lista de todos os clientes cadastrados.',
@@ -48,6 +56,7 @@ export function ApiFindAllCustomers() {
 export function ApiFindCustomerByUuid() {
   return applyDecorators(
     ApiTags('Customer'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Buscar cliente por UUID',
       description:
@@ -76,6 +85,7 @@ export function ApiFindCustomerByUuid() {
 export function ApiUpdateCustomer() {
   return applyDecorators(
     ApiTags('Customer'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Atualizar dados de um cliente',
       description: 'Atualiza as informações de um cliente existente.',
@@ -107,6 +117,7 @@ export function ApiUpdateCustomer() {
 export function ApiDeleteCustomer() {
   return applyDecorators(
     ApiTags('Customer'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Remover um cliente',
       description:

@@ -13,6 +13,7 @@ import { UpdateCustomerLicenseDto } from '../../../../modules/customer-license/d
 export function ApiCreateCustomerLicense() {
   return applyDecorators(
     ApiTags('CustomerLicense'),
+    ApiBearerAuth('bearer'),
     ApiBearerAuth(),
     ApiOperation({
       summary: 'Criar novo cliente com licença',
@@ -120,6 +121,7 @@ export function ApiCreateCustomerLicense() {
 export function ApiUpdateCustomerLicense() {
   return applyDecorators(
     ApiTags('CustomerLicense'),
+    ApiBearerAuth('bearer'),
     ApiBearerAuth(),
     ApiOperation({
       summary: 'Atualizar cliente',
@@ -217,6 +219,7 @@ export function ApiUpdateCustomerLicense() {
 export function ApiFindCustomerLicenseByUuid() {
   return applyDecorators(
     ApiTags('CustomerLicense'),
+    ApiBearerAuth('bearer'),
     ApiBearerAuth(),
     ApiOperation({
       summary: 'Buscar cliente por UUID',
@@ -294,6 +297,7 @@ export function ApiFindCustomerLicenseByUuid() {
 export function ApiDeleteCustomerLicense() {
   return applyDecorators(
     ApiTags('CustomerLicense'),
+    ApiBearerAuth('bearer'),
     ApiBearerAuth(),
     ApiOperation({
       summary: 'Deletar cliente',

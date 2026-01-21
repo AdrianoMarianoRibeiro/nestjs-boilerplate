@@ -151,6 +151,7 @@ export function ApiFindAllUsers() {
 export function ApiFindUserByUuid() {
   return applyDecorators(
     ApiTags('User'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Buscar usuário por UUID',
       description:
@@ -179,6 +180,7 @@ export function ApiFindUserByUuid() {
 export function ApiUpdateUser() {
   return applyDecorators(
     ApiTags('User'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Atualizar um usuário',
       description: 'Atualiza os dados de um usuário existente no sistema.',
@@ -210,6 +212,7 @@ export function ApiUpdateUser() {
 export function ApiDeleteUser() {
   return applyDecorators(
     ApiTags('User'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Remover um usuário',
       description:
@@ -238,6 +241,7 @@ export function ApiDeleteUser() {
 export function ApiToggleUserActiveStatus() {
   return applyDecorators(
     ApiTags('User'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Alternar status ativo do usuário',
       description:

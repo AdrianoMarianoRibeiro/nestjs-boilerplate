@@ -1,9 +1,16 @@
 import { applyDecorators } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 export function ApiCreateProduct() {
   return applyDecorators(
     ApiTags('Product'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Cadastrar um novo produto',
       description: 'Cria um novo produto no catálogo do sistema.',
@@ -30,6 +37,7 @@ export function ApiCreateProduct() {
 export function ApiFindAllProducts() {
   return applyDecorators(
     ApiTags('Product'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Listar todos os produtos',
       description: 'Retorna uma lista de todos os produtos cadastrados.',
@@ -48,6 +56,7 @@ export function ApiFindAllProducts() {
 export function ApiFindProductByUuid() {
   return applyDecorators(
     ApiTags('Product'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Buscar produto por UUID',
       description:
@@ -76,6 +85,7 @@ export function ApiFindProductByUuid() {
 export function ApiUpdateProduct() {
   return applyDecorators(
     ApiTags('Product'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Atualizar dados de um produto',
       description: 'Atualiza as informações de um produto existente.',
@@ -107,6 +117,7 @@ export function ApiUpdateProduct() {
 export function ApiDeleteProduct() {
   return applyDecorators(
     ApiTags('Product'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Remover um produto',
       description: 'Realiza a remoção lógica (soft delete) de um produto.',

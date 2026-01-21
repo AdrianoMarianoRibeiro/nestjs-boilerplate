@@ -26,10 +26,10 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => [
-        {
-          ttl: config.get('THROTTLE_TTL', 60000),
-          limit: config.get('THROTTLE_LIMIT', 10),
-        },
+        // {
+        //   ttl: config.get('THROTTLE_TTL', 60000),
+        //   limit: config.get('THROTTLE_LIMIT', 10),
+        // },
       ],
     }),
     PrismaModule,
