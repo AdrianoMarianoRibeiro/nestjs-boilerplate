@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 export function ApiCreateCategory() {
   return applyDecorators(
-    ApiTags('Categorias'),
+    ApiTags('Category'),
     ApiOperation({
       summary: 'Criar uma nova categoria',
       description: 'Cria uma nova categoria para classificação de produtos.',
@@ -29,7 +29,7 @@ export function ApiCreateCategory() {
 
 export function ApiFindAllCategories() {
   return applyDecorators(
-    ApiTags('Categorias'),
+    ApiTags('Category'),
     ApiOperation({
       summary: 'Listar todas as categorias',
       description: 'Retorna uma lista de todas as categorias cadastradas.',
@@ -47,7 +47,7 @@ export function ApiFindAllCategories() {
 
 export function ApiFindCategoryByUuid() {
   return applyDecorators(
-    ApiTags('Categorias'),
+    ApiTags('Category'),
     ApiOperation({
       summary: 'Buscar categoria por UUID',
       description:
@@ -75,7 +75,7 @@ export function ApiFindCategoryByUuid() {
 
 export function ApiUpdateCategory() {
   return applyDecorators(
-    ApiTags('Categorias'),
+    ApiTags('Category'),
     ApiOperation({
       summary: 'Atualizar uma categoria',
       description: 'Atualiza os dados de uma categoria existente.',
@@ -106,7 +106,7 @@ export function ApiUpdateCategory() {
 
 export function ApiDeleteCategory() {
   return applyDecorators(
-    ApiTags('Categorias'),
+    ApiTags('Category'),
     ApiOperation({
       summary: 'Remover uma categoria',
       description: 'Realiza a remoção lógica (soft delete) de uma categoria.',

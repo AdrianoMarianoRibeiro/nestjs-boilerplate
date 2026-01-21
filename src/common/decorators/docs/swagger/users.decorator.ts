@@ -11,7 +11,7 @@ import { CreateUserDto, UserRole } from 'src/modules/users/dto/create-user.dto';
 
 export function ApiCreateUser() {
   return applyDecorators(
-    ApiTags('Usuários'),
+    ApiTags('User'),
     ApiOperation({
       summary: 'Criar um novo usuário',
       description: 'Cria um novo usuário no sistema com o papel especificado.',
@@ -51,7 +51,7 @@ export function ApiCreateUser() {
 
 export function ApiFindAllUsers() {
   return applyDecorators(
-    ApiTags('Usuários'),
+    ApiTags('User'),
     ApiOperation({
       summary: 'Listar todos os usuários',
       description: `
@@ -147,7 +147,7 @@ export function ApiFindAllUsers() {
 
 export function ApiFindUserByUuid() {
   return applyDecorators(
-    ApiTags('Usuários'),
+    ApiTags('User'),
     ApiOperation({
       summary: 'Buscar usuário por UUID',
       description:
@@ -175,7 +175,7 @@ export function ApiFindUserByUuid() {
 
 export function ApiUpdateUser() {
   return applyDecorators(
-    ApiTags('Usuários'),
+    ApiTags('User'),
     ApiOperation({
       summary: 'Atualizar um usuário',
       description: 'Atualiza os dados de um usuário existente no sistema.',
@@ -206,7 +206,7 @@ export function ApiUpdateUser() {
 
 export function ApiDeleteUser() {
   return applyDecorators(
-    ApiTags('Usuários'),
+    ApiTags('User'),
     ApiOperation({
       summary: 'Remover um usuário',
       description:

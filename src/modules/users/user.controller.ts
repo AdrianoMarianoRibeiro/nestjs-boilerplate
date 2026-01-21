@@ -19,8 +19,11 @@ import {
   ApiFindUserByUuid,
   ApiUpdateUser,
 } from '../../common/decorators/docs/swagger/users.decorator';
-import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import {
+  AuthUser,
+  OptionalAuthUser,
+} from '../../common/decorators/user-auth.decorator';
 import { PaginationMapper, ResponseApiMapper } from '../../common/mappers';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -44,19 +47,29 @@ export class UserController {
   ) {}
 
   @ApiCreateUser()
-  @Public()
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() createUserDto: CreateUserDto) {
-    const user = await this.createUserUseCase.execute(createUserDto);
+  async create(
+    @Body() createUserDto: CreateUserDto,
+    @OptionalAuthUser() currentUser?: UserEntity,
+  ) {
+    const user = await this.createUserUseCase.execute(
+      createUserDto,
+      currentUser,
+    );
     return UserMapper.toResponse(user);
   }
 
   @ApiFindAllUsers()
   @Get()
-  async findAll(@Query() queryDto: QueryDto): Promise<IResponse<any>> {
-    const { users, total } =
-      await this.findAllUsersUseCase.executePaginated(queryDto);
+  async findAll(
+    @Query() queryDto: QueryDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const { users, total } = await this.findAllUsersUseCase.executePaginated(
+      queryDto,
+      currentUser,
+    );
 
     return ResponseApiMapper.toResponse({
       statusCode: HttpStatus.OK,
@@ -75,7 +88,10 @@ export class UserController {
 
   @ApiFindUserByUuid()
   @Get(':uuid')
-  async findOne(@Param('uuid') uuid: string) {
+  async findOne(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     const user = await this.findUserByUuidUseCase.execute(uuid);
     return UserMapper.toResponse(user);
   }
@@ -85,6 +101,7 @@ export class UserController {
   async update(
     @Param('uuid') uuid: string,
     @Body() updateUserDto: UpdateUserDto,
+    @AuthUser() currentUser: UserEntity,
   ) {
     const user = await this.updateUserUseCase.execute(uuid, updateUserDto);
     return UserMapper.toResponse(user);
@@ -93,7 +110,10 @@ export class UserController {
   @ApiDeleteUser()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('uuid') uuid: string) {
+  async remove(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     return this.deleteUserUseCase.execute(uuid);
   }
 }

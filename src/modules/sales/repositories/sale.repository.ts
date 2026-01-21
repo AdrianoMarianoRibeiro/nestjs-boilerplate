@@ -10,18 +10,21 @@ import { UserEntity } from '../../users/entities/user.entity';
 import { CashierSessionEntity } from '../../cashier/entities/cashier-session.entity';
 import { ProductEntity } from '../../products/entities/product.entity';
 
+interface CreateSaleData {
+  customerId: bigint | null;
+  userId: bigint;
+  cashierSessionId: bigint;
+  items: { productId: bigint; quantity: number; price: number }[];
+  payments: { method: string; amount: number; installments?: number }[];
+  totalValue: number;
+  customerLicenseId: bigint;
+}
+
 @Injectable()
 export class SaleRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: {
-    customerId: bigint | null;
-    userId: bigint;
-    cashierSessionId: bigint;
-    items: { productId: bigint; quantity: number; price: number }[];
-    payments: { method: string; amount: number; installments?: number }[];
-    totalValue: number;
-  }): Promise<SaleEntity> {
+  async create(data: CreateSaleData): Promise<SaleEntity> {
     const sale = await this.prisma.sale.create({
       data: {
         totalValue: data.totalValue,
@@ -29,6 +32,7 @@ export class SaleRepository {
         customerId: data.customerId,
         userId: data.userId,
         cashierSessionId: data.cashierSessionId,
+        customerLicenseId: data.customerLicenseId,
         items: {
           create: data.items.map((saleItem) => ({
             productId: saleItem.productId,
@@ -81,9 +85,12 @@ export class SaleRepository {
     });
   }
 
-  async findAll(): Promise<SaleEntity[]> {
+  async findAll(customerLicenseId: bigint): Promise<SaleEntity[]> {
     const sales = await this.prisma.sale.findMany({
-      where: { deletedAt: null },
+      where: {
+        customerLicenseId,
+        deletedAt: null,
+      },
       include: { items: true, payments: true },
       orderBy: { createdAt: 'desc' },
     });
@@ -123,9 +130,16 @@ export class SaleRepository {
     );
   }
 
-  async findByUuid(uuid: string): Promise<SaleEntity | null> {
-    const sale = await this.prisma.sale.findUnique({
-      where: { uuid, deletedAt: null },
+  async findByUuid(
+    uuid: string,
+    customerLicenseId: bigint,
+  ): Promise<SaleEntity | null> {
+    const sale = await this.prisma.sale.findFirst({
+      where: {
+        uuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
       include: { items: { include: { product: true } }, payments: true },
     });
     if (!sale) return null;
@@ -163,9 +177,12 @@ export class SaleRepository {
     });
   }
 
-  async delete(uuid: string): Promise<void> {
-    await this.prisma.sale.update({
-      where: { uuid },
+  async delete(uuid: string, customerLicenseId: bigint): Promise<void> {
+    await this.prisma.sale.updateMany({
+      where: {
+        uuid,
+        customerLicenseId,
+      },
       data: { deletedAt: new Date(), status: 'CANCELED' },
     });
   }

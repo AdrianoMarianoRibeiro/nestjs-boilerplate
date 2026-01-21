@@ -10,10 +10,24 @@ export class LicenseRepository {
     key: string;
     validityInDays: number;
     expiresAt: Date;
-    customerLicenseId: bigint;
+    customerLicenseId: string; // UUID
   }): Promise<LicenseEntity> {
+    // Find the customer license by UUID to get the ID
+    const customerLicense = await this.prisma.customerLicense.findUnique({
+      where: { uuid: data.customerLicenseId },
+    });
+
+    if (!customerLicense) {
+      throw new Error('Customer License not found');
+    }
+
     const license = await this.prisma.license.create({
-      data,
+      data: {
+        key: data.key,
+        validityInDays: data.validityInDays,
+        expiresAt: data.expiresAt,
+        customerLicenseId: customerLicense.id,
+      },
     });
     return new LicenseEntity(license);
   }

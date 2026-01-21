@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 export function ApiRegisterStockMovement() {
   return applyDecorators(
-    ApiTags('Estoque'),
+    ApiTags('Stock'),
     ApiOperation({
       summary: 'Registrar movimentação de estoque',
       description: 'Registra uma entrada ou saída de produto no estoque.',
@@ -29,7 +29,7 @@ export function ApiRegisterStockMovement() {
 
 export function ApiFindAllStockMovements() {
   return applyDecorators(
-    ApiTags('Estoque'),
+    ApiTags('Stock'),
     ApiOperation({
       summary: 'Listar todas as movimentações de estoque',
       description:
@@ -48,7 +48,7 @@ export function ApiFindAllStockMovements() {
 
 export function ApiFindStockMovementByUuid() {
   return applyDecorators(
-    ApiTags('Estoque'),
+    ApiTags('Stock'),
     ApiOperation({
       summary: 'Buscar movimentação de estoque por UUID',
       description: 'Retorna os detalhes de uma movimentação específica.',
@@ -75,7 +75,7 @@ export function ApiFindStockMovementByUuid() {
 
 export function ApiFindStockMovementsByProduct() {
   return applyDecorators(
-    ApiTags('Estoque'),
+    ApiTags('Stock'),
     ApiOperation({
       summary: 'Listar movimentações por produto',
       description:

@@ -1,13 +1,27 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { SaleRepository } from '../repositories/sale.repository';
 import { CustomException } from '../../../common/exceptions/custom.exception';
+import { UserEntity } from '../../users/entities/user.entity';
 
 @Injectable()
 export class GenerateReceiptUseCase {
   constructor(private readonly saleRepository: SaleRepository) {}
 
-  async execute(saleUuid: string): Promise<string> {
-    const sale = await this.saleRepository.findByUuid(saleUuid);
+  async execute(saleUuid: string, currentUser: UserEntity): Promise<string> {
+    const customerLicenseId = currentUser.customerLicenseId;
+
+    if (!customerLicenseId) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Usuário não está associado a nenhuma licença de cliente',
+      });
+    }
+
+    const sale = await this.saleRepository.findByUuid(
+      saleUuid,
+      customerLicenseId,
+    );
     if (!sale) {
       throw new CustomException({
         message: 'Atenção!',

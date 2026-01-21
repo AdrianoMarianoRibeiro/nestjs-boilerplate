@@ -9,6 +9,7 @@ import { StockMovementType } from '../../stock/dto/create-stock-movement.dto';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { CustomerRepository } from '../../customers/repositories/customer.repository';
 import { CustomException } from '../../../common/exceptions/custom.exception';
+import { UserEntity } from '../../users/entities/user.entity';
 
 @Injectable()
 export class ExecuteSaleUseCase {
@@ -21,7 +22,21 @@ export class ExecuteSaleUseCase {
     private readonly registerStockMovementUseCase: RegisterStockMovementUseCase,
   ) {}
 
-  async execute(dto: CreateSaleDto): Promise<SaleEntity> {
+  async execute(
+    dto: CreateSaleDto,
+    currentUser: UserEntity,
+  ): Promise<SaleEntity> {
+    const customerLicenseUuid = currentUser.customerLicenseUuid;
+    const customerLicenseId = currentUser.customerLicenseId;
+
+    if (!customerLicenseUuid || !customerLicenseId) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Usuário não está associado a nenhuma licença de cliente',
+      });
+    }
+
     // 1. Check user
     const user = await this.userRepository.findByUuid(dto.userId);
     if (!user) {
@@ -32,9 +47,19 @@ export class ExecuteSaleUseCase {
       });
     }
 
+    // Verify user belongs to same customer license
+    if (user.customerLicenseUuid !== customerLicenseUuid) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Usuário não pertence à mesma licença de cliente',
+      });
+    }
+
     // 2. Check active cashier session
     const activeSession = await this.cashierRepository.findActiveSession(
       user.id,
+      customerLicenseId,
     );
     if (!activeSession) {
       throw new CustomException({
@@ -55,6 +80,16 @@ export class ExecuteSaleUseCase {
           data: `Cliente com UUID ${dto.customerId} não encontrado`,
         });
       }
+
+      // Verify customer belongs to same customer license
+      if (customer.customerLicenseId !== customerLicenseId) {
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.FORBIDDEN,
+          data: 'Cliente não pertence à mesma licença de cliente',
+        });
+      }
+
       customerId = customer.id;
     }
 
@@ -67,7 +102,10 @@ export class ExecuteSaleUseCase {
     let totalValue = 0;
 
     for (const item of dto.items) {
-      const product = await this.productRepository.findByUuid(item.productId);
+      const product = await this.productRepository.findByUuid(
+        item.productId,
+        customerLicenseUuid,
+      );
       if (!product) {
         throw new CustomException({
           message: 'Atenção!',
@@ -99,16 +137,20 @@ export class ExecuteSaleUseCase {
       totalValue,
       items: saleItems,
       payments: dto.payments,
+      customerLicenseId,
     });
 
     // 6. Update Stock (Register Stock Movement)
     for (const item of dto.items) {
-      await this.registerStockMovementUseCase.execute({
-        productId: item.productId, // UseCase finds by UUID
-        type: StockMovementType.OUT,
-        quantity: item.quantity,
-        reason: `Venda ${sale.uuid}`,
-      });
+      await this.registerStockMovementUseCase.execute(
+        {
+          productId: item.productId, // UseCase finds by UUID
+          type: StockMovementType.OUT,
+          quantity: item.quantity,
+          reason: `Venda ${sale.uuid}`,
+        },
+        currentUser,
+      );
     }
 
     return sale;

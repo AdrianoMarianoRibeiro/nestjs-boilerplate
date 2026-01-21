@@ -14,7 +14,7 @@ export class ActivateLicenseUseCase {
     return this.licenseRepository.activate({
       ...dto,
       expiresAt,
-      customerLicenseId: BigInt(dto.customerLicenseId),
+      customerLicenseId: dto.customerLicenseId, // Already a UUID string
     });
   }
 }

@@ -17,6 +17,8 @@ import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { UserEntity } from '../users/entities/user.entity';
 import { ProductMapper } from './mappers/product.mapper';
 import {
   ApiCreateProduct,
@@ -39,22 +41,34 @@ export class ProductController {
 
   @ApiCreateProduct()
   @Post()
-  async create(@Body() createProductDto: CreateProductDto) {
-    const product = await this.createProductUseCase.execute(createProductDto);
+  async create(
+    @Body() createProductDto: CreateProductDto,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const product = await this.createProductUseCase.execute(
+      createProductDto,
+      currentUser,
+    );
     return ProductMapper.toResponse(product);
   }
 
   @ApiFindAllProducts()
   @Get()
-  async findAll() {
-    const products = await this.findAllProductsUseCase.execute();
+  async findAll(@AuthUser() currentUser: UserEntity) {
+    const products = await this.findAllProductsUseCase.execute(currentUser);
     return ProductMapper.toCollectionResponse(products);
   }
 
   @ApiFindProductByUuid()
   @Get(':uuid')
-  async findOne(@Param('uuid') uuid: string) {
-    const product = await this.findProductByUuidUseCase.execute(uuid);
+  async findOne(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const product = await this.findProductByUuidUseCase.execute(
+      uuid,
+      currentUser,
+    );
     return ProductMapper.toResponse(product);
   }
 
@@ -63,10 +77,12 @@ export class ProductController {
   async update(
     @Param('uuid') uuid: string,
     @Body() updateProductDto: UpdateProductDto,
+    @AuthUser() currentUser: UserEntity,
   ) {
     const product = await this.updateProductUseCase.execute(
       uuid,
       updateProductDto,
+      currentUser,
     );
     return ProductMapper.toResponse(product);
   }
@@ -74,7 +90,10 @@ export class ProductController {
   @ApiDeleteProduct()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('uuid') uuid: string) {
-    return this.deleteProductUseCase.execute(uuid);
+  async remove(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    return this.deleteProductUseCase.execute(uuid, currentUser);
   }
 }

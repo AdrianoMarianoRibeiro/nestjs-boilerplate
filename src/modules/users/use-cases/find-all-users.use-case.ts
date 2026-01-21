@@ -13,9 +13,15 @@ export class FindAllUsersUseCase {
 
   async executePaginated(
     queryDto: QueryDto,
+    currentUser: UserEntity,
   ): Promise<{ users: UserEntity[]; total: number }> {
     const page = queryDto.page ?? 1;
     const limit = queryDto.limit ?? 10;
-    return this.userRepository.findAllPaginated(page, limit, queryDto.search);
+    return this.userRepository.findAllPaginated(
+      page,
+      limit,
+      currentUser,
+      queryDto.search,
+    );
   }
 }

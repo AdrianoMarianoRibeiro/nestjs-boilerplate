@@ -17,6 +17,8 @@ import { DeleteCustomerUseCase } from './use-cases/delete-customer.use-case';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { UserEntity } from '../users/entities/user.entity';
 import { CustomerMapper } from './mappers/customer.mapper';
 import {
   ApiCreateCustomer,
@@ -39,7 +41,10 @@ export class CustomerController {
 
   @ApiCreateCustomer()
   @Post()
-  async create(@Body() createCustomerDto: CreateCustomerDto) {
+  async create(
+    @Body() createCustomerDto: CreateCustomerDto,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     const customer =
       await this.createCustomerUseCase.execute(createCustomerDto);
     return CustomerMapper.toResponse(customer);
@@ -47,14 +52,17 @@ export class CustomerController {
 
   @ApiFindAllCustomers()
   @Get()
-  async findAll() {
+  async findAll(@AuthUser() currentUser: UserEntity) {
     const customers = await this.findAllCustomersUseCase.execute();
     return CustomerMapper.toCollectionResponse(customers);
   }
 
   @ApiFindCustomerByUuid()
   @Get(':uuid')
-  async findOne(@Param('uuid') uuid: string) {
+  async findOne(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     const customer = await this.findCustomerByUuidUseCase.execute(uuid);
     return CustomerMapper.toResponse(customer);
   }
@@ -64,6 +72,7 @@ export class CustomerController {
   async update(
     @Param('uuid') uuid: string,
     @Body() updateCustomerDto: UpdateCustomerDto,
+    @AuthUser() currentUser: UserEntity,
   ) {
     const customer = await this.updateCustomerUseCase.execute(
       uuid,
@@ -75,7 +84,10 @@ export class CustomerController {
   @ApiDeleteCustomer()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('uuid') uuid: string) {
+  async remove(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     return this.deleteCustomerUseCase.execute(uuid);
   }
 }

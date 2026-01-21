@@ -6,9 +6,9 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { BigIntInterceptor } from './common/interceptors/bigint.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -20,6 +20,17 @@ async function bootstrap() {
   const apiPrefix = configService.get<string>('API_PREFIX') || 'api/v1';
 
   app.setGlobalPrefix(apiPrefix);
+
+  // Configuração do CORS
+  const corsOrigin = configService.get<string>('CORS_ORIGIN') || '*';
+  app.enableCors({
+    origin: corsOrigin.includes(',')
+      ? corsOrigin.split(',').map((origin: string) => origin.trim())
+      : corsOrigin,
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    allowedHeaders: 'Content-Type, Accept, Authorization',
+    credentials: true,
+  });
 
   // Swagger Documentation
   const { DocumentBuilder, SwaggerModule } = await import('@nestjs/swagger');

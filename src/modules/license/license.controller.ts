@@ -4,9 +4,10 @@ import { ActivateLicenseDto } from './dto/activate-license.dto';
 import { LicenseRepository } from './repositories/license.repository';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { UserEntity } from '../users/entities/user.entity';
 import { LicenseMapper } from './mappers/license.mapper';
 
-@Roles('ADMIN')
 @Controller('license')
 export class LicenseController {
   constructor(
@@ -22,8 +23,9 @@ export class LicenseController {
     return LicenseMapper.toResponse(license);
   }
 
+  @Roles('ADMIN')
   @Get('status')
-  async getStatus() {
+  async getStatus(@AuthUser() currentUser: UserEntity) {
     const license = await this.licenseRepository.findLatest();
     if (!license) return null;
     return LicenseMapper.toResponse(license);

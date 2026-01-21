@@ -4,15 +4,102 @@ import { ProductEntity } from '../entities/product.entity';
 import { CreateProductDto } from '../dto/create-product.dto';
 import { UpdateProductDto } from '../dto/update-product.dto';
 
+interface CreateProductData extends CreateProductDto {
+  customerLicenseUuid: string;
+}
+
 @Injectable()
 export class ProductRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateProductDto): Promise<ProductEntity> {
+  /**
+   * Valida se a categoria existe e se os códigos (internalCode/barcode) já estão em uso
+   * Retorna os dados necessários em uma única consulta
+   */
+  async validateProductCreation(
+    categoryUuid: string,
+    customerLicenseUuid: string,
+    internalCode?: string,
+    barcode?: string,
+  ): Promise<{
+    categoryExists: boolean;
+    internalCodeExists: boolean;
+    barcodeExists: boolean;
+  }> {
+    // Usar Promise.all para executar consultas em paralelo
+    const [categoryResult, existingProducts] = await Promise.all([
+      // Verificar se a categoria existe
+      this.prisma.category.findFirst({
+        where: {
+          uuid: categoryUuid,
+          customerLicense: {
+            uuid: customerLicenseUuid,
+          },
+          deletedAt: null,
+        },
+        select: { id: true },
+      }),
+
+      // Verificar se já existe produto com internalCode ou barcode
+      this.prisma.product.findFirst({
+        where: {
+          OR: [
+            internalCode ? { internalCode } : {},
+            barcode ? { barcode } : {},
+          ].filter((obj) => Object.keys(obj).length > 0),
+          customerLicense: {
+            uuid: customerLicenseUuid,
+          },
+          deletedAt: null,
+        },
+        select: {
+          internalCode: true,
+          barcode: true,
+        },
+      }),
+    ]);
+
+    return {
+      categoryExists: !!categoryResult,
+      internalCodeExists: !!(
+        existingProducts?.internalCode &&
+        internalCode &&
+        existingProducts.internalCode === internalCode
+      ),
+      barcodeExists: !!(
+        existingProducts?.barcode &&
+        barcode &&
+        existingProducts.barcode === barcode
+      ),
+    };
+  }
+
+  async create(data: CreateProductData): Promise<ProductEntity> {
+    const { customerLicenseUuid, categoryId, ...productData } = data;
+
+    // Find the customer license by UUID to get the ID
+    const customerLicense = await this.prisma.customerLicense.findUnique({
+      where: { uuid: customerLicenseUuid },
+    });
+
+    if (!customerLicense) {
+      throw new Error('Customer License not found');
+    }
+
+    // Find the category by UUID to get the ID
+    const category = await this.prisma.category.findUnique({
+      where: { uuid: categoryId },
+    });
+
+    if (!category) {
+      throw new Error('Category not found');
+    }
+
     const product = await this.prisma.product.create({
       data: {
-        ...data,
-        categoryId: BigInt(data.categoryId),
+        ...productData,
+        categoryId: category.id,
+        customerLicenseId: customerLicense.id,
       },
     });
     return new ProductEntity({
@@ -23,9 +110,14 @@ export class ProductRepository {
     });
   }
 
-  async findAll(): Promise<ProductEntity[]> {
+  async findAll(customerLicenseUuid: string): Promise<ProductEntity[]> {
     const products = await this.prisma.product.findMany({
-      where: { deletedAt: null },
+      where: {
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
+        deletedAt: null,
+      },
     });
     return products.map(
       (product) =>
@@ -38,38 +130,16 @@ export class ProductRepository {
     );
   }
 
-  async findById(id: bigint): Promise<ProductEntity | null> {
-    const product = await this.prisma.product.findUnique({
-      where: { id, deletedAt: null },
-    });
-    return product
-      ? new ProductEntity({
-          ...product,
-          internalCode: product.internalCode ?? undefined,
-          barcode: product.barcode ?? undefined,
-          status: product.status as 'ACTIVE' | 'INACTIVE',
-        })
-      : null;
-  }
-
-  async findByUuid(uuid: string): Promise<ProductEntity | null> {
-    const product = await this.prisma.product.findUnique({
-      where: { uuid, deletedAt: null },
-    });
-    return product
-      ? new ProductEntity({
-          ...product,
-          internalCode: product.internalCode ?? undefined,
-          barcode: product.barcode ?? undefined,
-          status: product.status as 'ACTIVE' | 'INACTIVE',
-        })
-      : null;
-  }
-
-  async findByCode(code: string): Promise<ProductEntity | null> {
+  async findById(
+    id: bigint,
+    customerLicenseUuid: string,
+  ): Promise<ProductEntity | null> {
     const product = await this.prisma.product.findFirst({
       where: {
-        OR: [{ internalCode: code }, { barcode: code }],
+        id,
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
         deletedAt: null,
       },
     });
@@ -83,14 +153,87 @@ export class ProductRepository {
       : null;
   }
 
-  async update(uuid: string, data: UpdateProductDto): Promise<ProductEntity> {
-    const product = await this.prisma.product.update({
-      where: { uuid, deletedAt: null },
-      data: {
-        ...data,
-        categoryId: data.categoryId ? BigInt(data.categoryId) : undefined,
+  async findByUuid(
+    uuid: string,
+    customerLicenseUuid: string,
+  ): Promise<ProductEntity | null> {
+    const product = await this.prisma.product.findFirst({
+      where: {
+        uuid,
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
+        deletedAt: null,
       },
     });
+    return product
+      ? new ProductEntity({
+          ...product,
+          internalCode: product.internalCode ?? undefined,
+          barcode: product.barcode ?? undefined,
+          status: product.status as 'ACTIVE' | 'INACTIVE',
+        })
+      : null;
+  }
+
+  async findByCode(
+    code: string,
+    customerLicenseUuid: string,
+  ): Promise<ProductEntity | null> {
+    const product = await this.prisma.product.findFirst({
+      where: {
+        OR: [{ internalCode: code }, { barcode: code }],
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
+        deletedAt: null,
+      },
+    });
+    return product
+      ? new ProductEntity({
+          ...product,
+          internalCode: product.internalCode ?? undefined,
+          barcode: product.barcode ?? undefined,
+          status: product.status as 'ACTIVE' | 'INACTIVE',
+        })
+      : null;
+  }
+
+  async update(
+    uuid: string,
+    customerLicenseUuid: string,
+    data: UpdateProductDto,
+  ): Promise<ProductEntity> {
+    // First verify the product belongs to the customer license
+    const existingProduct = await this.findByUuid(uuid, customerLicenseUuid);
+
+    if (!existingProduct) {
+      throw new Error(
+        'Product not found or does not belong to customer license',
+      );
+    }
+
+    // Prepare update data
+    const updateData: any = { ...data };
+
+    // If categoryId is provided, convert UUID to ID
+    if (data.categoryId) {
+      const category = await this.prisma.category.findUnique({
+        where: { uuid: data.categoryId },
+      });
+
+      if (!category) {
+        throw new Error('Category not found');
+      }
+
+      updateData.categoryId = category.id;
+    }
+
+    const product = await this.prisma.product.update({
+      where: { uuid },
+      data: updateData,
+    });
+
     return new ProductEntity({
       ...product,
       internalCode: product.internalCode ?? undefined,
@@ -99,14 +242,36 @@ export class ProductRepository {
     });
   }
 
-  async delete(uuid: string): Promise<void> {
+  async delete(uuid: string, customerLicenseUuid: string): Promise<void> {
+    // First verify the product belongs to the customer license
+    const product = await this.findByUuid(uuid, customerLicenseUuid);
+
+    if (!product) {
+      throw new Error(
+        'Product not found or does not belong to customer license',
+      );
+    }
+
     await this.prisma.product.update({
       where: { uuid },
       data: { deletedAt: new Date() },
     });
   }
 
-  async updateStock(uuid: string, quantity: number): Promise<void> {
+  async updateStock(
+    uuid: string,
+    customerLicenseUuid: string,
+    quantity: number,
+  ): Promise<void> {
+    // First verify the product belongs to the customer license
+    const product = await this.findByUuid(uuid, customerLicenseUuid);
+
+    if (!product) {
+      throw new Error(
+        'Product not found or does not belong to customer license',
+      );
+    }
+
     await this.prisma.product.update({
       where: { uuid },
       data: {

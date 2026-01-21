@@ -4,11 +4,15 @@ import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserEntity } from '../entities/user.entity';
 
+interface CreateUserData extends CreateUserDto {
+  customerLicenseId?: bigint | null;
+}
+
 @Injectable()
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateUserDto): Promise<UserEntity> {
+  async create(data: CreateUserData): Promise<UserEntity> {
     const { role, ...userData } = data;
     const user = await this.prisma.user.create({
       data: {
@@ -49,6 +53,7 @@ export class UserRepository {
   async findAllPaginated(
     page: number,
     limit: number,
+    currentUser: UserEntity,
     search?: string,
   ): Promise<{ users: UserEntity[]; total: number }> {
     const skip = (page - 1) * limit;
@@ -57,6 +62,7 @@ export class UserRepository {
       this.prisma.user.findMany({
         where: {
           deletedAt: null,
+          customerLicenseId: currentUser.customerLicenseId,
           OR: search
             ? [
                 { name: { contains: search, mode: 'insensitive' } },
@@ -78,6 +84,7 @@ export class UserRepository {
       this.prisma.user.count({
         where: {
           deletedAt: null,
+          customerLicenseId: currentUser.customerLicenseId,
           OR: search
             ? [
                 { name: { contains: search, mode: 'insensitive' } },
@@ -138,6 +145,36 @@ export class UserRepository {
     return user ? new UserEntity(user as unknown as UserEntity) : null;
   }
 
+  async findByUuidWithRelations(uuid: string): Promise<UserEntity | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { uuid, deletedAt: null },
+      include: {
+        roles: {
+          include: {
+            role: {
+              include: {
+                permissions: {
+                  include: {
+                    permission: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        customerLicense: {
+          include: {
+            licenses: {
+              where: { deletedAt: null },
+              orderBy: { createdAt: 'desc' },
+            },
+          },
+        },
+      },
+    });
+    return user ? new UserEntity(user as unknown as UserEntity) : null;
+  }
+
   async findByLogin(login: string): Promise<UserEntity | null> {
     const user = await this.prisma.user.findUnique({
       where: { login, deletedAt: null },
@@ -155,6 +192,7 @@ export class UserRepository {
             },
           },
         },
+        customerLicense: true, // Incluir customerLicense para obter o UUID
       },
     });
     return user ? new UserEntity(user as unknown as UserEntity) : null;

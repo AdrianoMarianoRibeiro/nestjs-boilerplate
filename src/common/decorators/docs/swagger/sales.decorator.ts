@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 export function ApiExecuteSale() {
   return applyDecorators(
-    ApiTags('Vendas'),
+    ApiTags('Sale'),
     ApiOperation({
       summary: 'Executar uma nova venda',
       description:
@@ -30,7 +30,7 @@ export function ApiExecuteSale() {
 
 export function ApiFindAllSales() {
   return applyDecorators(
-    ApiTags('Vendas'),
+    ApiTags('Sale'),
     ApiOperation({
       summary: 'Listar todas as vendas',
       description: 'Retorna uma lista de todas as vendas realizadas.',
@@ -48,7 +48,7 @@ export function ApiFindAllSales() {
 
 export function ApiFindSaleByUuid() {
   return applyDecorators(
-    ApiTags('Vendas'),
+    ApiTags('Sale'),
     ApiOperation({
       summary: 'Buscar venda por UUID',
       description:
@@ -76,7 +76,7 @@ export function ApiFindSaleByUuid() {
 
 export function ApiGenerateReceipt() {
   return applyDecorators(
-    ApiTags('Vendas'),
+    ApiTags('Sale'),
     ApiOperation({
       summary: 'Gerar comprovante de venda',
       description:

@@ -1,39 +1,39 @@
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { UserEntity } from '../../users/entities/user.entity';
 
 export class CustomerLicenseEntity extends BaseEntity {
   name: string;
   document: string;
-  users?: UserEntity[];
-  licenses?: {
-    uuid: string;
-    key: string;
-    validityInDays: number;
-    expiresAt: Date;
-    createdAt: Date;
-    updatedAt: Date;
-    deletedAt?: Date | null;
-  }[];
+
+  // Relacionamentos - Lazy loading (não carregados por padrão para evitar referências circulares)
+  users?: any[]; // UserEntity[]
+  licenses?: any[]; // LicenseEntity[]
+  customers?: any[]; // CustomerEntity[]
+  categories?: any[]; // CategoryEntity[]
+  products?: any[]; // ProductEntity[]
+  stockMovements?: any[]; // StockMovementEntity[]
+  cashierSessions?: any[]; // CashierSessionEntity[]
+  sales?: any[]; // SaleEntity[]
 
   constructor(partial: Partial<CustomerLicenseEntity>) {
     super(partial);
     Object.assign(this, partial);
-
-    if (partial.users) {
-      this.users = partial.users.map((user) => new UserEntity(user));
-    }
   }
 
+  /**
+   * Verifica se o CustomerLicense possui uma licença válida (não expirada e não deletada)
+   *
+   * @returns {boolean} true se houver pelo menos uma licença válida
+   */
   get hasValidLicense(): boolean {
     const hasLicenses = this.licenses && this.licenses.length > 0;
     if (!hasLicenses) return false;
 
-    const validLicense = this.licenses!.find((license) => {
+    const validLicense = this.licenses!.find((license: any) => {
       const isNotDeleted = !license.deletedAt;
-      const isNotExpired = new Date() <= license.expiresAt;
+      const isNotExpired = new Date() <= new Date(license.expiresAt);
       return isNotDeleted && isNotExpired;
     });
 
-    return validLicense ? true : false;
+    return !!validLicense;
   }
 }

@@ -4,54 +4,131 @@ import { CategoryEntity } from '../entities/category.entity';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';
 
+interface CreateCategoryData extends CreateCategoryDto {
+  customerLicenseUuid: string;
+}
+
 @Injectable()
 export class CategoryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateCategoryDto): Promise<CategoryEntity> {
+  async create(data: CreateCategoryData): Promise<CategoryEntity> {
+    const { customerLicenseUuid, ...categoryData } = data;
+
+    // First, find the customer license by UUID to get the ID
+    const customerLicense = await this.prisma.customerLicense.findUnique({
+      where: { uuid: customerLicenseUuid },
+    });
+
+    if (!customerLicense) {
+      throw new Error('Customer License not found');
+    }
+
     const category = await this.prisma.category.create({
-      data,
+      data: {
+        ...categoryData,
+        customerLicenseId: customerLicense.id,
+      },
     });
     return new CategoryEntity(category);
   }
 
-  async findAll(): Promise<CategoryEntity[]> {
+  async findAll(customerLicenseUuid: string): Promise<CategoryEntity[]> {
     const categories = await this.prisma.category.findMany({
-      where: { deletedAt: null },
+      where: {
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
+        deletedAt: null,
+      },
     });
     return categories.map((category) => new CategoryEntity(category));
   }
 
-  async findById(id: bigint): Promise<CategoryEntity | null> {
-    const category = await this.prisma.category.findUnique({
-      where: { id, deletedAt: null },
-    });
-    return category ? new CategoryEntity(category) : null;
-  }
-
-  async findByUuid(uuid: string): Promise<CategoryEntity | null> {
-    const category = await this.prisma.category.findUnique({
-      where: { uuid, deletedAt: null },
-    });
-    return category ? new CategoryEntity(category) : null;
-  }
-
-  async findByName(name: string): Promise<CategoryEntity | null> {
+  async findById(
+    id: bigint,
+    customerLicenseUuid: string,
+  ): Promise<CategoryEntity | null> {
     const category = await this.prisma.category.findFirst({
-      where: { name, deletedAt: null },
+      where: {
+        id,
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
+        deletedAt: null,
+      },
     });
     return category ? new CategoryEntity(category) : null;
   }
 
-  async update(uuid: string, data: UpdateCategoryDto): Promise<CategoryEntity> {
-    const category = await this.prisma.category.update({
-      where: { uuid, deletedAt: null },
-      data,
+  async findByUuid(
+    uuid: string,
+    customerLicenseUuid: string,
+  ): Promise<CategoryEntity | null> {
+    const category = await this.prisma.category.findFirst({
+      where: {
+        uuid,
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
+        deletedAt: null,
+      },
     });
+    return category ? new CategoryEntity(category) : null;
+  }
+
+  async findByName(
+    name: string,
+    customerLicenseUuid: string,
+  ): Promise<CategoryEntity | null> {
+    const category = await this.prisma.category.findFirst({
+      where: {
+        name,
+        customerLicense: {
+          uuid: customerLicenseUuid,
+        },
+        deletedAt: null,
+      },
+    });
+    return category ? new CategoryEntity(category) : null;
+  }
+
+  async update(
+    uuid: string,
+    customerLicenseUuid: string,
+    data: UpdateCategoryDto,
+  ): Promise<CategoryEntity> {
+    const category = await this.prisma.category.update({
+      where: { uuid },
+      data: {
+        ...data,
+      },
+    });
+
+    // Verify the category belongs to the correct customer license
+    if (category.customerLicenseId) {
+      const customerLicense = await this.prisma.customerLicense.findUnique({
+        where: { id: category.customerLicenseId },
+      });
+
+      if (!customerLicense || customerLicense.uuid !== customerLicenseUuid) {
+        throw new Error('Category does not belong to the customer license');
+      }
+    }
+
     return new CategoryEntity(category);
   }
 
-  async delete(uuid: string): Promise<void> {
+  async delete(uuid: string, customerLicenseUuid: string): Promise<void> {
+    // First verify the category belongs to the customer license
+    const category = await this.findByUuid(uuid, customerLicenseUuid);
+
+    if (!category) {
+      throw new Error(
+        'Category not found or does not belong to customer license',
+      );
+    }
+
     await this.prisma.category.update({
       where: { uuid },
       data: { deletedAt: new Date() },

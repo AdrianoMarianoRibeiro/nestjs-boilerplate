@@ -52,7 +52,7 @@ export class LicenseGuard implements CanActivate {
       });
     }
 
-    if (!customerLicense!.hasValidLicense) {
+    if (!customerLicense.hasValidLicense) {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.FORBIDDEN,

@@ -12,7 +12,10 @@ export class CreateUserUseCase {
     private readonly bcryptService: BcryptService,
   ) {}
 
-  async execute(dto: CreateUserDto): Promise<UserEntity> {
+  async execute(
+    dto: CreateUserDto,
+    currentUser?: UserEntity,
+  ): Promise<UserEntity> {
     const existingUser = await this.userRepository.findByLogin(dto.login);
     if (existingUser) {
       throw new CustomException({
@@ -24,6 +27,13 @@ export class CreateUserUseCase {
 
     const hashedPassword = await this.bcryptService.hash(dto.password);
 
-    return this.userRepository.create({ ...dto, password: hashedPassword });
+    // Passa a licença do usuário logado para o novo usuário (se houver usuário logado)
+    const customerLicenseId = currentUser?.customerLicenseId;
+
+    return this.userRepository.create({
+      ...dto,
+      password: hashedPassword,
+      customerLicenseId,
+    });
   }
 }

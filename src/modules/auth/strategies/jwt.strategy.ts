@@ -26,7 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.userRepository.findByUuid(payload.sub);
+    const user = await this.userRepository.findByUuidWithRelations(payload.sub);
     if (!user) {
       throw new CustomException({
         message: 'Atenção!',

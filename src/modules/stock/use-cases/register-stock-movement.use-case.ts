@@ -7,6 +7,7 @@ import {
 } from '../dto/create-stock-movement.dto';
 import { StockMovementEntity } from '../entities/stock-movement.entity';
 import { CustomException } from '../../../common/exceptions/custom.exception';
+import { UserEntity } from '../../users/entities/user.entity';
 
 @Injectable()
 export class RegisterStockMovementUseCase {
@@ -15,8 +16,24 @@ export class RegisterStockMovementUseCase {
     private readonly productRepository: ProductRepository,
   ) {}
 
-  async execute(dto: CreateStockMovementDto): Promise<StockMovementEntity> {
-    const product = await this.productRepository.findByUuid(dto.productId);
+  async execute(
+    dto: CreateStockMovementDto,
+    currentUser: UserEntity,
+  ): Promise<StockMovementEntity> {
+    const customerLicenseUuid = currentUser.customerLicenseUuid;
+
+    if (!customerLicenseUuid) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Usuário não está associado a nenhuma licença de cliente',
+      });
+    }
+
+    const product = await this.productRepository.findByUuid(
+      dto.productId,
+      customerLicenseUuid,
+    );
     if (!product) {
       throw new CustomException({
         message: 'Atenção!',
@@ -30,11 +47,16 @@ export class RegisterStockMovementUseCase {
       type: dto.type as 'IN' | 'OUT',
       quantity: dto.quantity,
       reason: dto.reason,
+      customerLicenseUuid,
     });
 
     const quantityUpdate =
       dto.type === StockMovementType.IN ? dto.quantity : -dto.quantity;
-    await this.productRepository.updateStock(product.uuid, quantityUpdate);
+    await this.productRepository.updateStock(
+      product.uuid,
+      customerLicenseUuid,
+      quantityUpdate,
+    );
 
     return movement;
   }

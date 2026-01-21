@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 export function ApiOpenCashier() {
   return applyDecorators(
-    ApiTags('Caixa'),
+    ApiTags('Cashier'),
     ApiOperation({
       summary: 'Abrir o caixa',
       description: 'Inicia uma nova sessão de caixa com um valor inicial.',
@@ -29,7 +29,7 @@ export function ApiOpenCashier() {
 
 export function ApiCloseCashier() {
   return applyDecorators(
-    ApiTags('Caixa'),
+    ApiTags('Cashier'),
     ApiOperation({
       summary: 'Fechar o caixa',
       description:
@@ -61,7 +61,7 @@ export function ApiCloseCashier() {
 
 export function ApiFindCashierSessionByUuid() {
   return applyDecorators(
-    ApiTags('Caixa'),
+    ApiTags('Cashier'),
     ApiOperation({
       summary: 'Buscar sessão de caixa por UUID',
       description: 'Retorna os detalhes de uma sessão de caixa específica.',

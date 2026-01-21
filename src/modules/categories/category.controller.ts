@@ -17,6 +17,8 @@ import { DeleteCategoryUseCase } from './use-cases/delete-category.use-case';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { UserEntity } from '../users/entities/user.entity';
 import { CategoryMapper } from './mappers/category.mapper';
 import {
   ApiCreateCategory,
@@ -39,23 +41,34 @@ export class CategoryController {
 
   @ApiCreateCategory()
   @Post()
-  async create(@Body() createCategoryDto: CreateCategoryDto) {
-    const category =
-      await this.createCategoryUseCase.execute(createCategoryDto);
+  async create(
+    @Body() createCategoryDto: CreateCategoryDto,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const category = await this.createCategoryUseCase.execute(
+      createCategoryDto,
+      currentUser,
+    );
     return CategoryMapper.toResponse(category);
   }
 
   @ApiFindAllCategories()
   @Get()
-  async findAll() {
-    const categories = await this.findAllCategoriesUseCase.execute();
+  async findAll(@AuthUser() currentUser: UserEntity) {
+    const categories = await this.findAllCategoriesUseCase.execute(currentUser);
     return CategoryMapper.toCollectionResponse(categories);
   }
 
   @ApiFindCategoryByUuid()
   @Get(':uuid')
-  async findOne(@Param('uuid') uuid: string) {
-    const category = await this.findCategoryByUuidUseCase.execute(uuid);
+  async findOne(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const category = await this.findCategoryByUuidUseCase.execute(
+      uuid,
+      currentUser,
+    );
     return CategoryMapper.toResponse(category);
   }
 
@@ -64,10 +77,12 @@ export class CategoryController {
   async update(
     @Param('uuid') uuid: string,
     @Body() updateCategoryDto: UpdateCategoryDto,
+    @AuthUser() currentUser: UserEntity,
   ) {
     const category = await this.updateCategoryUseCase.execute(
       uuid,
       updateCategoryDto,
+      currentUser,
     );
     return CategoryMapper.toResponse(category);
   }
@@ -75,7 +90,10 @@ export class CategoryController {
   @ApiDeleteCategory()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('uuid') uuid: string) {
-    return this.deleteCategoryUseCase.execute(uuid);
+  async remove(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    return this.deleteCategoryUseCase.execute(uuid, currentUser);
   }
 }

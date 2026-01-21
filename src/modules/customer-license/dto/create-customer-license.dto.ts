@@ -1,11 +1,11 @@
-import { IsNotEmpty, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateCustomerLicenseDto {
   @ApiProperty({
     description: 'Nome do cliente que possui a licença',
     example: 'Empresa XYZ Ltda',
-    type: String,
+    nullable: false,
   })
   @IsNotEmpty({ message: 'O nome é obrigatório' })
   @IsString({ message: 'O nome deve ser uma string' })
@@ -14,7 +14,7 @@ export class CreateCustomerLicenseDto {
   @ApiProperty({
     description: 'CNPJ ou CPF do cliente',
     example: '12.345.678/0001-90',
-    type: String,
+    nullable: false,
   })
   @IsNotEmpty({ message: 'O documento é obrigatório' })
   @IsString({ message: 'O documento deve ser uma string' })

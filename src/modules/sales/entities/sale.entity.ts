@@ -3,6 +3,7 @@ import { CustomerEntity } from '../../customers/entities/customer.entity';
 import { UserEntity } from '../../users/entities/user.entity';
 import { CashierSessionEntity } from '../../cashier/entities/cashier-session.entity';
 import { ProductEntity } from '../../products/entities/product.entity';
+import { CustomerLicenseEntity } from '../../customer-license/entities/customer-license.entity';
 
 export class SaleItemEntity extends BaseEntity {
   sale?: SaleEntity;
@@ -44,6 +45,8 @@ export class SaleEntity extends BaseEntity {
   userId?: bigint | null;
   cashierSession?: CashierSessionEntity;
   cashierSessionId?: bigint | null;
+  customerLicenseId: bigint;
+  customerLicense?: CustomerLicenseEntity;
   totalValue: number;
   status: 'OPEN' | 'PAID' | 'CANCELED';
   items?: SaleItemEntity[];
@@ -60,6 +63,9 @@ export class SaleEntity extends BaseEntity {
     }
     if (partial.cashierSession) {
       this.cashierSession = new CashierSessionEntity(partial.cashierSession);
+    }
+    if (partial.customerLicense) {
+      this.customerLicense = new CustomerLicenseEntity(partial.customerLicense);
     }
     if (partial.items) {
       this.items = (partial.items as unknown as SaleItemEntity[]).map(

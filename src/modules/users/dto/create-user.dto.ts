@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, MinLength } from 'class-validator';
 
 export enum UserRole {
@@ -6,16 +7,31 @@ export enum UserRole {
 }
 
 export class CreateUserDto {
+  @ApiProperty({
+    description: 'Nome completo do usuário',
+    example: 'João Silva',
+    nullable: false,
+  })
   @IsNotEmpty({
     message: 'O nome é obrigatório',
   })
   name: string;
 
+  @ApiProperty({
+    description: 'Login do usuário',
+    example: 'joao.silva',
+    nullable: false,
+  })
   @IsNotEmpty({
     message: 'O login é obrigatório',
   })
   login: string;
 
+  @ApiProperty({
+    description: 'Senha do usuário',
+    example: 'password123',
+    nullable: false,
+  })
   @IsNotEmpty({
     message: 'A senha é obrigatória',
   })
@@ -24,6 +40,11 @@ export class CreateUserDto {
   })
   password: string;
 
+  @ApiProperty({
+    description: 'Tipo de usuário (ADMIN ou OPERATOR)',
+    example: 'OPERATOR',
+    nullable: false,
+  })
   @IsEnum(UserRole, {
     message: 'O tipo de usuário deve ser ADMIN ou OPERATOR',
   })

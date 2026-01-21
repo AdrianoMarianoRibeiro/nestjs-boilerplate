@@ -1,7 +1,11 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { ApiLogin } from '../../common/decorators/docs/swagger/login.decorator';
-import { ApiRefreshToken } from '../../common/decorators/docs/swagger/refresh-token.decorator';
+import {
+  ApiLogin,
+  ApiRefreshToken,
+} from 'src/common/decorators/docs/swagger/auth-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { UserEntity } from '../users/entities/user.entity';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { AuthMapper } from './mappers/auth.mapper';
@@ -44,7 +48,13 @@ export class AuthController {
 
   @HttpCode(HttpStatus.OK)
   @Post('logout')
-  logout() {
-    return {};
+  logout(@AuthUser() currentUser: UserEntity) {
+    return {
+      message: 'Logout realizado com sucesso',
+      user: {
+        login: currentUser.login,
+        name: currentUser.name,
+      },
+    };
   }
 }

@@ -1,11 +1,11 @@
-import { IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsOptional, IsString } from 'class-validator';
 
 export class UpdateCustomerLicenseDto {
   @ApiProperty({
     description: 'Nome do cliente que possui a licença',
     example: 'Empresa XYZ Ltda',
-    type: String,
+    nullable: true,
     required: false,
   })
   @IsOptional()
@@ -15,7 +15,7 @@ export class UpdateCustomerLicenseDto {
   @ApiProperty({
     description: 'CNPJ ou CPF do cliente',
     example: '12.345.678/0001-90',
-    type: String,
+    nullable: true,
     required: false,
   })
   @IsOptional()

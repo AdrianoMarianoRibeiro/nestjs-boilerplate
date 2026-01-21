@@ -16,6 +16,8 @@ import {
   ApiUpdateCustomerLicense,
 } from '../../common/decorators/docs/swagger/customer-license.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { UserEntity } from '../users/entities/user.entity';
 import { CreateCustomerLicenseDto } from './dto/create-customer-license.dto';
 import { UpdateCustomerLicenseDto } from './dto/update-customer-license.dto';
 import { CustomerLicenseMapper } from './mappers/customer-license.mapper';
@@ -37,7 +39,10 @@ export class CustomerLicenseController {
   @ApiCreateCustomerLicense()
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() createCustomerLicenseDto: CreateCustomerLicenseDto) {
+  async create(
+    @Body() createCustomerLicenseDto: CreateCustomerLicenseDto,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     const customerLicense = await this.createCustomerLicenseUseCase.execute(
       createCustomerLicenseDto,
     );
@@ -46,7 +51,10 @@ export class CustomerLicenseController {
 
   @ApiFindCustomerLicenseByUuid()
   @Get(':uuid')
-  async findOne(@Param('uuid') uuid: string) {
+  async findOne(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     const customerLicense =
       await this.findCustomerLicenseByUuidUseCase.execute(uuid);
     return CustomerLicenseMapper.toResponse(customerLicense);
@@ -57,6 +65,7 @@ export class CustomerLicenseController {
   async update(
     @Param('uuid') uuid: string,
     @Body() updateCustomerLicenseDto: UpdateCustomerLicenseDto,
+    @AuthUser() currentUser: UserEntity,
   ) {
     const customerLicense = await this.updateCustomerLicenseUseCase.execute(
       uuid,
@@ -68,7 +77,10 @@ export class CustomerLicenseController {
   @ApiDeleteCustomerLicense()
   @Delete(':uuid')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('uuid') uuid: string) {
+  async remove(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
     return this.deleteCustomerLicenseUseCase.execute(uuid);
   }
 }
