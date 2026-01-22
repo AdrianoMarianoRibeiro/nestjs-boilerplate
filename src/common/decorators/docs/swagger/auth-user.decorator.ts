@@ -72,37 +72,6 @@ export function ApiLogin() {
       status: 200,
       description:
         '## Login realizado com sucesso. Retorna os dados do usuário e os tokens.',
-      examples: {
-        body: {
-          summary: 'Login realizado com sucesso',
-          value: {
-            statusCode: 200,
-            message: 'Operação realizada com sucesso!',
-            data: {
-              user: {
-                id: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
-                name: 'Global Administrator',
-                expiresAt: '2027-01-15T12:48:23.582Z',
-              },
-              menu: {
-                cashier: true,
-                administrativeArea: true,
-              },
-              accessToken:
-                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2dpbiI6ImFkbWluIiwic3ViIjoiMDE5YmMxNDUtNGYxMy03MjkxLWJlZGQtNWRkM2JiYWZjMjllIiwicm9sZXMiOlsiQURNSU4iXSwiaWF0IjoxNzY4NjcxMTE0LCJleHAiOjE3Njg2NzQ3MTR9.hTfEYnSFduXy-Pq3xk_8rNQy8wvovC_v2CTUitzoDxY',
-              refreshToken:
-                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2dpbiI6ImFkbWluIiwic3ViIjoiMDE5YmMxNDUtNGYxMy03MjkxLWJlZGQtNWRkM2JiYWZjMjllIiwicm9sZXMiOlsiQURNSU4iXSwiaWF0IjoxNzY4NjcxMTE0LCJleHAiOjE3NjkyNzU5MTR9.Kea9pXPQfsU67FMWijBZrFt-jaVIYCiWT8I-TpqGjnQ',
-              _links: {
-                logout: {
-                  type: 'POST',
-                  href: 'http://localhost:3335/api/v1/auth/logout',
-                  description: 'Fazer logout',
-                },
-              },
-            },
-          },
-        },
-      },
     }),
     ApiResponse({
       status: 422,

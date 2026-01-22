@@ -88,54 +88,7 @@ export function ApiFindAllUsers() {
     }),
     ApiResponse({
       status: 200,
-      description: 'Usuários listados com sucesso.',
-      schema: {
-        example: {
-          statusCode: 200,
-          message: 'Usuários listados com sucesso',
-          data: {
-            items: [
-              {
-                uuid: '01JQXXX...',
-                name: 'admin',
-                login: 'admin',
-                role: 'OPERATOR',
-                createdAt: '2024-01-01T00:00:00.000Z',
-              },
-            ],
-            meta: {
-              total: 100,
-              page: 1,
-              limit: 10,
-              totalPages: 10,
-              hasNextPage: true,
-              hasPreviousPage: false,
-            },
-            _links: {
-              self: {
-                type: 'GET',
-                href: 'http://localhost:3335/api/v1/users?page=1&limit=10',
-                description: 'Página atual',
-              },
-              next: {
-                type: 'GET',
-                href: 'http://localhost:3335/api/v1/users?page=2&limit=10',
-                description: 'Próxima página',
-              },
-              first: {
-                type: 'GET',
-                href: 'http://localhost:3335/api/v1/users?page=1&limit=10',
-                description: 'Primeira página',
-              },
-              create: {
-                type: 'POST',
-                href: 'http://localhost:3335/api/v1/users',
-                description: 'Criar novo usuário',
-              },
-            },
-          },
-        },
-      },
+      description: '## Retorna os dados dos usuários em paginação.',
     }),
     ApiResponse({
       status: 400,
