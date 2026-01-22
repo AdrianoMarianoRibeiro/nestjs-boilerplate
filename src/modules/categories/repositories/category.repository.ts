@@ -3,6 +3,7 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CategoryEntity } from '../entities/category.entity';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 
 interface CreateCategoryData extends CreateCategoryDto {
   customerLicenseUuid: string;
@@ -21,7 +22,11 @@ export class CategoryRepository {
     });
 
     if (!customerLicense) {
-      throw new Error('Customer License not found');
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `'Customer License não encontrada`,
+      });
     }
 
     const category = await this.prisma.category.create({
@@ -112,7 +117,11 @@ export class CategoryRepository {
       });
 
       if (!customerLicense || customerLicense.uuid !== customerLicenseUuid) {
-        throw new Error('Category does not belong to the customer license');
+        throw new CustomException({
+          statusCode: 404,
+          message: 'Atenção!',
+          data: `Categoria não pertence à licença do cliente`,
+        });
       }
     }
 
@@ -124,9 +133,11 @@ export class CategoryRepository {
     const category = await this.findByUuid(uuid, customerLicenseUuid);
 
     if (!category) {
-      throw new Error(
-        'Category not found or does not belong to customer license',
-      );
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Categoria não encontrada ou não pertence à licença do cliente`,
+      });
     }
 
     await this.prisma.category.update({

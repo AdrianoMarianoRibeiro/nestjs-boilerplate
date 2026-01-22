@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CashierSessionEntity } from '../entities/cashier-session.entity';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 
 interface CreateCashierSessionData {
   userId: bigint;
@@ -21,7 +22,11 @@ export class CashierRepository {
     });
 
     if (!customerLicense) {
-      throw new Error('Customer License not found');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: 404,
+        data: `Licença de cliente com UUID ${customerLicenseUuid} não encontrada`,
+      });
     }
 
     const session = await this.prisma.cashierSession.create({
@@ -95,7 +100,7 @@ export class CashierRepository {
     customerLicenseId: bigint,
     data: Partial<CashierSessionEntity>,
   ): Promise<CashierSessionEntity> {
-    const session = await this.prisma.cashierSession.updateMany({
+    await this.prisma.cashierSession.updateMany({
       where: {
         uuid,
         customerLicenseId,
@@ -111,11 +116,15 @@ export class CashierRepository {
 
     // Fetch the updated session
     const updatedSession = await this.prisma.cashierSession.findFirst({
-      where: { uuid, customerLicenseId },
+      where: { uuid, customerLicenseId, deletedAt: null },
     });
 
     if (!updatedSession) {
-      throw new Error('Cashier session not found after update');
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: 404,
+        data: `Sessão de caixa com UUID ${uuid} não encontrada após atualização`,
+      });
     }
 
     return new CashierSessionEntity({
@@ -152,6 +161,7 @@ export class CashierRepository {
       where: {
         uuid,
         customerLicenseId,
+        deletedAt: null,
       },
       data: { deletedAt: new Date() },
     });

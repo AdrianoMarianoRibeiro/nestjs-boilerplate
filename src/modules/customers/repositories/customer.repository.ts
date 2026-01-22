@@ -3,6 +3,7 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CustomerEntity } from '../entities/customer.entity';
 import { CreateCustomerDto } from '../dto/create-customer.dto';
 import { UpdateCustomerDto } from '../dto/update-customer.dto';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 
 @Injectable()
 export class CustomerRepository {
@@ -16,7 +17,11 @@ export class CustomerRepository {
     });
 
     if (!customerLicense) {
-      throw new Error('CustomerLicense not found');
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Licença não encontrada`,
+      });
     }
 
     const customer = await this.prisma.customer.create({

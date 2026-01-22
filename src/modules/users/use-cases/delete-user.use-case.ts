@@ -6,7 +6,7 @@ import { UserEntity } from '../entities/user.entity';
 export class DeleteUserUseCase {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async execute(uuid: string, currentUser?: UserEntity): Promise<void> {
-    await this.userRepository.delete(uuid, currentUser);
+  async execute(uuid: string, currentUser?: UserEntity): Promise<boolean> {
+    return await this.userRepository.delete(uuid, currentUser);
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { StockMovementEntity } from '../entities/stock-movement.entity';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 
 interface CreateStockMovementData {
   productId: bigint;
@@ -23,7 +24,11 @@ export class StockRepository {
     });
 
     if (!customerLicense) {
-      throw new Error('Customer License not found');
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Licença do cliente não encontrada`,
+      });
     }
 
     const movement = await this.prisma.stockMovement.create({
@@ -113,9 +118,11 @@ export class StockRepository {
     const movement = await this.findByUuid(uuid, customerLicenseUuid);
 
     if (!movement) {
-      throw new Error(
-        'Stock movement not found or does not belong to customer license',
-      );
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Movimentação de estoque não encontrada ou não pertence à licença do cliente`,
+      });
     }
 
     await this.prisma.stockMovement.update({

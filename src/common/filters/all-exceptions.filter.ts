@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { FastifyReply } from 'fastify';
 import { CustomException } from '../exceptions/custom.exception';
 
@@ -22,6 +23,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
       status = exception.statusCode;
       message = exception.message;
       data = exception.data;
+    } else if (
+      exception instanceof Prisma.PrismaClientValidationError ||
+      exception instanceof Prisma.PrismaClientKnownRequestError
+    ) {
+      // Captura erros do Prisma Client (validação e erros conhecidos)
+      status = HttpStatus.BAD_REQUEST;
+      message = 'Atenção!';
+      data =
+        'Ocorreu uma inconsistência no sistema, se persistir contate o suporte.';
     } else if (exception instanceof HttpException) {
       status = exception.getStatus();
       const responseBody = exception.getResponse() as any;

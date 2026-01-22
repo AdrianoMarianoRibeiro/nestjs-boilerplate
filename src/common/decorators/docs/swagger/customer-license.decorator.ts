@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -33,13 +33,13 @@ export function ApiCreateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 201,
+      status: HttpStatus.CREATED,
       description: '## Cliente criado com sucesso.',
       examples: {
         body: {
           summary: 'Cliente criado com sucesso',
           value: {
-            statusCode: 201,
+            statusCode: HttpStatus.CREATED,
             message: 'Operação realizada com sucesso!',
             data: {
               uuid: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
@@ -71,13 +71,13 @@ export function ApiCreateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 422,
+      status: HttpStatus.UNPROCESSABLE_ENTITY,
       description: '## Dados inválidos.',
       examples: {
         body: {
           summary: 'Dados inválidos',
           value: {
-            statusCode: 422,
+            statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
             message: 'Atenção!',
             data: {
               name: 'O nome é obrigatório',
@@ -88,13 +88,13 @@ export function ApiCreateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: '## Token de autenticação inválido ou expirado.',
       examples: {
         body: {
           summary: 'Não autenticado',
           value: {
-            statusCode: 401,
+            statusCode: HttpStatus.UNAUTHORIZED,
             message: 'Atenção!',
             data: 'Token inválido ou expirado',
           },
@@ -102,13 +102,13 @@ export function ApiCreateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       description: '## Usuário sem permissão para realizar esta operação.',
       examples: {
         body: {
           summary: 'Acesso negado',
           value: {
-            statusCode: 403,
+            statusCode: HttpStatus.FORBIDDEN,
             message: 'Atenção!',
             data: 'Você não tem permissão para criar clientes',
           },
@@ -147,13 +147,13 @@ export function ApiUpdateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: '## Cliente atualizado com sucesso.',
       examples: {
         body: {
           summary: 'Cliente atualizado com sucesso',
           value: {
-            statusCode: 200,
+            statusCode: HttpStatus.OK,
             message: 'Operação realizada com sucesso!',
             data: {
               uuid: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
@@ -175,13 +175,13 @@ export function ApiUpdateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: '## Cliente não encontrado.',
       examples: {
         body: {
           summary: 'Cliente não encontrado',
           value: {
-            statusCode: 404,
+            statusCode: HttpStatus.NOT_FOUND,
             message: 'Atenção!',
             data: 'Cliente não encontrado',
           },
@@ -189,13 +189,13 @@ export function ApiUpdateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 422,
+      status: HttpStatus.UNPROCESSABLE_ENTITY,
       description: '## Dados inválidos.',
       examples: {
         body: {
           summary: 'Dados inválidos',
           value: {
-            statusCode: 422,
+            statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
             message: 'Atenção!',
             data: {
               name: 'O nome deve ser uma string válida',
@@ -206,11 +206,11 @@ export function ApiUpdateCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: '## Token de autenticação inválido ou expirado.',
     }),
     ApiResponse({
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       description: '## Usuário sem permissão para realizar esta operação.',
     }),
   );
@@ -232,13 +232,13 @@ export function ApiFindCustomerLicenseByUuid() {
       example: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: '## Cliente encontrado com sucesso.',
       examples: {
         body: {
           summary: 'Cliente encontrado',
           value: {
-            statusCode: 200,
+            statusCode: HttpStatus.OK,
             message: 'Operação realizada com sucesso!',
             data: {
               uuid: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
@@ -270,13 +270,13 @@ export function ApiFindCustomerLicenseByUuid() {
       },
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: '## Cliente não encontrado.',
       examples: {
         body: {
           summary: 'Cliente não encontrado',
           value: {
-            statusCode: 404,
+            statusCode: HttpStatus.NOT_FOUND,
             message: 'Atenção!',
             data: 'Cliente não encontrado',
           },
@@ -284,11 +284,11 @@ export function ApiFindCustomerLicenseByUuid() {
       },
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: '## Token de autenticação inválido ou expirado.',
     }),
     ApiResponse({
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       description: '## Usuário sem permissão para realizar esta operação.',
     }),
   );
@@ -311,17 +311,17 @@ export function ApiDeleteCustomerLicense() {
       example: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
     }),
     ApiResponse({
-      status: 204,
+      status: HttpStatus.NO_CONTENT,
       description: '## Cliente deletado com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: '## Cliente não encontrado.',
       examples: {
         body: {
           summary: 'Cliente não encontrado',
           value: {
-            statusCode: 404,
+            statusCode: HttpStatus.NOT_FOUND,
             message: 'Atenção!',
             data: 'Cliente não encontrado',
           },
@@ -329,11 +329,11 @@ export function ApiDeleteCustomerLicense() {
       },
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: '## Token de autenticação inválido ou expirado.',
     }),
     ApiResponse({
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       description: '## Usuário sem permissão para realizar esta operação.',
     }),
   );

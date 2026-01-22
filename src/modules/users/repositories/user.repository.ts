@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserEntity } from '../entities/user.entity';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 
 interface CreateUserData extends CreateUserDto {
   customerLicenseId?: bigint | null;
@@ -222,13 +223,48 @@ export class UserRepository {
     if (currentUser?.customerLicenseId) {
       const exists = await this.prisma.user.findFirst({ where });
       if (!exists) {
-        throw new Error('User not found or access denied');
+        throw new CustomException({
+          statusCode: 404,
+          message: 'Atenção!',
+          data: `Usuário não encontrado ou acesso negado`,
+        });
       }
+    }
+
+    // Separar o campo role dos demais dados
+    const { role, ...userData } = data;
+
+    // Construir o objeto de atualização
+    const updateData: any = { ...userData };
+
+    // Se o role foi informado, atualizar a relação
+    if (role) {
+      // Primeiro, remover todas as roles existentes do usuário
+      const existingUser = await this.prisma.user.findUnique({
+        where: { uuid },
+        include: { roles: true },
+      });
+
+      if (existingUser) {
+        // Deletar as relações existentes
+        await this.prisma.userRole.deleteMany({
+          where: { userId: existingUser.id },
+        });
+      }
+
+      // Adicionar a nova role
+      updateData.roles = {
+        create: {
+          role: {
+            connect: { name: role },
+          },
+        },
+      };
     }
 
     const user = await this.prisma.user.update({
       where: { uuid },
-      data,
+      data: updateData,
       include: {
         roles: {
           include: {
@@ -240,7 +276,7 @@ export class UserRepository {
     return new UserEntity(user as unknown as UserEntity);
   }
 
-  async delete(uuid: string, currentUser?: UserEntity): Promise<void> {
+  async delete(uuid: string, currentUser?: UserEntity): Promise<boolean> {
     const where: any = { uuid, deletedAt: null };
 
     if (currentUser?.customerLicenseId) {
@@ -250,7 +286,11 @@ export class UserRepository {
     if (currentUser?.customerLicenseId) {
       const exists = await this.prisma.user.findFirst({ where });
       if (!exists) {
-        throw new Error('User not found or access denied');
+        throw new CustomException({
+          statusCode: HttpStatus.NOT_FOUND,
+          message: 'Atenção!',
+          data: `Usuário não encontrado ou acesso negado`,
+        });
       }
     }
 
@@ -258,6 +298,8 @@ export class UserRepository {
       where: { uuid },
       data: { deletedAt: new Date() },
     });
+
+    return true;
   }
 
   async toggleActive(
@@ -267,7 +309,11 @@ export class UserRepository {
     const userFn = await this.findByUuid(uuid, currentUser);
 
     if (!userFn) {
-      throw new Error('User not found or access denied');
+      throw new CustomException({
+        statusCode: HttpStatus.NOT_FOUND,
+        message: 'Atenção!',
+        data: `Usuário não encontrado ou acesso negado`,
+      });
     }
 
     const user = await this.prisma.user.update({

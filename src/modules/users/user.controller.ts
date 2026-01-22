@@ -117,12 +117,12 @@ export class UserController {
 
   @ApiDeleteUser()
   @Delete(':uuid')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   async remove(
     @Param('uuid') uuid: string,
     @AuthUser() currentUser: UserEntity,
-  ) {
-    return this.deleteUserUseCase.execute(uuid, currentUser);
+  ): Promise<boolean> {
+    return await this.deleteUserUseCase.execute(uuid, currentUser);
   }
 
   @ApiToggleUserActiveStatus()

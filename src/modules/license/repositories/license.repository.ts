@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { LicenseEntity } from '../entities/license.entity';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 
 @Injectable()
 export class LicenseRepository {
@@ -18,7 +19,11 @@ export class LicenseRepository {
     });
 
     if (!customerLicense) {
-      throw new Error('Customer License not found');
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Licença não encontrada`,
+      });
     }
 
     const license = await this.prisma.license.create({

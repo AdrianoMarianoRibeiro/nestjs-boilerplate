@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { CustomException } from 'src/common/exceptions/custom.exception';
 import { PrismaService } from '../../../common/prisma/prisma.service';
-import { ProductEntity } from '../entities/product.entity';
 import { CreateProductDto } from '../dto/create-product.dto';
 import { UpdateProductDto } from '../dto/update-product.dto';
+import { ProductEntity } from '../entities/product.entity';
 
 interface CreateProductData extends CreateProductDto {
   customerLicenseUuid: string;
@@ -83,7 +84,11 @@ export class ProductRepository {
     });
 
     if (!customerLicense) {
-      throw new Error('Customer License not found');
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Licença não encontrada`,
+      });
     }
 
     // Find the category by UUID to get the ID
@@ -92,7 +97,11 @@ export class ProductRepository {
     });
 
     if (!category) {
-      throw new Error('Category not found');
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Categoria não encontrada`,
+      });
     }
 
     const product = await this.prisma.product.create({
@@ -208,9 +217,11 @@ export class ProductRepository {
     const existingProduct = await this.findByUuid(uuid, customerLicenseUuid);
 
     if (!existingProduct) {
-      throw new Error(
-        'Product not found or does not belong to customer license',
-      );
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Produto não encontrado ou não pertence à licença do cliente`,
+      });
     }
 
     // Prepare update data
@@ -223,7 +234,11 @@ export class ProductRepository {
       });
 
       if (!category) {
-        throw new Error('Category not found');
+        throw new CustomException({
+          statusCode: 404,
+          message: 'Atenção!',
+          data: `Categoria não encontrada`,
+        });
       }
 
       updateData.categoryId = category.id;
@@ -247,9 +262,11 @@ export class ProductRepository {
     const product = await this.findByUuid(uuid, customerLicenseUuid);
 
     if (!product) {
-      throw new Error(
-        'Product not found or does not belong to customer license',
-      );
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Produto não encontrado ou não pertence à licença do cliente`,
+      });
     }
 
     await this.prisma.product.update({
@@ -267,9 +284,11 @@ export class ProductRepository {
     const product = await this.findByUuid(uuid, customerLicenseUuid);
 
     if (!product) {
-      throw new Error(
-        'Product not found or does not belong to customer license',
-      );
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Produto não encontrado ou não pertence à licença do cliente`,
+      });
     }
 
     await this.prisma.product.update({
