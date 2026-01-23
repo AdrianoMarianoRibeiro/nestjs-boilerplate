@@ -12,12 +12,23 @@ export abstract class CustomerMapper {
         customerLicense: customer.customerLicense,
       },
       [
-        { rel: 'self', href: `/customers/${customer.uuid}`, method: 'GET' },
-        { rel: 'update', href: `/customers/${customer.uuid}`, method: 'PUT' },
+        {
+          rel: 'self',
+          href: `/customers/${customer.uuid}`,
+          method: 'GET',
+          description: 'Detalhes do cliente',
+        },
+        {
+          rel: 'update',
+          href: `/customers/${customer.uuid}`,
+          method: 'PUT',
+          description: 'Atualizar cliente',
+        },
         {
           rel: 'delete',
           href: `/customers/${customer.uuid}`,
           method: 'DELETE',
+          description: 'Excluir cliente',
         },
       ],
     );
