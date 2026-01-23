@@ -1,14 +1,14 @@
 {
   "info": {
-    "_postman_id": "a1b2c3d4-e5f6-4a5b-9c8d-7e6f5a4b3c2d",
+    "_postman_id": "8595324f-42a0-4f2b-977b-a6ee274224b6",
     "name": "API Clothing Store",
-    "description": "Coleção completa para a API de Gerenciamento de Loja de Roupas Virtual.\n\n## Autenticação\nA maioria dos endpoints requer autenticação via Bearer Token JWT.\nUse a rota de Login para obter o token e ele será automaticamente usado nas requisições.\n\n## Variáveis\n- **base_url**: URL base da API (padrão: http://localhost:3000/api/v1)\n- **access_token**: Token JWT de autenticação\n- **refresh_token**: Token para renovação do JWT",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "description": "Coleção completa para a API de Gerenciamento de Loja de Roupas Virtual.\n\n## Autenticação\n\nA maioria dos endpoints requer autenticação via Bearer Token JWT.  \nUse a rota de Login para obter o token e ele será automaticamente usado nas requisições.\n\n## Variáveis\n\n- **base_url**: URL base da API (padrão: [http://localhost:3335/api/v1](http://localhost:3000/api/v1))\n    \n- **access_token**: Token JWT de autenticação\n    \n- **refresh_token**: Token para renovação do JWT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "10915159"
   },
   "item": [
     {
       "name": "01 - Autenticação",
-      "description": "Endpoints para autenticação de usuários, login, refresh token e logout.",
       "item": [
         {
           "name": "Login",
@@ -18,16 +18,14 @@
               "script": {
                 "exec": [
                   "if (pm.response.code === 200) {",
-                  "    const response = pm.response.json();",
-                  "    if (response.accessToken) {",
-                  "        pm.collectionVariables.set('access_token', response.accessToken);",
-                  "    }",
-                  "    if (response.refreshToken) {",
-                  "        pm.collectionVariables.set('refresh_token', response.refreshToken);",
-                  "    }",
+                  "  const r = pm.response.json();",
+                  "  pm.collectionVariables.set('access_token', r.data.accessToken);",
+                  "  pm.collectionVariables.set('refresh_token', r.data.refreshToken);",
                   "}"
                 ],
-                "type": "text/javascript"
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -44,12 +42,17 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"login\": \"admin\",\n  \"password\": \"admin123\"\n}"
+              "raw": "{\n  \"login\": \"admin1\",\n  \"password\": \"Senha123\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "description": "Realiza o login do usuário e retorna os tokens de acesso e refresh."
           },
@@ -93,8 +96,13 @@
             },
             "url": {
               "raw": "{{base_url}}/auth/refresh",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "refresh"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
             },
             "description": "Renova o token de acesso usando o refresh token."
           },
@@ -112,18 +120,23 @@
             ],
             "url": {
               "raw": "{{base_url}}/auth/logout",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "logout"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
             },
             "description": "Realiza o logout do usuário autenticado."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Endpoints para autenticação de usuários, login, refresh token e logout."
     },
     {
       "name": "02 - Usuários",
-      "description": "Gerenciamento de usuários do sistema (requer role ADMIN).",
       "item": [
         {
           "name": "Criar Usuário",
@@ -141,8 +154,12 @@
             },
             "url": {
               "raw": "{{base_url}}/users",
-              "host": ["{{base_url}}"],
-              "path": ["users"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
             },
             "description": "Cria um novo usuário no sistema."
           },
@@ -155,8 +172,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users?page=1&limit=10&search=",
-              "host": ["{{base_url}}"],
-              "path": ["users"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -186,8 +207,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["users", "{{user_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_uuid}}"
+              ]
             },
             "description": "Busca um usuário específico pelo UUID."
           },
@@ -209,8 +235,13 @@
             },
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["users", "{{user_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_uuid}}"
+              ]
             },
             "description": "Atualiza os dados de um usuário existente."
           },
@@ -223,8 +254,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["users", "{{user_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_uuid}}"
+              ]
             },
             "description": "Remove um usuário (soft delete - marca como deletado)."
           },
@@ -237,18 +273,24 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}/toggle-active",
-              "host": ["{{base_url}}"],
-              "path": ["users", "{{user_uuid}}", "toggle-active"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_uuid}}",
+                "toggle-active"
+              ]
             },
             "description": "Alterna o status ativo/inativo do usuário."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de usuários do sistema (requer role ADMIN)."
     },
     {
       "name": "03 - Licenças de Clientes",
-      "description": "Gerenciamento de licenças de clientes (multi-tenancy) - requer role ADMIN.",
       "item": [
         {
           "name": "Criar Licença de Cliente",
@@ -266,8 +308,12 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-licenses",
-              "host": ["{{base_url}}"],
-              "path": ["customer-licenses"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customer-licenses"
+              ]
             },
             "description": "Cria uma nova licença de cliente (tenant)."
           },
@@ -280,8 +326,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["customer-licenses", "{{customer_license_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customer-licenses",
+                "{{customer_license_uuid}}"
+              ]
             },
             "description": "Busca uma licença de cliente específica pelo UUID."
           },
@@ -303,8 +354,13 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["customer-licenses", "{{customer_license_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customer-licenses",
+                "{{customer_license_uuid}}"
+              ]
             },
             "description": "Atualiza os dados de uma licença de cliente."
           },
@@ -317,18 +373,23 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["customer-licenses", "{{customer_license_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customer-licenses",
+                "{{customer_license_uuid}}"
+              ]
             },
             "description": "Remove uma licença de cliente (soft delete)."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de licenças de clientes (multi-tenancy) - requer role ADMIN."
     },
     {
       "name": "04 - Clientes",
-      "description": "Gerenciamento de clientes da loja (requer role ADMIN ou OPERATOR).",
       "item": [
         {
           "name": "Criar Cliente",
@@ -342,14 +403,18 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Maria Santos\",\n  \"cpf\": \"123.456.789-00\",\n  \"phone\": \"(11) 98765-4321\",\n  \"address\": \"Rua das Flores, 123 - Centro - São Paulo/SP\"\n}"
+              "raw": "{\n  \"name\": \"Maria Eduarda Oliveira Santos\",\n  \"phone\": \"(85) 99876-5432\",\n  \"cpf\": \"456.789.123-45\",\n  \"address\": \"Av. Dom Luís, 456 - Aldeota - Fortaleza/CE\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/customers",
-              "host": ["{{base_url}}"],
-              "path": ["customers"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
             },
-            "description": "Cria um novo cliente.\n\n**Nota:** A licença do cliente é obtida automaticamente do usuário autenticado via JWT. Apenas usuários vinculados a uma licença podem criar clientes."
+            "description": "Cria um novo cliente."
           },
           "response": []
         },
@@ -360,8 +425,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customers?page=1&limit=10&search=",
-              "host": ["{{base_url}}"],
-              "path": ["customers"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -390,9 +459,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/customers/{{customer_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["customers", "{{customer_uuid}}"]
+              "raw": "{{base_url}}/customers/019be863-4a55-7da1-87c4-d9702c9fb0ee",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "019be863-4a55-7da1-87c4-d9702c9fb0ee"
+              ]
             },
             "description": "Busca um cliente específico pelo UUID."
           },
@@ -410,12 +484,17 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Maria Santos Silva\",\n  \"email\": \"maria.silva@email.com\",\n  \"phone\": \"(11) 99999-8888\",\n  \"address\": \"Rua Nova, 456\",\n  \"city\": \"São Paulo\",\n  \"state\": \"SP\",\n  \"zipCode\": \"01234-999\"\n}"
+              "raw": "{\n  \"name\": \"Maria Eduarda Oliveira Santos\",\n  \"phone\": \"85998765432\",\n  \"cpf\": \"45678912345\",\n  \"address\": \"Av. Dom Luís, 456 - Aldeota - Fortaleza/CE\"\n}"
             },
             "url": {
-              "raw": "{{base_url}}/customers/{{customer_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["customers", "{{customer_uuid}}"]
+              "raw": "{{base_url}}/customers/019be863-4a55-7da1-87c4-d9702c9fb0ee",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "019be863-4a55-7da1-87c4-d9702c9fb0ee"
+              ]
             },
             "description": "Atualiza os dados de um cliente."
           },
@@ -427,19 +506,24 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/customers/{{customer_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["customers", "{{customer_uuid}}"]
+              "raw": "{{base_url}}/customers/019be863-4a55-7da1-87c4-d9702c9fb0ee",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "019be863-4a55-7da1-87c4-d9702c9fb0ee"
+              ]
             },
             "description": "Remove um cliente (soft delete)."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de clientes da loja (requer role ADMIN ou OPERATOR)."
     },
     {
       "name": "05 - Categorias",
-      "description": "Gerenciamento de categorias de produtos (requer role ADMIN ou OPERATOR).",
       "item": [
         {
           "name": "Criar Categoria",
@@ -457,8 +541,12 @@
             },
             "url": {
               "raw": "{{base_url}}/categories",
-              "host": ["{{base_url}}"],
-              "path": ["categories"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
             },
             "description": "Cria uma nova categoria de produtos."
           },
@@ -471,8 +559,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/categories?page=1&limit=10&search=",
-              "host": ["{{base_url}}"],
-              "path": ["categories"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -502,8 +594,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/categories/{{category_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["categories", "{{category_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{category_uuid}}"
+              ]
             },
             "description": "Busca uma categoria específica pelo UUID."
           },
@@ -525,8 +622,13 @@
             },
             "url": {
               "raw": "{{base_url}}/categories/{{category_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["categories", "{{category_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{category_uuid}}"
+              ]
             },
             "description": "Atualiza os dados de uma categoria."
           },
@@ -539,18 +641,23 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/categories/{{category_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["categories", "{{category_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{category_uuid}}"
+              ]
             },
             "description": "Remove uma categoria (soft delete)."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de categorias de produtos (requer role ADMIN ou OPERATOR)."
     },
     {
       "name": "06 - Produtos",
-      "description": "Gerenciamento de produtos da loja (requer role ADMIN ou OPERATOR).",
       "item": [
         {
           "name": "Criar Produto",
@@ -568,8 +675,12 @@
             },
             "url": {
               "raw": "{{base_url}}/products",
-              "host": ["{{base_url}}"],
-              "path": ["products"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products"
+              ]
             },
             "description": "Cria um novo produto."
           },
@@ -582,8 +693,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products?page=1&limit=10&search=",
-              "host": ["{{base_url}}"],
-              "path": ["products"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -613,8 +728,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products/{{product_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["products", "{{product_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{{product_uuid}}"
+              ]
             },
             "description": "Busca um produto específico pelo UUID."
           },
@@ -636,8 +756,13 @@
             },
             "url": {
               "raw": "{{base_url}}/products/{{product_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["products", "{{product_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{{product_uuid}}"
+              ]
             },
             "description": "Atualiza os dados de um produto."
           },
@@ -650,18 +775,23 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products/{{product_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["products", "{{product_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{{product_uuid}}"
+              ]
             },
             "description": "Remove um produto (soft delete)."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de produtos da loja (requer role ADMIN ou OPERATOR)."
     },
     {
       "name": "07 - Estoque",
-      "description": "Gerenciamento de movimentações de estoque (requer role ADMIN ou OPERATOR).",
       "item": [
         {
           "name": "Registrar Movimentação de Estoque",
@@ -679,8 +809,13 @@
             },
             "url": {
               "raw": "{{base_url}}/stock/movements",
-              "host": ["{{base_url}}"],
-              "path": ["stock", "movements"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock",
+                "movements"
+              ]
             },
             "description": "Registra uma nova movimentação de estoque (entrada ou saída).\n\nTipos: IN (entrada), OUT (saída), ADJUSTMENT (ajuste)"
           },
@@ -693,8 +828,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/stock/movements?page=1&limit=10&search=",
-              "host": ["{{base_url}}"],
-              "path": ["stock", "movements"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock",
+                "movements"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -724,8 +864,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/stock/movements/{{stock_movement_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["stock", "movements", "{{stock_movement_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock",
+                "movements",
+                "{{stock_movement_uuid}}"
+              ]
             },
             "description": "Busca uma movimentação de estoque específica pelo UUID."
           },
@@ -738,18 +884,25 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/stock/movements/product/{{product_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["stock", "movements", "product", "{{product_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stock",
+                "movements",
+                "product",
+                "{{product_uuid}}"
+              ]
             },
             "description": "Lista todas as movimentações de estoque de um produto específico."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de movimentações de estoque (requer role ADMIN ou OPERATOR)."
     },
     {
       "name": "08 - Vendas",
-      "description": "Gerenciamento de vendas da loja (requer role ADMIN ou OPERATOR).",
       "item": [
         {
           "name": "Executar Venda",
@@ -767,8 +920,12 @@
             },
             "url": {
               "raw": "{{base_url}}/sales",
-              "host": ["{{base_url}}"],
-              "path": ["sales"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sales"
+              ]
             },
             "description": "Executa uma nova venda.\n\nMétodos de pagamento: CASH, CREDIT_CARD, DEBIT_CARD, PIX, CHECK"
           },
@@ -781,8 +938,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales?page=1&limit=10&search=",
-              "host": ["{{base_url}}"],
-              "path": ["sales"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sales"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -812,8 +973,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales/{{sale_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["sales", "{{sale_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sales",
+                "{{sale_uuid}}"
+              ]
             },
             "description": "Busca uma venda específica pelo UUID."
           },
@@ -826,18 +992,24 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales/{{sale_uuid}}/receipt",
-              "host": ["{{base_url}}"],
-              "path": ["sales", "{{sale_uuid}}", "receipt"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sales",
+                "{{sale_uuid}}",
+                "receipt"
+              ]
             },
             "description": "Gera o recibo de uma venda específica."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de vendas da loja (requer role ADMIN ou OPERATOR)."
     },
     {
       "name": "09 - Caixa",
-      "description": "Gerenciamento de sessões de caixa (requer role ADMIN ou OPERATOR).",
       "item": [
         {
           "name": "Abrir Caixa",
@@ -855,8 +1027,13 @@
             },
             "url": {
               "raw": "{{base_url}}/cashier/open",
-              "host": ["{{base_url}}"],
-              "path": ["cashier", "open"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cashier",
+                "open"
+              ]
             },
             "description": "Abre uma nova sessão de caixa."
           },
@@ -878,8 +1055,14 @@
             },
             "url": {
               "raw": "{{base_url}}/cashier/{{cashier_session_uuid}}/close",
-              "host": ["{{base_url}}"],
-              "path": ["cashier", "{{cashier_session_uuid}}", "close"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cashier",
+                "{{cashier_session_uuid}}",
+                "close"
+              ]
             },
             "description": "Fecha uma sessão de caixa aberta."
           },
@@ -892,18 +1075,24 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/cashier/session/{{cashier_session_uuid}}",
-              "host": ["{{base_url}}"],
-              "path": ["cashier", "session", "{{cashier_session_uuid}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cashier",
+                "session",
+                "{{cashier_session_uuid}}"
+              ]
             },
             "description": "Busca uma sessão de caixa específica pelo UUID."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de sessões de caixa (requer role ADMIN ou OPERATOR)."
     },
     {
       "name": "10 - Licenças do Sistema",
-      "description": "Gerenciamento de licenças do sistema.",
       "item": [
         {
           "name": "Ativar Licença",
@@ -924,8 +1113,13 @@
             },
             "url": {
               "raw": "{{base_url}}/license/activate",
-              "host": ["{{base_url}}"],
-              "path": ["license", "activate"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "license",
+                "activate"
+              ]
             },
             "description": "Ativa uma licença do sistema (endpoint público)."
           },
@@ -938,18 +1132,23 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/license/status",
-              "host": ["{{base_url}}"],
-              "path": ["license", "status"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "license",
+                "status"
+              ]
             },
             "description": "Retorna o status da licença ativa do sistema (requer role ADMIN)."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Gerenciamento de licenças do sistema."
     },
     {
       "name": "11 - Sistema",
-      "description": "Endpoints gerais do sistema.",
       "item": [
         {
           "name": "Health Check",
@@ -961,14 +1160,19 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/",
-              "host": ["{{base_url}}"],
-              "path": [""]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                ""
+              ]
             },
             "description": "Verifica se a API está online e funcionando."
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Endpoints gerais do sistema."
     }
   ],
   "auth": {
@@ -986,6 +1190,7 @@
       "listen": "prerequest",
       "script": {
         "type": "text/javascript",
+        "requests": {},
         "exec": [
           "// Script executado antes de cada requisição",
           "// Você pode adicionar lógica personalizada aqui"
@@ -996,6 +1201,7 @@
       "listen": "test",
       "script": {
         "type": "text/javascript",
+        "requests": {},
         "exec": [
           "// Script executado após cada requisição",
           "// Você pode adicionar testes automáticos aqui"
@@ -1007,68 +1213,65 @@
     {
       "key": "base_url",
       "value": "http://localhost:3000/api/v1",
-      "type": "string",
       "description": "URL base da API"
     },
     {
       "key": "access_token",
       "value": "",
-      "type": "string",
-      "description": "Token JWT de autenticação (preenchido automaticamente após login)"
+      "description": "Tohen de autenticação JWT"
     },
     {
       "key": "refresh_token",
       "value": "",
-      "type": "string",
       "description": "Token de renovação do JWT (preenchido automaticamente após login)"
     },
     {
       "key": "user_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de usuário para testes"
     },
     {
       "key": "customer_license_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de licença de cliente para testes"
     },
     {
       "key": "customer_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de cliente para testes"
     },
     {
       "key": "category_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de categoria para testes"
     },
     {
       "key": "product_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de produto para testes"
     },
     {
       "key": "stock_movement_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de movimentação de estoque para testes"
     },
     {
       "key": "sale_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de venda para testes"
     },
     {
       "key": "cashier_session_uuid",
       "value": "",
-      "type": "string",
       "description": "UUID de sessão de caixa para testes"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
     }
   ]
 }
