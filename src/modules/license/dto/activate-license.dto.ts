@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsUUID, Min } from 'class-validator';
 
 export class ActivateLicenseDto {
   @ApiProperty({
@@ -23,10 +23,10 @@ export class ActivateLicenseDto {
 
   @ApiProperty({
     description: 'UUID do CustomerLicense ao qual esta licença será vinculada',
-    example: '01JQXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
     nullable: false,
   })
-  @IsString()
+  @IsUUID('all', { message: 'customerLicenseId deve ser um UUID válido' })
   @IsNotEmpty()
   customerLicenseId: string;
 }

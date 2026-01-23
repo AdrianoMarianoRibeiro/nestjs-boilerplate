@@ -6,6 +6,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -22,10 +23,10 @@ export enum PaymentMethod {
 export class CreateSaleItemDto {
   @ApiProperty({
     description: 'UUID do produto a ser vendido',
-    example: '01JQXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
     nullable: false,
   })
-  @IsString()
+  @IsUUID('all', { message: 'productId deve ser um UUID válido' })
   @IsNotEmpty()
   productId: string;
 
@@ -75,20 +76,20 @@ export class CreateSalePaymentDto {
 export class CreateSaleDto {
   @ApiProperty({
     description: 'UUID do cliente que está realizando a compra (opcional)',
-    example: '01JQXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
     nullable: true,
     required: false,
   })
-  @IsString()
+  @IsUUID('all', { message: 'customerId deve ser um UUID válido' })
   @IsOptional()
   customerId?: string;
 
   @ApiProperty({
     description: 'UUID do usuário (vendedor) que está registrando a venda',
-    example: '01JQXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
     nullable: false,
   })
-  @IsString()
+  @IsUUID('all', { message: 'userId deve ser um UUID válido' })
   @IsNotEmpty()
   userId: string;
 

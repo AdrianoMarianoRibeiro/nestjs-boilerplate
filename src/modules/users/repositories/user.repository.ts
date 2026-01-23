@@ -3,7 +3,7 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserEntity } from '../entities/user.entity';
-import { CustomException } from 'src/common/exceptions/custom.exception';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 interface CreateUserData extends CreateUserDto {
   customerLicenseId?: bigint | null;

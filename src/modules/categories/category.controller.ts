@@ -8,6 +8,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { CreateCategoryUseCase } from './use-cases/create-category.use-case';
 import { FindAllCategoriesUseCase } from './use-cases/find-all-categories.use-case';
@@ -27,6 +28,11 @@ import {
   ApiFindCategoryByUuid,
   ApiUpdateCategory,
 } from '../../common/decorators/docs/swagger/categories.decorator';
+import { QueryDto } from '../../common/dtos/query.dto';
+import { IResponse } from '../../common/interfaces/response.interface';
+import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { PaginationMapper } from '../../common/mappers/pagination.mapper';
+import { CategoryEntity } from './entities/category.entity';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('categories')
@@ -54,9 +60,31 @@ export class CategoryController {
 
   @ApiFindAllCategories()
   @Get()
-  async findAll(@AuthUser() currentUser: UserEntity) {
-    const categories = await this.findAllCategoriesUseCase.execute(currentUser);
-    return CategoryMapper.toCollectionResponse(categories);
+  async findAll(
+    @Query() queryDto: QueryDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const { categories, total } =
+      await this.findAllCategoriesUseCase.executePaginated(
+        queryDto,
+        currentUser,
+      );
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: categories.map((category: CategoryEntity) =>
+          CategoryMapper.toResponse(category),
+        ),
+        meta: PaginationMapper.calculateMeta(
+          total,
+          queryDto.page || 1,
+          queryDto.limit || 10,
+        ),
+        _links: CategoryMapper.toLinksDefault()._links,
+      },
+    });
   }
 
   @ApiFindCategoryByUuid()

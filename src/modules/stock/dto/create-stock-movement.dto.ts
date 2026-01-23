@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Min,
 } from 'class-validator';
 
@@ -16,10 +17,10 @@ export enum StockMovementType {
 export class CreateStockMovementDto {
   @ApiProperty({
     description: 'UUID do produto para o qual a movimentação será registrada',
-    example: '01JQXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
     nullable: false,
   })
-  @IsString()
+  @IsUUID('all', { message: 'productId deve ser um UUID válido' })
   @IsNotEmpty()
   productId: string;
 

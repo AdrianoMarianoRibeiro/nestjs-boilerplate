@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -16,19 +16,19 @@ export function ApiOpenCashier() {
       description: 'Inicia uma nova sessão de caixa com um valor inicial.',
     }),
     ApiResponse({
-      status: 201,
+      status: HttpStatus.CREATED,
       description: 'Caixa aberto com sucesso.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Dados inválidos.',
     }),
     ApiResponse({
-      status: 409,
+      status: HttpStatus.CONFLICT,
       description: 'Já existe uma sessão de caixa aberta para este usuário.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -49,19 +49,19 @@ export function ApiCloseCashier() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Caixa fechado com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Sessão de caixa não encontrada.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Sessão de caixa já está fechada.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -81,15 +81,15 @@ export function ApiFindCashierSessionByUuid() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Sessão de caixa encontrada com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Sessão de caixa não encontrada.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );

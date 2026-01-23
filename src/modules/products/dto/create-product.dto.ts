@@ -4,6 +4,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Min,
 } from 'class-validator';
 
@@ -37,10 +38,10 @@ export class CreateProductDto {
 
   @ApiProperty({
     description: 'UUID da categoria a qual o produto pertence',
-    example: '01JQXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
     nullable: false,
   })
-  @IsString()
+  @IsUUID('all', { message: 'categoryId deve ser um UUID válido' })
   @IsNotEmpty()
   categoryId: string;
 

@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -8,7 +8,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { CreateUserDto, UserRole } from 'src/modules/users/dto/create-user.dto';
+import {
+  CreateUserDto,
+  UserRole,
+} from '../../../../modules/users/dto/create-user.dto';
 
 export function ApiCreateUser() {
   return applyDecorators(
@@ -33,19 +36,19 @@ export function ApiCreateUser() {
       },
     }),
     ApiResponse({
-      status: 201,
+      status: HttpStatus.CREATED,
       description: 'Usuário criado com sucesso.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Dados inválidos.',
     }),
     ApiResponse({
-      status: 409,
+      status: HttpStatus.CONFLICT,
       description: 'Usuário ou login já existente.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -87,15 +90,15 @@ export function ApiFindAllUsers() {
       example: 10,
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: '## Retorna os dados dos usuários em paginação.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Parâmetros de paginação inválidos.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -116,15 +119,15 @@ export function ApiFindUserByUuid() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Usuário encontrado com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Usuário não encontrado.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -144,19 +147,19 @@ export function ApiUpdateUser() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Usuário atualizado com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Usuário não encontrado.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Dados inválidos.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -177,15 +180,15 @@ export function ApiDeleteUser() {
       type: 'string',
     }),
     ApiResponse({
-      status: 204,
+      status: HttpStatus.NO_CONTENT,
       description: 'Usuário removido com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Usuário não encontrado.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -207,15 +210,15 @@ export function ApiToggleUserActiveStatus() {
       example: '550e8400-e29b-41d4-a716-446655440000',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Status do usuário atualizado com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Usuário não encontrado.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );

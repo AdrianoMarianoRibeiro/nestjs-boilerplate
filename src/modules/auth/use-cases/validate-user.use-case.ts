@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { CustomException } from 'src/common/exceptions/custom.exception';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 import { UserEntity } from '../../users/entities/user.entity';
 import { UserRepository } from '../../users/repositories/user.repository';
 

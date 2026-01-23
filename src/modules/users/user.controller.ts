@@ -11,8 +11,8 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { QueryDto } from 'src/common/dtos';
-import { IResponse } from 'src/common/interfaces';
+import { QueryDto } from '../../common/dtos';
+import { IResponse } from '../../common/interfaces';
 import {
   ApiCreateUser,
   ApiDeleteUser,

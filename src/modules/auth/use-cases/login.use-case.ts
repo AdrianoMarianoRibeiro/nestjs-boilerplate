@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { JwtService } from '@nestjs/jwt';
-import { RoleEntity } from 'src/modules/users/entities/role.entity';
+import { RoleEntity } from '../../users/entities/role.entity';
 import { LicenseRepository } from '../../license/repositories/license.repository';
 import { UserEntity } from '../../users/entities/user.entity';
 

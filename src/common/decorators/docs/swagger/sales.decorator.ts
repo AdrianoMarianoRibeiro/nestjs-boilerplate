@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -17,19 +17,19 @@ export function ApiExecuteSale() {
         'Registra uma nova venda no sistema, baixando o estoque e abrindo pagamentos.',
     }),
     ApiResponse({
-      status: 201,
+      status: HttpStatus.CREATED,
       description: 'Venda realizada com sucesso.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Dados inválidos ou estoque insuficiente.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Cliente, produto ou caixa não encontrado.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -44,11 +44,11 @@ export function ApiFindAllSales() {
       description: 'Retorna uma lista de todas as vendas realizadas.',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Lista de vendas retornada com sucesso.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -69,15 +69,15 @@ export function ApiFindSaleByUuid() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Venda encontrada com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Venda não encontrada.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -98,15 +98,15 @@ export function ApiGenerateReceipt() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Dados do comprovante gerados com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Venda não encontrada.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );

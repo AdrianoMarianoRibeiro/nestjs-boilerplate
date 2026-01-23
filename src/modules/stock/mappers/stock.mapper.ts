@@ -50,4 +50,15 @@ export abstract class StockMapper {
       { rel: 'product', method: 'GET', href: `/products/${productUuid}` },
     ]);
   }
+
+  static toLinksDefault() {
+    return HateoasUtil.format({}, [
+      {
+        rel: 'create',
+        href: `/stock/movements`,
+        method: 'POST',
+        description: 'Registrar movimentação de estoque',
+      },
+    ]);
+  }
 }

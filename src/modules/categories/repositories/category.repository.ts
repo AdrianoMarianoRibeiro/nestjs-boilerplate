@@ -3,7 +3,7 @@ import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CategoryEntity } from '../entities/category.entity';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';
-import { CustomException } from 'src/common/exceptions/custom.exception';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 interface CreateCategoryData extends CreateCategoryDto {
   customerLicenseUuid: string;
@@ -48,6 +48,56 @@ export class CategoryRepository {
       },
     });
     return categories.map((category) => new CategoryEntity(category));
+  }
+
+  async findAllPaginated(
+    skip: number,
+    take: number,
+    customerLicenseUuid: string,
+    search?: string,
+  ): Promise<CategoryEntity[]> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const categories = await this.prisma.category.findMany({
+      where: whereClause,
+      skip,
+      take,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return categories.map((category) => new CategoryEntity(category));
+  }
+
+  async count(customerLicenseUuid: string, search?: string): Promise<number> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return await this.prisma.category.count({
+      where: whereClause,
+    });
   }
 
   async findById(

@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -6,8 +6,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { LoginDto } from 'src/modules/auth/dto/login.dto';
-import { RefreshTokenDto } from 'src/modules/auth/dto/refresh-token.dto';
+import { LoginDto } from '../../../../modules/auth/dto/login.dto';
+import { RefreshTokenDto } from '../../../../modules/auth/dto/refresh-token.dto';
 
 /**
  * Decorator Swagger para documentar endpoints que requerem autenticação.
@@ -69,18 +69,18 @@ export function ApiLogin() {
       },
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description:
         '## Login realizado com sucesso. Retorna os dados do usuário e os tokens.',
     }),
     ApiResponse({
-      status: 422,
+      status: HttpStatus.UNPROCESSABLE_ENTITY,
       description: '## Dados inválidos.',
       examples: {
         body: {
           summary: 'Dados inválidos',
           value: {
-            statusCode: 422,
+            statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
             message: 'Atenção!',
             data: {
               login: 'O login é obrigatório',
@@ -91,13 +91,13 @@ export function ApiLogin() {
       },
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: '## Credenciais inválidas ou não autorizadas.',
       examples: {
         body: {
           summary: 'Credenciais inválidas',
           value: {
-            statusCode: 401,
+            statusCode: HttpStatus.UNAUTHORIZED,
             message: 'Atenção!',
             data: 'Credenciais inválidas',
           },
@@ -105,13 +105,13 @@ export function ApiLogin() {
       },
     }),
     ApiResponse({
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       description: '## Conta bloqueada ou sem permissões necessárias.',
       examples: {
         body: {
           summary: 'Dados inválidos',
           value: {
-            statusCode: 403,
+            statusCode: HttpStatus.FORBIDDEN,
             message: 'Atenção!',
             data: 'Sua licença expirou ou não é válida para este usuário. Por favor, ative uma nova licença.',
           },
@@ -126,7 +126,7 @@ export function ApiAuthUser() {
     ApiTags('Auth'),
     ApiBearerAuth(),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: `
         **Não autenticado.**
         
@@ -144,13 +144,13 @@ export function ApiAuthUser() {
       schema: {
         example: {
           message: 'Atenção!',
-          statusCode: 401,
+          statusCode: HttpStatus.UNAUTHORIZED,
           data: 'Usuário não autenticado. Por favor, faça login para acessar este recurso.',
         },
       },
     }),
     ApiResponse({
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       description: `
         **Acesso negado.**
         
@@ -171,7 +171,7 @@ export function ApiAuthUser() {
       schema: {
         example: {
           message: 'Atenção!',
-          statusCode: 403,
+          statusCode: HttpStatus.FORBIDDEN,
           data: 'Você não tem permissão para acessar este recurso.',
         },
       },
@@ -192,11 +192,11 @@ export function ApiRefreshToken() {
       description: 'Token de atualização para gerar um novo token de acesso',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Token atualizado com sucesso.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Token de atualização inválido ou expirado.',
     }),
   );

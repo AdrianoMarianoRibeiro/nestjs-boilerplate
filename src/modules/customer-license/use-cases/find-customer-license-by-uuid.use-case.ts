@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { CustomerLicenseEntity } from '../entities/customer-license.entity';
 import { CustomerLicenseRepository } from '../repositories/customer-license.repository';
+import { UserEntity } from '../../users/entities/user.entity';
 
 @Injectable()
 export class FindCustomerLicenseByUuidUseCase {
@@ -9,7 +10,13 @@ export class FindCustomerLicenseByUuidUseCase {
     private readonly customerLicenseRepository: CustomerLicenseRepository,
   ) {}
 
-  async execute(uuid: string): Promise<CustomerLicenseEntity> {
+  async execute(
+    uuid: string,
+    currentUser: UserEntity,
+  ): Promise<CustomerLicenseEntity> {
+    // currentUser is passed for audit purposes (ADMIN only operation)
+    void currentUser;
+
     const customerLicense =
       await this.customerLicenseRepository.findByUuid(uuid);
 

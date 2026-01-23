@@ -3,6 +3,7 @@ import { CustomException } from '../../../common/exceptions/custom.exception';
 import { UpdateCustomerLicenseDto } from '../dto/update-customer-license.dto';
 import { CustomerLicenseEntity } from '../entities/customer-license.entity';
 import { CustomerLicenseRepository } from '../repositories/customer-license.repository';
+import { UserEntity } from '../../users/entities/user.entity';
 
 @Injectable()
 export class UpdateCustomerLicenseUseCase {
@@ -13,7 +14,11 @@ export class UpdateCustomerLicenseUseCase {
   async execute(
     uuid: string,
     dto: UpdateCustomerLicenseDto,
+    currentUser: UserEntity,
   ): Promise<CustomerLicenseEntity> {
+    // currentUser is passed for audit purposes (ADMIN only operation)
+    void currentUser;
+
     const customerLicense =
       await this.customerLicenseRepository.findByUuid(uuid);
 

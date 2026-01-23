@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CustomException } from 'src/common/exceptions/custom.exception';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CreateProductDto } from '../dto/create-product.dto';
 import { UpdateProductDto } from '../dto/update-product.dto';
@@ -137,6 +137,66 @@ export class ProductRepository {
           status: product.status as 'ACTIVE' | 'INACTIVE',
         }),
     );
+  }
+
+  async findAllPaginated(
+    skip: number,
+    take: number,
+    customerLicenseUuid: string,
+    search?: string,
+  ): Promise<ProductEntity[]> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { internalCode: { contains: search, mode: 'insensitive' } },
+        { barcode: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const products = await this.prisma.product.findMany({
+      where: whereClause,
+      skip,
+      take,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return products.map(
+      (product) =>
+        new ProductEntity({
+          ...product,
+          internalCode: product.internalCode ?? undefined,
+          barcode: product.barcode ?? undefined,
+          status: product.status as 'ACTIVE' | 'INACTIVE',
+        }),
+    );
+  }
+
+  async count(customerLicenseUuid: string, search?: string): Promise<number> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { internalCode: { contains: search, mode: 'insensitive' } },
+        { barcode: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return await this.prisma.product.count({
+      where: whereClause,
+    });
   }
 
   async findById(

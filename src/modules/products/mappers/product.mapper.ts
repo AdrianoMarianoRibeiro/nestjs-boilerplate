@@ -27,4 +27,15 @@ export abstract class ProductMapper {
       { rel: 'create', method: 'POST', href: '/products' },
     ]);
   }
+
+  static toLinksDefault() {
+    return HateoasUtil.format({}, [
+      {
+        rel: 'create',
+        href: `/products`,
+        method: 'POST',
+        description: 'Criar novo produto',
+      },
+    ]);
+  }
 }

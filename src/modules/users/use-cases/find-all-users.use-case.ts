@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { UserRepository } from '../repositories/user.repository';
 import { UserEntity } from '../entities/user.entity';
-import { QueryDto } from 'src/common/dtos';
+import { QueryDto } from '../../../common/dtos';
 
 @Injectable()
 export class FindAllUsersUseCase {

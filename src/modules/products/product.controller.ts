@@ -8,6 +8,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { CreateProductUseCase } from './use-cases/create-product.use-case';
 import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
@@ -27,6 +28,11 @@ import {
   ApiFindProductByUuid,
   ApiUpdateProduct,
 } from '../../common/decorators/docs/swagger/products.decorator';
+import { QueryDto } from '../../common/dtos/query.dto';
+import { IResponse } from '../../common/interfaces/response.interface';
+import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { PaginationMapper } from '../../common/mappers/pagination.mapper';
+import { ProductEntity } from './entities/product.entity';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('products')
@@ -54,9 +60,28 @@ export class ProductController {
 
   @ApiFindAllProducts()
   @Get()
-  async findAll(@AuthUser() currentUser: UserEntity) {
-    const products = await this.findAllProductsUseCase.execute(currentUser);
-    return ProductMapper.toCollectionResponse(products);
+  async findAll(
+    @Query() queryDto: QueryDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const { products, total } =
+      await this.findAllProductsUseCase.executePaginated(queryDto, currentUser);
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: products.map((product: ProductEntity) =>
+          ProductMapper.toResponse(product),
+        ),
+        meta: PaginationMapper.calculateMeta(
+          total,
+          queryDto.page || 1,
+          queryDto.limit || 10,
+        ),
+        _links: ProductMapper.toLinksDefault()._links,
+      },
+    });
   }
 
   @ApiFindProductByUuid()

@@ -38,4 +38,15 @@ export abstract class CustomerMapper {
       { rel: 'create', href: '/customers', method: 'POST' },
     ]);
   }
+
+  static toLinksDefault() {
+    return HateoasUtil.format({}, [
+      {
+        rel: 'create',
+        href: `/customers`,
+        method: 'POST',
+        description: 'Criar novo cliente',
+      },
+    ]);
+  }
 }

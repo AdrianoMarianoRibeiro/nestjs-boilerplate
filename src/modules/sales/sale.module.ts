@@ -3,6 +3,7 @@ import { SaleController } from './sale.controller';
 import { ExecuteSaleUseCase } from './use-cases/execute-sale.use-case';
 import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
 import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
+import { FindAllSalesUseCase } from './use-cases/find-all-sales.use-case';
 import { SaleRepository } from './repositories/sale.repository';
 import { ProductsModule } from '../products/products.module';
 import { CashierModule } from '../cashier/cashier.module';
@@ -25,6 +26,7 @@ import { CustomersModule } from '../customers/customers.module';
     ExecuteSaleUseCase,
     GenerateReceiptUseCase,
     FindSaleByUuidUseCase,
+    FindAllSalesUseCase,
     SaleRepository,
   ],
   exports: [SaleRepository],

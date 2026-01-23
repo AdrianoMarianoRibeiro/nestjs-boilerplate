@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CashierSessionEntity } from '../entities/cashier-session.entity';
-import { CustomException } from 'src/common/exceptions/custom.exception';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 interface CreateCashierSessionData {
   userId: bigint;

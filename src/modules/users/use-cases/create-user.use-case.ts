@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { BcryptService } from 'src/modules/auth/service/bcrypt.service';
+import { BcryptService } from '../../auth/service/bcrypt.service';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UserEntity } from '../entities/user.entity';

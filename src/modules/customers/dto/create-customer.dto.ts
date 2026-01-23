@@ -40,14 +40,4 @@ export class CreateCustomerDto {
   @IsString()
   @IsOptional()
   address?: string;
-
-  @ApiProperty({
-    description:
-      'UUID da licença do cliente (CustomerLicense) ao qual este cliente está vinculado',
-    example: '01JQXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
-    nullable: false,
-  })
-  @IsString()
-  @IsNotEmpty()
-  customerLicenseId: string;
 }

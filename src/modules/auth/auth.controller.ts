@@ -2,7 +2,7 @@ import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import {
   ApiLogin,
   ApiRefreshToken,
-} from 'src/common/decorators/docs/swagger/auth-user.decorator';
+} from '../../common/decorators/docs/swagger/auth-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { UserEntity } from '../users/entities/user.entity';

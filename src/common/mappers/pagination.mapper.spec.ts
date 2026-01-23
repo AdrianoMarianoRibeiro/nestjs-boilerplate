@@ -29,51 +29,18 @@ describe('PaginationMapper', () => {
           description: 'Página atual',
         },
       ];
-      const statusCode = 200;
-      const message = 'Items listados com sucesso';
 
       // Act
       const result: IPagination<any> = PaginationMapper.toPagination(
         items,
         meta,
         links,
-        statusCode,
-        message,
       );
 
       // Assert
-      expect(result.statusCode).toBe(200);
-      expect(result.message).toBe('Items listados com sucesso');
-      expect(result.data.items).toHaveLength(2);
-      expect(result.data.meta).toEqual(meta);
-      expect(result.data._links).toBeDefined();
-    });
-
-    it('deve usar statusCode padrão 200 quando não fornecido', () => {
-      // Arrange
-      const items = [{ id: '1', name: 'Item 1' }];
-      const meta: IPaginationMeta = {
-        total: 1,
-        page: 1,
-        limit: 10,
-        totalPages: 1,
-        hasNextPage: false,
-        hasPreviousPage: false,
-      };
-      const links: HateoasLink[] = [];
-      const message = 'Teste';
-
-      // Act
-      const result = PaginationMapper.toPagination(
-        items,
-        meta,
-        links,
-        undefined,
-        message,
-      );
-
-      // Assert
-      expect(result.statusCode).toBe(200);
+      expect(result.items).toHaveLength(2);
+      expect(result.meta).toEqual(meta);
+      expect(result._links).toBeDefined();
     });
 
     it('deve lidar com lista vazia corretamente', () => {
@@ -88,20 +55,13 @@ describe('PaginationMapper', () => {
         hasPreviousPage: false,
       };
       const links: HateoasLink[] = [];
-      const message = 'Nenhum item encontrado';
 
       // Act
-      const result = PaginationMapper.toPagination(
-        items,
-        meta,
-        links,
-        200,
-        message,
-      );
+      const result = PaginationMapper.toPagination(items, meta, links);
 
       // Assert
-      expect(result.data.items).toHaveLength(0);
-      expect(result.data.meta.total).toBe(0);
+      expect(result.items).toHaveLength(0);
+      expect(result.meta.total).toBe(0);
     });
   });
 
@@ -392,25 +352,17 @@ describe('PaginationMapper', () => {
           },
         ],
       );
-      const result = PaginationMapper.toPagination(
-        items,
-        meta,
-        links,
-        200,
-        'Items listados com sucesso',
-      );
+      const result = PaginationMapper.toPagination(items, meta, links);
 
       // Assert
-      expect(result.statusCode).toBe(200);
-      expect(result.message).toBe('Items listados com sucesso');
-      expect(result.data.items).toHaveLength(2);
-      expect(result.data.meta.total).toBe(100);
-      expect(result.data.meta.page).toBe(2);
-      expect(result.data.meta.limit).toBe(10);
-      expect(result.data.meta.totalPages).toBe(10);
-      expect(result.data.meta.hasNextPage).toBe(true);
-      expect(result.data.meta.hasPreviousPage).toBe(true);
-      expect(result.data._links).toBeDefined();
+      expect(result.items).toHaveLength(2);
+      expect(result.meta.total).toBe(100);
+      expect(result.meta.page).toBe(2);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.totalPages).toBe(10);
+      expect(result.meta.hasNextPage).toBe(true);
+      expect(result.meta.hasPreviousPage).toBe(true);
+      expect(result._links).toBeDefined();
     });
   });
 });

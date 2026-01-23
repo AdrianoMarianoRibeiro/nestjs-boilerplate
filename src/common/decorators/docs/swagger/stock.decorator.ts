@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -16,19 +16,19 @@ export function ApiRegisterStockMovement() {
       description: 'Registra uma entrada ou saída de produto no estoque.',
     }),
     ApiResponse({
-      status: 201,
+      status: HttpStatus.CREATED,
       description: 'Movimentação registrada com sucesso.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Dados inválidos.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Produto não encontrado.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -44,11 +44,11 @@ export function ApiFindAllStockMovements() {
         'Retorna um histórico de todas as movimentações de estoque realizadas.',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Lista de movimentações retornada com sucesso.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -68,15 +68,15 @@ export function ApiFindStockMovementByUuid() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Movimentação encontrada com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Movimentação não encontrada.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -97,11 +97,11 @@ export function ApiFindStockMovementsByProduct() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Lista de movimentações por produto retornada com sucesso.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );

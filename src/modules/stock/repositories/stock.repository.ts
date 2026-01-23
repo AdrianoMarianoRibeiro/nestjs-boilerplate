@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { StockMovementEntity } from '../entities/stock-movement.entity';
-import { CustomException } from 'src/common/exceptions/custom.exception';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 
 interface CreateStockMovementData {
   productId: bigint;
@@ -89,6 +89,63 @@ export class StockRepository {
           type: movement.type as 'IN' | 'OUT',
         }),
     );
+  }
+
+  async findAllPaginated(
+    skip: number,
+    take: number,
+    customerLicenseUuid: string,
+    search?: string,
+  ): Promise<StockMovementEntity[]> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { reason: { contains: search, mode: 'insensitive' } },
+        { type: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const movements = await this.prisma.stockMovement.findMany({
+      where: whereClause,
+      skip,
+      take,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return movements.map(
+      (movement) =>
+        new StockMovementEntity({
+          ...movement,
+          reason: movement.reason ?? undefined,
+          type: movement.type as 'IN' | 'OUT',
+        }),
+    );
+  }
+
+  async count(customerLicenseUuid: string, search?: string): Promise<number> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { reason: { contains: search, mode: 'insensitive' } },
+        { type: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return await this.prisma.stockMovement.count({
+      where: whereClause,
+    });
   }
 
   async findByUuid(

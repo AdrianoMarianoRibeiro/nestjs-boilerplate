@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -16,19 +16,19 @@ export function ApiCreateProduct() {
       description: 'Cria um novo produto no catálogo do sistema.',
     }),
     ApiResponse({
-      status: 201,
+      status: HttpStatus.CREATED,
       description: 'Produto cadastrado com sucesso.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Dados inválidos.',
     }),
     ApiResponse({
-      status: 409,
+      status: HttpStatus.CONFLICT,
       description: 'Produto com código interno ou nome já existente.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -43,11 +43,11 @@ export function ApiFindAllProducts() {
       description: 'Retorna uma lista de todos os produtos cadastrados.',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Lista de produtos retornada com sucesso.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -68,15 +68,15 @@ export function ApiFindProductByUuid() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Produto encontrado com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Produto não encontrado.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -96,19 +96,19 @@ export function ApiUpdateProduct() {
       type: 'string',
     }),
     ApiResponse({
-      status: 200,
+      status: HttpStatus.OK,
       description: 'Produto atualizado com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Produto não encontrado.',
     }),
     ApiResponse({
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Dados inválidos.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );
@@ -128,15 +128,15 @@ export function ApiDeleteProduct() {
       type: 'string',
     }),
     ApiResponse({
-      status: 204,
+      status: HttpStatus.NO_CONTENT,
       description: 'Produto removido com sucesso.',
     }),
     ApiResponse({
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       description: 'Produto não encontrado.',
     }),
     ApiResponse({
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );

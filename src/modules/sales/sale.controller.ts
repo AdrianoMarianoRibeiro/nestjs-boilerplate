@@ -1,20 +1,32 @@
-import { Controller, Post, Body, Get, Param, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  HttpStatus,
+  Query,
+} from '@nestjs/common';
 import { ExecuteSaleUseCase } from './use-cases/execute-sale.use-case';
 import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
 import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
+import { FindAllSalesUseCase } from './use-cases/find-all-sales.use-case';
 import { CreateSaleDto } from './dto/create-sale.dto';
-import { SaleRepository } from './repositories/sale.repository';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { UserEntity } from '../users/entities/user.entity';
 import { SaleMapper } from './mappers/sale.mapper';
-import { CustomException } from '../../common/exceptions/custom.exception';
 import {
   ApiExecuteSale,
   ApiFindAllSales,
   ApiFindSaleByUuid,
   ApiGenerateReceipt,
 } from '../../common/decorators/docs/swagger/sales.decorator';
+import { QueryDto } from '../../common/dtos/query.dto';
+import { IResponse } from '../../common/interfaces/response.interface';
+import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { PaginationMapper } from '../../common/mappers/pagination.mapper';
+import { SaleEntity } from './entities/sale.entity';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('sales')
@@ -23,7 +35,7 @@ export class SaleController {
     private readonly executeSaleUseCase: ExecuteSaleUseCase,
     private readonly generateReceiptUseCase: GenerateReceiptUseCase,
     private readonly findSaleByUuidUseCase: FindSaleByUuidUseCase,
-    private readonly saleRepository: SaleRepository,
+    private readonly findAllSalesUseCase: FindAllSalesUseCase,
   ) {}
 
   @ApiExecuteSale()
@@ -50,18 +62,28 @@ export class SaleController {
 
   @ApiFindAllSales()
   @Get()
-  async findAll(@AuthUser() currentUser: UserEntity) {
-    if (!currentUser.customerLicenseId) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.FORBIDDEN,
-        data: 'Usuário não está associado a nenhuma licença de cliente',
-      });
-    }
-    const sales = await this.saleRepository.findAll(
-      currentUser.customerLicenseId,
+  async findAll(
+    @Query() queryDto: QueryDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const { sales, total } = await this.findAllSalesUseCase.executePaginated(
+      queryDto,
+      currentUser,
     );
-    return SaleMapper.toCollectionResponse(sales);
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: sales.map((sale: SaleEntity) => SaleMapper.toResponse(sale)),
+        meta: PaginationMapper.calculateMeta(
+          total,
+          queryDto.page || 1,
+          queryDto.limit || 10,
+        ),
+        _links: SaleMapper.toLinksDefault()._links,
+      },
+    });
   }
 
   @ApiFindSaleByUuid()

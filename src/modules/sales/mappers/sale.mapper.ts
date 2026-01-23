@@ -31,4 +31,15 @@ export abstract class SaleMapper {
       { rel: 'create', method: 'POST', href: '/sales' },
     ]);
   }
+
+  static toLinksDefault() {
+    return HateoasUtil.format({}, [
+      {
+        rel: 'create',
+        href: `/sales`,
+        method: 'POST',
+        description: 'Executar nova venda',
+      },
+    ]);
+  }
 }

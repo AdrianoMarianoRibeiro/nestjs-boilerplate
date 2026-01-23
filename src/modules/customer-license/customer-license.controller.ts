@@ -45,6 +45,7 @@ export class CustomerLicenseController {
   ) {
     const customerLicense = await this.createCustomerLicenseUseCase.execute(
       createCustomerLicenseDto,
+      currentUser,
     );
     return CustomerLicenseMapper.toResponse(customerLicense);
   }
@@ -55,8 +56,10 @@ export class CustomerLicenseController {
     @Param('uuid') uuid: string,
     @AuthUser() currentUser: UserEntity,
   ) {
-    const customerLicense =
-      await this.findCustomerLicenseByUuidUseCase.execute(uuid);
+    const customerLicense = await this.findCustomerLicenseByUuidUseCase.execute(
+      uuid,
+      currentUser,
+    );
     return CustomerLicenseMapper.toResponse(customerLicense);
   }
 
@@ -70,6 +73,7 @@ export class CustomerLicenseController {
     const customerLicense = await this.updateCustomerLicenseUseCase.execute(
       uuid,
       updateCustomerLicenseDto,
+      currentUser,
     );
     return CustomerLicenseMapper.toResponse(customerLicense);
   }
@@ -81,6 +85,6 @@ export class CustomerLicenseController {
     @Param('uuid') uuid: string,
     @AuthUser() currentUser: UserEntity,
   ) {
-    return this.deleteCustomerLicenseUseCase.execute(uuid);
+    return this.deleteCustomerLicenseUseCase.execute(uuid, currentUser);
   }
 }

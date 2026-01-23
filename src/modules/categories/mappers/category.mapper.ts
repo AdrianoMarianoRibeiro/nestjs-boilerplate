@@ -25,4 +25,15 @@ export abstract class CategoryMapper {
       { rel: 'create', method: 'POST', href: '/categories' },
     ]);
   }
+
+  static toLinksDefault() {
+    return HateoasUtil.format({}, [
+      {
+        rel: 'create',
+        href: `/categories`,
+        method: 'POST',
+        description: 'Criar nova categoria',
+      },
+    ]);
+  }
 }

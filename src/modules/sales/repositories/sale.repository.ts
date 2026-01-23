@@ -130,6 +130,86 @@ export class SaleRepository {
     );
   }
 
+  async findAllPaginated(
+    skip: number,
+    take: number,
+    customerLicenseId: bigint,
+    search?: string,
+  ): Promise<SaleEntity[]> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { uuid: { contains: search, mode: 'insensitive' } },
+        { status: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const sales = await this.prisma.sale.findMany({
+      where: whereClause,
+      skip,
+      take,
+      include: { items: true, payments: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return sales.map(
+      (sale) =>
+        new SaleEntity({
+          ...sale,
+          status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
+          customer: sale.customerId
+            ? new CustomerEntity({ id: sale.customerId })
+            : undefined,
+          user: new UserEntity({ id: sale.userId }),
+          cashierSession: new CashierSessionEntity({
+            id: sale.cashierSessionId,
+          }),
+          items: sale.items.map(
+            (saleItem) =>
+              new SaleItemEntity({
+                ...saleItem,
+                product: new ProductEntity({ id: saleItem.productId }),
+              }),
+          ),
+          payments: sale.payments.map(
+            (salePayment) =>
+              new SalePaymentEntity({
+                ...salePayment,
+                installments: salePayment.installments ?? undefined,
+                method: salePayment.method as
+                  | 'CASH'
+                  | 'CREDIT_CARD'
+                  | 'DEBIT_CARD'
+                  | 'PIX'
+                  | 'TERM',
+              }),
+          ),
+        }),
+    );
+  }
+
+  async count(customerLicenseId: bigint, search?: string): Promise<number> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { uuid: { contains: search, mode: 'insensitive' } },
+        { status: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return await this.prisma.sale.count({
+      where: whereClause,
+    });
+  }
+
   async findByUuid(
     uuid: string,
     customerLicenseId: bigint,
