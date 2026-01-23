@@ -156,8 +156,9 @@ async function main() {
 
     console.log(`Admin user created: ${adminUser.login}`);
 
-    // Create 10 Operator Users
-    for (let j = 1; j <= 10; j++) {
+    // Create 20 Operator Users
+    for (let j = 1; j <= 50; j++) {
+      const uuid = generateUuidV7();
       const login = `user${i}_${j}`;
       await prisma.user.upsert({
         where: { login },
@@ -170,7 +171,7 @@ async function main() {
           },
         },
         create: {
-          uuid: generateUuidV7(),
+          uuid,
           name: `Operator ${j} for Admin ${i}`,
           login,
           password: hashedPassword,
@@ -180,8 +181,27 @@ async function main() {
           },
         },
       });
+
+      const name = `Cliente ${j} for Admin ${i}`;
+      const cpf = `0001112223${i}${j}`;
+      await prisma.customer.upsert({
+        where: { cpf },
+        update: {
+          name,
+          phone: `119999999${i}${j}`,
+          cpf,
+          customerLicenseId: customerLicense.id,
+        },
+        create: {
+          uuid,
+          name,
+          phone: `119999999${i}${j}`,
+          cpf,
+          customerLicenseId: customerLicense.id,
+        },
+      });
     }
-    console.log(`Created 10 users for Admin ${i}`);
+    console.log(`Created 20 users for Admin ${i}`);
   }
 
   console.log('Seeding complete!');
