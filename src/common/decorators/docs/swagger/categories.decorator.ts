@@ -82,6 +82,25 @@ export function ApiFindCategoryByUuid() {
   );
 }
 
+export function ApiGetAllCategories() {
+  return applyDecorators(
+    ApiTags('Category'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Listar todas as categorias',
+      description: 'Retorna uma lista de todas as categorias cadastradas.',
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Lista de categorias retornada com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
 export function ApiUpdateCategory() {
   return applyDecorators(
     ApiTags('Category'),

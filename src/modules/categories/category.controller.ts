@@ -1,38 +1,39 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
-  Put,
+  Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Post,
+  Put,
   Query,
 } from '@nestjs/common';
-import { CreateCategoryUseCase } from './use-cases/create-category.use-case';
-import { FindAllCategoriesUseCase } from './use-cases/find-all-categories.use-case';
-import { FindCategoryByUuidUseCase } from './use-cases/find-category-by-uuid.use-case';
-import { UpdateCategoryUseCase } from './use-cases/update-category.use-case';
-import { DeleteCategoryUseCase } from './use-cases/delete-category.use-case';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { AuthUser } from '../../common/decorators/user-auth.decorator';
-import { UserEntity } from '../users/entities/user.entity';
-import { CategoryMapper } from './mappers/category.mapper';
 import {
   ApiCreateCategory,
   ApiDeleteCategory,
   ApiFindAllCategories,
   ApiFindCategoryByUuid,
+  ApiGetAllCategories,
   ApiUpdateCategory,
 } from '../../common/decorators/docs/swagger/categories.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { QueryDto } from '../../common/dtos/query.dto';
 import { IResponse } from '../../common/interfaces/response.interface';
-import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
 import { PaginationMapper } from '../../common/mappers/pagination.mapper';
+import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { UserEntity } from '../users/entities/user.entity';
+import { CreateCategoryDto } from './dto/create-category.dto';
+import { UpdateCategoryDto } from './dto/update-category.dto';
 import { CategoryEntity } from './entities/category.entity';
+import { CategoryMapper } from './mappers/category.mapper';
+import { CreateCategoryUseCase } from './use-cases/create-category.use-case';
+import { DeleteCategoryUseCase } from './use-cases/delete-category.use-case';
+import { FindAllCategoriesUseCase } from './use-cases/find-all-categories.use-case';
+import { FindCategoryByUuidUseCase } from './use-cases/find-category-by-uuid.use-case';
+import { UpdateCategoryUseCase } from './use-cases/update-category.use-case';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('categories')
@@ -98,6 +99,23 @@ export class CategoryController {
       currentUser,
     );
     return CategoryMapper.toResponse(category);
+  }
+
+  @ApiGetAllCategories()
+  @Get('all')
+  async getAll(@AuthUser() currentUser: UserEntity): Promise<any> {
+    const categories = await this.findAllCategoriesUseCase.execute(currentUser);
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: categories.map((category: CategoryEntity) => {
+        const { id, customerLicenseId, ...categoryResponse } = category;
+        void id;
+        void customerLicenseId;
+        return CategoryMapper.toResponse(categoryResponse as CategoryEntity);
+      }),
+    });
   }
 
   @ApiUpdateCategory()
