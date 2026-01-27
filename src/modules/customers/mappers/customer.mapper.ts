@@ -1,15 +1,16 @@
-import { CustomerEntity } from '../entities/customer.entity';
 import { HateoasUtil } from '../../../common/utils/hateoas.util';
+import { CustomerEntity } from '../entities/customer.entity';
 
 export abstract class CustomerMapper {
   static toResponse(customer: CustomerEntity) {
-    const { id, customerLicenseId, ...customerResponse } = customer;
+    const { id, customerLicenseId, customerLicense, ...customerResponse } =
+      customer;
     void id;
     void customerLicenseId;
+    void customerLicense;
     return HateoasUtil.format(
       {
         ...customerResponse,
-        customerLicense: customer.customerLicense,
       },
       [
         {
@@ -36,12 +37,13 @@ export abstract class CustomerMapper {
 
   static toCollectionResponse(customers: CustomerEntity[]) {
     const formattedCustomers = customers.map((customer) => {
-      const { id, customerLicenseId, ...customerResponse } = customer;
+      const { id, customerLicenseId, customerLicense, ...customerResponse } =
+        customer;
       void id;
       void customerLicenseId;
+      void customerLicense;
       return {
         ...customerResponse,
-        customerLicense: customer.customerLicense,
       };
     });
     return HateoasUtil.formatCollection(formattedCustomers, [

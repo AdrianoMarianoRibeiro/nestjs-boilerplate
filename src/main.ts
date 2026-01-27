@@ -33,13 +33,14 @@ async function bootstrap() {
 
   app.setGlobalPrefix(apiPrefix);
 
-  // Swagger Documentation
-  const config = new DocumentBuilder()
-    .setTitle('API Loja de Roupas')
+  // Configuração do Swagger usando @nestjs/swagger
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('API LOJA DE ROUPAS')
     .setDescription(
-      'Documentação da API do sistema de gerenciamento de loja de roupas',
+      configService.get<string>('API_DESCRIPTION') ||
+        'Documentação da API do sistema de gerenciamento de loja de roupas',
     )
-    .setVersion('1.0')
+    .setVersion(configService.get<string>('API_VERSION') || '1.0')
     .addBearerAuth(
       {
         type: 'http',
@@ -49,13 +50,20 @@ async function bootstrap() {
         description: 'Insira o token JWT',
         in: 'header',
       },
-      'bearer', // Este é o nome da configuração de segurança
+      'bearer',
+    )
+    .addServer(
+      configService.get<string>('BACKEND_URL_BASE') || 'http://localhost:3000',
+      'Server',
     )
     .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup(`${apiPrefix}/docs`, app, document, {
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
-      persistAuthorization: true, // Mantém o token após refresh da página
+      docExpansion: 'list',
+      deepLinking: false,
+      persistAuthorization: true,
     },
   });
 
@@ -93,7 +101,7 @@ async function bootstrap() {
   ║     🚀 API LOJA DE ROUPAS - Clean Architecture            ║
   ║                                                           ║
   ║     📡 Server: http://localhost:${port}/${apiPrefix}               ║
-  ║     📚 Docs:   http://localhost:${port}/${apiPrefix}/docs          ║
+  ║     📚 Docs:   http://localhost:${port}/docs          ║
   ║     🗄️  Database: PostgreSQL 17                            ║
   ║     🔐 Auth: JWT + RBAC                                   ║
   ║                                                           ║

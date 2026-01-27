@@ -29,7 +29,6 @@ export class QueryDto {
 
   @ApiPropertyOptional({
     description: 'Termo de busca (pesquisa em título e descrição)',
-    example: 'contrato',
   })
   @IsOptional()
   @IsString()
