@@ -30,7 +30,13 @@
     "prisma:reset": "prisma migrate reset",
     "prisma:studio": "prisma studio",
     "setup": "pnpm install && pnpm run prisma:generate && pnpm run prisma:migrate:deploy && pnpm run prisma:seed",
-    "setup:fresh": "pnpm install && pnpm run prisma:generate && pnpm run prisma:reset --force"
+    "setup:fresh": "pnpm install && pnpm run prisma:generate && pnpm run prisma:reset --force",
+    "clean": "pnpm run clean:dist && pnpm run clean:processes",
+    "clean:dist": "rm -rf dist",
+    "clean:processes": "pkill -f \"nest start\" || true",
+    "clean:ports": "pkill -f \"node.*main\" || true",
+    "restart": "pnpm run clean && pnpm run start:dev",
+    "restart:debug": "pnpm run clean && pnpm run start:debug"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
@@ -72,6 +78,8 @@
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.1",
+    "@swc/cli": "^0.8.0",
+    "@swc/core": "^1.15.11",
     "@types/bcrypt": "^6.0.0",
     "@types/jest": "^30.0.0",
     "@types/multer": "^2.0.0",

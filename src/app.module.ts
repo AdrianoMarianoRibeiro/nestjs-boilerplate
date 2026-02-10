@@ -10,6 +10,7 @@ import { CashierModule } from './modules/cashier/cashier.module';
 import { SaleModule } from './modules/sales/sale.module';
 import { LicenseModule } from './modules/license/license.module';
 import { CustomerLicenseModule } from './modules/customer-license/customer-license.module';
+import { HealthModule } from './modules/health/health.module';
 import { APP_GUARD } from '@nestjs/core';
 import { LicenseGuard } from './common/guards/license.guard';
 import { AuthModule } from './modules/auth/auth.module';
@@ -34,6 +35,7 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
     }),
     PrismaModule,
     AuthModule,
+    HealthModule,
     UsersModule,
     CustomersModule,
     CategoriesModule,

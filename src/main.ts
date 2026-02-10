@@ -8,10 +8,41 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as net from 'net';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { BigIntInterceptor } from './common/interceptors/bigint.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+
+/**
+ * Verifica se uma porta está disponível
+ */
+async function isPortAvailable(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+
+    server.listen(port, () => {
+      server.once('close', () => resolve(true));
+      server.close();
+    });
+
+    server.on('error', () => resolve(false));
+  });
+}
+
+/**
+ * Encontra uma porta disponível começando pela porta especificada
+ */
+async function findAvailablePort(startPort: number): Promise<number> {
+  for (let port = startPort; port <= startPort + 10; port++) {
+    if (await isPortAvailable(port)) {
+      return port;
+    }
+  }
+  throw new Error(
+    `Nenhuma porta disponível entre ${startPort} e ${startPort + 10}`,
+  );
+}
 
 async function bootstrap() {
   const fastifyAdapter = new FastifyAdapter();
@@ -102,7 +133,25 @@ async function bootstrap() {
     new TransformInterceptor(app.get(Reflector)),
   );
 
-  const port = configService.get<number>('PORT') || 3000;
+  // Habilitar graceful shutdown
+  app.enableShutdownHooks();
+
+  const configPort = configService.get<number>('PORT') || 3000;
+
+  // Verifica e encontra uma porta disponível
+  let port: number;
+  const isPortFree = await isPortAvailable(configPort);
+
+  if (!isPortFree) {
+    console.warn(
+      `⚠️  Porta ${configPort} está ocupada, procurando por uma porta disponível...`,
+    );
+    port = await findAvailablePort(configPort);
+    console.log(`✅ Porta disponível encontrada: ${port}`);
+  } else {
+    port = configPort;
+  }
+
   await app.listen(port, '0.0.0.0'); // Escuta em todas as interfaces de rede
 
   console.log(`
@@ -118,5 +167,49 @@ async function bootstrap() {
   ║                                                           ║
   ╚═══════════════════════════════════════════════════════════╝
   `);
+
+  // Handlers para graceful shutdown
+  let isShuttingDown = false;
+
+  const gracefulShutdown = async (signal: string): Promise<void> => {
+    if (isShuttingDown) {
+      console.log(`${signal} received again, forcing shutdown...`);
+      process.exit(1);
+    }
+
+    isShuttingDown = true;
+    console.log(`\n🔄 ${signal} received, iniciando graceful shutdown...`);
+
+    try {
+      // Parar de aceitar novas conexões
+      await app.close();
+      console.log('✅ Servidor fechado com sucesso');
+      process.exit(0);
+    } catch (error) {
+      console.error('❌ Erro durante o shutdown:', error);
+      process.exit(1);
+    }
+  };
+
+  // Wrapper síncrono para os handlers de eventos
+  const handleShutdown = (signal: string) => {
+    // Não aguardamos a Promise para evitar o warning do ESLint
+    // O processo vai terminar de qualquer forma via process.exit()
+    void gracefulShutdown(signal);
+  };
+
+  const handleError = (signal: string) => (errorOrReason: unknown) => {
+    console.error(`❌ ${signal}:`, errorOrReason);
+    handleShutdown(signal);
+  };
+
+  // Registrar handlers para diferentes sinais
+  process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+  process.on('SIGINT', () => handleShutdown('SIGINT'));
+  process.on('SIGUSR2', () => handleShutdown('SIGUSR2')); // Nodemon restart
+
+  // Handlers para erros não capturados
+  process.on('uncaughtException', handleError('UNCAUGHT_EXCEPTION'));
+  process.on('unhandledRejection', handleError('UNHANDLED_REJECTION'));
 }
 void bootstrap();

@@ -1,6 +1,9 @@
-import { MemoryStorageFile, MemoryStorage } from '@blazity/nest-file-fastify';
-import { FilesInterceptor } from '@blazity/nest-file-fastify';
-import { UploadedFiles } from '@blazity/nest-file-fastify';
+import {
+  FilesInterceptor,
+  MemoryStorage,
+  MemoryStorageFile,
+  UploadedFiles,
+} from '@blazity/nest-file-fastify';
 import {
   Body,
   Controller,
@@ -59,7 +62,7 @@ export class ProductController {
   @Post()
   @UseInterceptors(
     FilesInterceptor(
-      'images',
+      'images[]',
       PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
       {
         storage: new MemoryStorage(),
