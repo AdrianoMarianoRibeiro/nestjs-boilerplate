@@ -13,7 +13,7 @@ model User {
   name              String
   login             String           @unique @db.VarChar(256)
   password          String
-  isActive          Boolean          @default(true)  @map("is_active")
+  isActive          Boolean          @default(true) @map("is_active")
   customerLicenseId BigInt?          @map("customer_license_id")
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @updatedAt @map("updated_at")
@@ -21,6 +21,7 @@ model User {
   sessions          CashierSession[]
   roles             UserRole[]
   sales             Sale[]
+  tokenBlacklist    TokenBlacklist[]
   customerLicense   CustomerLicense? @relation(fields: [customerLicenseId], references: [id])
 
   @@map("users")
@@ -52,18 +53,18 @@ model Permission {
 }
 
 model Customer {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  name              String           @db.VarChar(256)
-  phone             String?          @db.VarChar(256)
-  cpf               String?          @unique @db.VarChar(256)
-  address           String?          @db.VarChar(256)
-  customerLicenseId BigInt           @map("customer_license_id")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name              String          @db.VarChar(256)
+  phone             String?         @db.VarChar(256)
+  cpf               String?         @unique @db.VarChar(256)
+  address           String?         @db.VarChar(256)
+  customerLicenseId BigInt          @map("customer_license_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
   sales             Sale[]
-  customerLicense   CustomerLicense  @relation(fields: [customerLicenseId], references: [id])
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
 
   @@map("customers")
 }
@@ -89,38 +90,38 @@ model RolePermission {
 }
 
 model Category {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  name              String           @db.VarChar(256)
-  customerLicenseId BigInt           @map("customer_license_id")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name              String          @db.VarChar(256)
+  customerLicenseId BigInt          @map("customer_license_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
   products          Product[]
-  customerLicense   CustomerLicense  @relation(fields: [customerLicenseId], references: [id])
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
 
   @@unique([name, customerLicenseId])
   @@map("categories")
 }
 
 model Product {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  name              String           @db.VarChar(256)
-  salePrice         Float            @map("sale_price")
-  costPrice         Float            @map("cost_price")
-  status            String           @default("ACTIVE") @map("status") @db.VarChar(256)
-  categoryId        BigInt           @map("category_id")
-  customerLicenseId BigInt           @map("customer_license_id")
-  stockQuantity     Int              @default(0) @map("stock_quantity")
-  internalCode      String?          @map("internal_code") @db.VarChar(256)
-  barcode           String?          @db.VarChar(256)
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name              String          @db.VarChar(256)
+  salePrice         Float           @map("sale_price")
+  costPrice         Float           @map("cost_price")
+  status            String          @default("ACTIVE") @map("status") @db.VarChar(256)
+  categoryId        BigInt          @map("category_id")
+  customerLicenseId BigInt          @map("customer_license_id")
+  stockQuantity     Int             @default(0) @map("stock_quantity")
+  internalCode      String?         @map("internal_code") @db.VarChar(256)
+  barcode           String?         @db.VarChar(256)
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
   files             FileProduct[]
-  category          Category         @relation(fields: [categoryId], references: [id])
-  customerLicense   CustomerLicense  @relation(fields: [customerLicenseId], references: [id])
+  category          Category        @relation(fields: [categoryId], references: [id])
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
   saleItems         SaleItem[]
   movements         StockMovement[]
 
@@ -130,60 +131,60 @@ model Product {
 }
 
 model StockMovement {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  productId         BigInt           @map("product_id")
-  customerLicenseId BigInt           @map("customer_license_id")
-  type              String           @db.VarChar(256)
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  productId         BigInt          @map("product_id")
+  customerLicenseId BigInt          @map("customer_license_id")
+  type              String          @db.VarChar(256)
   quantity          Int
-  reason            String?          @db.VarChar(256)
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
-  product           Product          @relation(fields: [productId], references: [id])
-  customerLicense   CustomerLicense  @relation(fields: [customerLicenseId], references: [id])
+  reason            String?         @db.VarChar(256)
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
+  product           Product         @relation(fields: [productId], references: [id])
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
 
   @@map("stock_movements")
 }
 
 model CashierSession {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId            BigInt           @map("user_id")
-  customerLicenseId BigInt           @map("customer_license_id")
-  openingBalance    Float            @map("opening_balance")
-  closingBalance    Float?           @map("closing_balance")
-  status            String           @map("status") @db.VarChar(256)
-  openedAt          DateTime         @default(now()) @map("opened_at")
-  closedAt          DateTime?        @map("closed_at")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
-  user              User             @relation(fields: [userId], references: [id])
-  customerLicense   CustomerLicense  @relation(fields: [customerLicenseId], references: [id])
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId            BigInt          @map("user_id")
+  customerLicenseId BigInt          @map("customer_license_id")
+  openingBalance    Float           @map("opening_balance")
+  closingBalance    Float?          @map("closing_balance")
+  status            String          @map("status") @db.VarChar(256)
+  openedAt          DateTime        @default(now()) @map("opened_at")
+  closedAt          DateTime?       @map("closed_at")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
+  user              User            @relation(fields: [userId], references: [id])
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
   sales             Sale[]
 
   @@map("cashier_sessions")
 }
 
 model Sale {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  customerId        BigInt?          @map("customer_id")
-  userId            BigInt           @map("user_id")
-  cashierSessionId  BigInt           @map("cashier_session_id")
-  customerLicenseId BigInt           @map("customer_license_id")
-  totalValue        Float            @map("total_value")
-  status            String           @default("OPEN") @db.VarChar(256)
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerId        BigInt?         @map("customer_id")
+  userId            BigInt          @map("user_id")
+  cashierSessionId  BigInt          @map("cashier_session_id")
+  customerLicenseId BigInt          @map("customer_license_id")
+  totalValue        Float           @map("total_value")
+  status            String          @default("OPEN") @db.VarChar(256)
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
   items             SaleItem[]
   payments          SalePayment[]
-  cashierSession    CashierSession   @relation(fields: [cashierSessionId], references: [id])
-  customer          Customer?        @relation(fields: [customerId], references: [id])
-  user              User             @relation(fields: [userId], references: [id])
-  customerLicense   CustomerLicense  @relation(fields: [customerLicenseId], references: [id])
+  cashierSession    CashierSession  @relation(fields: [cashierSessionId], references: [id])
+  customer          Customer?       @relation(fields: [customerId], references: [id])
+  user              User            @relation(fields: [userId], references: [id])
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
 
   @@map("sales")
 }
@@ -220,16 +221,16 @@ model SalePayment {
 }
 
 model License {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  key               String           @unique @db.VarChar(256)
-  validityInDays    Int              @map("validity_in_days")
-  expiresAt         DateTime         @map("expires_at")
-  customerLicenseId BigInt           @map("customer_license_id")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
-  customerLicense   CustomerLicense  @relation(fields: [customerLicenseId], references: [id])
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  key               String          @unique @db.VarChar(256)
+  validityInDays    Int             @map("validity_in_days")
+  expiresAt         DateTime        @map("expires_at")
+  customerLicenseId BigInt          @map("customer_license_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
 
   @@map("licenses")
 }
@@ -248,13 +249,13 @@ model FileProduct {
 }
 
 model CustomerLicense {
-  id              BigInt            @id @default(autoincrement())
-  uuid            String            @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  name            String            @db.VarChar(256)
-  document        String            @unique @db.VarChar(256)
-  createdAt       DateTime          @default(now()) @map("created_at")
-  updatedAt       DateTime          @updatedAt @map("updated_at")
-  deletedAt       DateTime?         @map("deleted_at")
+  id              BigInt           @id @default(autoincrement())
+  uuid            String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name            String           @db.VarChar(256)
+  document        String           @unique @db.VarChar(256)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  deletedAt       DateTime?        @map("deleted_at")
   users           User[]
   licenses        License[]
   customers       Customer[]
@@ -265,4 +266,22 @@ model CustomerLicense {
   sales           Sale[]
 
   @@map("customers_licenses")
+}
+
+model TokenBlacklist {
+  id        BigInt    @id @default(autoincrement())
+  uuid      String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  token     String    @unique @db.Text
+  userId    BigInt    @map("user_id")
+  reason    String?   @db.VarChar(256)
+  expiresAt DateTime  @map("expires_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([token])
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("tokens_blacklist")
 }

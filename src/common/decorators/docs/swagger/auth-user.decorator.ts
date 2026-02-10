@@ -8,6 +8,7 @@ import {
 } from '@nestjs/swagger';
 import { LoginDto } from '../../../../modules/auth/dto/login.dto';
 import { RefreshTokenDto } from '../../../../modules/auth/dto/refresh-token.dto';
+import { LogoutDto } from '../../../../modules/auth/dto/logout.dto';
 
 /**
  * Decorator Swagger para documentar endpoints que requerem autenticação.
@@ -198,6 +199,161 @@ export function ApiRefreshToken() {
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
       description: 'Token de atualização inválido ou expirado.',
+    }),
+  );
+}
+
+/**
+ * Decorator Swagger para documentar o endpoint de logout.
+ *
+ * Este decorator adiciona:
+ * - Tag "Auth" para organização no Swagger
+ * - Autenticação Bearer Token obrigatória
+ * - Documentação de respostas (sucesso e erros)
+ * - Exemplos de request e response
+ *
+ * **Como usar:**
+ * Aplique este decorator no endpoint POST /auth/logout
+ *
+ * **Autenticação:**
+ * - O endpoint requer um token JWT válido no header Authorization
+ * - Formato: `Authorization: Bearer <token>`
+ * - O token será invalidado após o logout (adicionado à blacklist)
+ *
+ * **Fluxo de Logout:**
+ * 1. Cliente envia POST /auth/logout com token JWT no header
+ * 2. Sistema valida o token (assinatura, expiração)
+ * 3. Token é adicionado à blacklist (invalidação permanente)
+ * 4. Cliente recebe confirmação de logout
+ * 5. Token não pode mais ser utilizado (401 em requisições futuras)
+ *
+ * **Segurança:**
+ * - Token revogado permanece inválido até sua data de expiração original
+ * - Cleanup automático remove tokens expirados da blacklist (todo dia às 3h)
+ * - Mesmo que o token seja roubado após logout, não poderá ser utilizado
+ *
+ * **Casos de Uso:**
+ * - Logout manual do usuário
+ * - Logout de segurança (token comprometido)
+ * - Logout administrativo (revogar acesso de um usuário)
+ *
+ * @example
+ * // Uso no controller
+ * @ApiLogout()
+ * @HttpCode(HttpStatus.OK)
+ * @Post('logout')
+ * async logout(
+ *   @AuthUser() currentUser: UserEntity,
+ *   @Headers('authorization') authorization: string,
+ * ) {
+ *   const token = authorization?.replace(/^Bearer\s+/i, '').trim();
+ *   const result = await this.logoutUseCase.execute(token, currentUser.id);
+ *   return AuthMapper.toLogoutResponse(result);
+ * }
+ *
+ * @returns Decorators do Swagger combinados
+ */
+export function ApiLogout() {
+  return applyDecorators(
+    ApiTags('Auth'),
+    ApiBearerAuth(),
+    ApiBody({
+      type: LogoutDto,
+      description:
+        'Body opcional (pode ser vazio ou {}). O logout usa apenas o token do header Authorization.',
+      required: false,
+      examples: {
+        empty: {
+          summary: 'Body vazio (recomendado)',
+          value: {},
+        },
+      },
+    }),
+    ApiOperation({
+      summary: 'Realizar logout do usuário',
+      description: `
+        Invalida o token JWT atual, impedindo seu uso em requisições futuras.
+        
+        **Processo:**
+        1. Token JWT é extraído do header Authorization
+        2. Token é validado (assinatura, formato, expiração)
+        3. Token é adicionado à blacklist no banco de dados
+        4. Cliente recebe confirmação de logout
+        
+        **Importante:**
+        - O token não poderá ser reutilizado após o logout
+        - Mesmo que o token seja roubado, não será aceito pelo sistema
+        - Para acessar recursos protegidos novamente, será necessário fazer login
+        - Tokens expirados são removidos automaticamente da blacklist (cleanup diário)
+        
+        **Segurança:**
+        - Proteção contra reutilização de tokens roubados
+        - Auditoria completa de logouts no banco de dados
+        - Invalidação permanente do token até sua expiração original
+      `,
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Logout realizado com sucesso. Token foi invalidado.',
+      schema: {
+        example: {
+          statusCode: 200,
+          message: 'Operação realizada com sucesso!',
+          data: {
+            message: 'Logout realizado com sucesso',
+            user: {
+              login: 'admin1',
+              name: 'Administrator',
+            },
+            loggedOutAt: '2026-02-10T14:30:00.000Z',
+            tokenExpiry: '2026-02-18T14:30:00.000Z',
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: `
+        **Token inválido ou não fornecido.**
+        
+        Este erro ocorre quando:
+        - O token JWT não foi fornecido no header Authorization
+        - O token JWT está malformado ou inválido
+        - O token JWT já expirou
+        - O token JWT já foi revogado anteriormente
+        
+        **Soluções:**
+        - Certifique-se de enviar o token no formato: Authorization: Bearer <token>
+        - Se o token expirou, não é necessário fazer logout (já é inválido)
+        - Se já fez logout anteriormente, ignore este erro
+      `,
+      schema: {
+        example: {
+          statusCode: 401,
+          message: 'Token inválido',
+          data: 'O token fornecido não é válido ou está malformado',
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+      description: `
+        **Erro interno do servidor.**
+        
+        Este erro ocorre quando há um problema ao processar o logout.
+        
+        **Soluções:**
+        - Tente novamente em alguns segundos
+        - Se o erro persistir, contate o suporte
+        - Verifique os logs do servidor para mais detalhes
+      `,
+      schema: {
+        example: {
+          statusCode: 500,
+          message: 'Erro ao processar logout',
+          data: 'Ocorreu um erro ao processar o logout. Por favor, tente novamente.',
+        },
+      },
     }),
   );
 }

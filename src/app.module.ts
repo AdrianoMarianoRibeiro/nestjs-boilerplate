@@ -16,6 +16,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { LicenseGuard } from './common/guards/license.guard';
 import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { JwtBlacklistGuard } from './common/guards/jwt-blacklist.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerProxyGuard } from './common/guards/throttler-proxy.guard';
@@ -85,6 +86,10 @@ import { validateEnvironmentVariables } from './common/config/env.validation';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtBlacklistGuard, // Verificar blacklist após validar JWT
     },
     {
       provide: APP_GUARD,

@@ -62,8 +62,8 @@ export class LoginUseCase {
       },
       accessToken: await this.jwtService.signAsync(payload),
       refreshToken: await this.jwtService.signAsync(payload, {
-        expiresIn:
-          this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '30d',
+        expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
+          '30d') as any,
       }),
     };
   }
