@@ -75,7 +75,10 @@ export class ProductRepository {
     };
   }
 
-  async create(data: CreateProductData): Promise<ProductEntity> {
+  async create(
+    data: CreateProductData,
+    imageData?: Array<{ path: string; url: string }>,
+  ): Promise<ProductEntity> {
     const { customerLicenseUuid, categoryId, ...productData } = data;
 
     // Find the customer license by UUID to get the ID
@@ -104,13 +107,44 @@ export class ProductRepository {
       });
     }
 
-    const product = await this.prisma.product.create({
-      data: {
-        ...productData,
-        categoryId: category.id,
-        customerLicenseId: customerLicense.id,
+    // Usar transação para garantir atomicidade (produto + imagens)
+    const product = await this.prisma.$transaction(
+      async (prismaTransaction) => {
+        // Criar produto
+        const createdProduct = await prismaTransaction.product.create({
+          data: {
+            ...productData,
+            categoryId: category.id,
+            customerLicenseId: customerLicense.id,
+          },
+        });
+
+        // Criar registros de imagens se fornecidas
+        if (imageData && imageData.length > 0) {
+          await prismaTransaction.fileProduct.createMany({
+            data: imageData.map((img) => ({
+              path: img.path,
+              productId: createdProduct.id,
+            })),
+          });
+        }
+
+        // Retornar produto com as imagens
+        return await prismaTransaction.product.findUnique({
+          where: { id: createdProduct.id },
+          include: { files: true },
+        });
       },
-    });
+    );
+
+    if (!product) {
+      throw new CustomException({
+        statusCode: 500,
+        message: 'Atenção!',
+        data: 'Erro ao criar produto',
+      });
+    }
+
     return new ProductEntity({
       ...product,
       internalCode: product.internalCode ?? undefined,
@@ -359,5 +393,62 @@ export class ProductRepository {
         },
       },
     });
+  }
+
+  /**
+   * Atualiza as imagens de um produto existente
+   * Remove as imagens antigas e adiciona as novas
+   */
+  async updateImages(
+    uuid: string,
+    customerLicenseUuid: string,
+    imageData: Array<{ path: string; url: string }>,
+  ): Promise<ProductEntity> {
+    // First verify the product belongs to the customer license
+    const existingProduct = await this.findByUuid(uuid, customerLicenseUuid);
+
+    if (!existingProduct) {
+      throw new CustomException({
+        statusCode: 404,
+        message: 'Atenção!',
+        data: `Produto não encontrado ou não pertence à licença do cliente`,
+      });
+    }
+
+    // Usar transação para garantir consistência
+    await this.prisma.$transaction(async (tx) => {
+      // Remover imagens antigas (soft delete)
+      await tx.fileProduct.updateMany({
+        where: {
+          product: {
+            uuid,
+          },
+          deletedAt: null,
+        },
+        data: {
+          deletedAt: new Date(),
+        },
+      });
+
+      // Adicionar novas imagens se fornecidas
+      if (imageData.length > 0) {
+        const product = await tx.product.findUniqueOrThrow({
+          where: { uuid },
+          select: { id: true },
+        });
+
+        await tx.fileProduct.createMany({
+          data: imageData.map((image) => ({
+            productId: product.id,
+            path: image.path,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          })),
+        });
+      }
+    });
+
+    // Retornar produto atualizado - buscar novamente para garantir dados atualizados
+    return this.findByUuid(uuid, customerLicenseUuid) as Promise<ProductEntity>;
   }
 }

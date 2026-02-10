@@ -1,38 +1,47 @@
+import { MemoryStorageFile, MemoryStorage } from '@blazity/nest-file-fastify';
+import { FilesInterceptor } from '@blazity/nest-file-fastify';
+import { UploadedFiles } from '@blazity/nest-file-fastify';
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
-  Put,
+  Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Put,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
-import { CreateProductUseCase } from './use-cases/create-product.use-case';
-import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
-import { FindProductByUuidUseCase } from './use-cases/find-product-by-uuid.use-case';
-import { UpdateProductUseCase } from './use-cases/update-product.use-case';
-import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { AuthUser } from '../../common/decorators/user-auth.decorator';
-import { UserEntity } from '../users/entities/user.entity';
-import { ProductMapper } from './mappers/product.mapper';
 import {
   ApiCreateProduct,
   ApiDeleteProduct,
   ApiFindAllProducts,
   ApiFindProductByUuid,
   ApiUpdateProduct,
+  ApiUpdateProductImages,
 } from '../../common/decorators/docs/swagger/products.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { QueryDto } from '../../common/dtos/query.dto';
+import { CustomException } from '../../common/exceptions/custom.exception';
 import { IResponse } from '../../common/interfaces/response.interface';
-import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
 import { PaginationMapper } from '../../common/mappers/pagination.mapper';
+import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { UserEntity } from '../users/entities/user.entity';
+import { PRODUCT_IMAGE_VALIDATION } from './constants/product-image-validation.constants';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductEntity } from './entities/product.entity';
+import { ProductMapper } from './mappers/product.mapper';
+import { CreateProductUseCase } from './use-cases/create-product.use-case';
+import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
+import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
+import { FindProductByUuidUseCase } from './use-cases/find-product-by-uuid.use-case';
+import { UpdateProductImagesUseCase } from './use-cases/update-product-images.use-case';
+import { UpdateProductUseCase } from './use-cases/update-product.use-case';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('products')
@@ -42,19 +51,42 @@ export class ProductController {
     private readonly findAllProductsUseCase: FindAllProductsUseCase,
     private readonly findProductByUuidUseCase: FindProductByUuidUseCase,
     private readonly updateProductUseCase: UpdateProductUseCase,
+    private readonly updateProductImagesUseCase: UpdateProductImagesUseCase,
     private readonly deleteProductUseCase: DeleteProductUseCase,
   ) {}
 
   @ApiCreateProduct()
   @Post()
+  @UseInterceptors(
+    FilesInterceptor(
+      'images',
+      PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
+      {
+        storage: new MemoryStorage(),
+        limits: {
+          fileSize: PRODUCT_IMAGE_VALIDATION.validationOptions.maxSizeInBytes,
+          files: PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
+        },
+        filter: (req, file) => {
+          return PRODUCT_IMAGE_VALIDATION.validationOptions.allowedMimeTypes.includes(
+            file.mimetype,
+          );
+        },
+      },
+    ),
+  )
   async create(
     @Body() createProductDto: CreateProductDto,
+    @UploadedFiles() images: MemoryStorageFile[] = [],
     @AuthUser() currentUser: UserEntity,
   ) {
+    // Executar UseCase com imagens
     const product = await this.createProductUseCase.execute(
       createProductDto,
       currentUser,
+      images,
     );
+
     return ProductMapper.toResponse(product);
   }
 
@@ -109,6 +141,50 @@ export class ProductController {
       updateProductDto,
       currentUser,
     );
+    return ProductMapper.toResponse(product);
+  }
+
+  @ApiUpdateProductImages()
+  @Patch(':uuid/images')
+  @UseInterceptors(
+    FilesInterceptor(
+      'images',
+      PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
+      {
+        storage: new MemoryStorage(),
+        limits: {
+          fileSize: PRODUCT_IMAGE_VALIDATION.validationOptions.maxSizeInBytes,
+          files: PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
+        },
+        filter: (req, file) => {
+          return PRODUCT_IMAGE_VALIDATION.validationOptions.allowedMimeTypes.includes(
+            file.mimetype,
+          );
+        },
+      },
+    ),
+  )
+  async updateImages(
+    @Param('uuid') uuid: string,
+    @UploadedFiles() images: MemoryStorageFile[] = [],
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    // Validar se pelo menos uma imagem foi fornecida
+    if (images.length === 0) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.BAD_REQUEST,
+        data: 'Pelo menos uma imagem deve ser fornecida',
+      });
+    }
+
+    // Executar UseCase para atualização de imagens
+    const product = await this.updateProductImagesUseCase.execute(
+      uuid,
+      currentUser,
+      images,
+    );
+
     return ProductMapper.toResponse(product);
   }
 

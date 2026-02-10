@@ -36,7 +36,9 @@
     "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
+    "@blazity/nest-file-fastify": "^1.0.0",
     "@fastify/cors": "^11.2.0",
+    "@fastify/multipart": "^9.4.0",
     "@fastify/static": "^8.0.4",
     "@fastify/swagger": "^9.6.1",
     "@fastify/swagger-ui": "^5.2.5",
@@ -55,6 +57,8 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
     "fastify": "^5.2.1",
+    "fastify-multipart": "^5.4.0",
+    "minio": "^8.0.6",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.16.3",
@@ -70,6 +74,7 @@
     "@nestjs/testing": "^11.0.1",
     "@types/bcrypt": "^6.0.0",
     "@types/jest": "^30.0.0",
+    "@types/multer": "^2.0.0",
     "@types/node": "^22.10.7",
     "@types/passport-jwt": "^4.0.1",
     "@types/pg": "^8.16.0",

@@ -13,7 +13,65 @@ export function ApiCreateProduct() {
     ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Cadastrar um novo produto',
-      description: 'Cria um novo produto no catálogo do sistema.',
+      description: `
+**Como usar esta API:**
+
+Cadastra um novo produto no catálogo do sistema com suporte a upload de até 3 imagens.
+
+**Método HTTP:** POST
+
+**Content-Type:** multipart/form-data
+
+**Parâmetros do Formulário:**
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo |
+|-------|------|-------------|-----------|---------|
+| name | string | Sim | Nome do produto | "Camiseta Polo Masculina" |
+| salePrice | number | Sim | Preço de venda em reais (mínimo: 0) | 89.90 |
+| costPrice | number | Sim | Preço de custo em reais (mínimo: 0) | 45.00 |
+| categoryId | string (UUID) | Sim | UUID da categoria do produto | "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" |
+| stockQuantity | number | Não | Quantidade inicial em estoque (mínimo: 0) | 50 |
+| internalCode | string | Não | Código interno para controle da loja | "CAM-POLO-001" |
+| barcode | string | Não | Código de barras EAN/UPC | "7891234567890" |
+| images | file[] | Não | Array de imagens do produto (máximo 3) | [arquivo1.jpg, arquivo2.png] |
+
+**Imagens:**
+- Formatos aceitos: JPG, JPEG, PNG, WEBP
+- Tamanho máximo por imagem: 5MB
+- Quantidade máxima: 3 imagens
+- Campo opcional (pode criar produto sem imagens)
+- Armazenamento: MinIO Object Storage
+- URLs pré-assinadas com validade de 7 dias
+
+**Exemplo de uso com cURL:**
+\`\`\`bash
+curl -X POST "http://localhost:3335/api/v1/products" \\
+  -H "Authorization: Bearer SEU_TOKEN_JWT" \\
+  -F "name=Camiseta Polo Masculina" \\
+  -F "salePrice=89.90" \\
+  -F "costPrice=45.00" \\
+  -F "categoryId=018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" \\
+  -F "stockQuantity=50" \\
+  -F "internalCode=CAM-POLO-001" \\
+  -F "barcode=7891234567890" \\
+  -F "images=@foto1.jpg" \\
+  -F "images=@foto2.jpg"
+\`\`\`
+
+**Validações:**
+- Categoria deve existir e pertencer à licença do usuário
+- Código interno deve ser único por licença (se fornecido)
+- Código de barras deve ser único por licença (se fornecido)
+- Preços devem ser números positivos
+- Quantidade de estoque deve ser número inteiro não-negativo
+
+**Retorno:**
+Produto cadastrado com links HATEOAS para operações relacionadas e URLs pré-assinadas das imagens armazenadas no MinIO.
+
+**Acesso às imagens:**
+- Via API: \`GET /api/v1/files/products/uuid-da-imagem.jpg\` (rota pública)
+- Via URL pré-assinada retornada no response
+      `,
     }),
     ApiResponse({
       status: HttpStatus.CREATED,
@@ -21,15 +79,114 @@ export function ApiCreateProduct() {
     }),
     ApiResponse({
       status: HttpStatus.BAD_REQUEST,
-      description: 'Dados inválidos.',
+      description:
+        'Dados inválidos, tipo de arquivo não suportado, ou arquivo muito grande.',
+    }),
+    ApiResponse({
+      status: HttpStatus.NOT_FOUND,
+      description: 'Categoria não encontrada.',
     }),
     ApiResponse({
       status: HttpStatus.CONFLICT,
-      description: 'Produto com código interno ou nome já existente.',
+      description:
+        'Produto com código interno ou código de barras já existente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
-      description: 'Não autorizado.',
+      description: 'Token JWT inválido ou não fornecido.',
+    }),
+  );
+}
+
+export function ApiUpdateProductImages() {
+  return applyDecorators(
+    ApiTags('Product'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Atualizar imagens de um produto',
+      description: `
+**Como usar esta API:**
+
+Atualiza as imagens de um produto existente. Remove todas as imagens anteriores e adiciona as novas fornecidas.
+
+**Método HTTP:** PATCH
+
+**Content-Type:** multipart/form-data
+
+**Parâmetros da URL:**
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo |
+|-------|------|-------------|-----------|---------|
+| uuid | string (UUID) | Sim | UUID do produto a ser atualizado | "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" |
+
+**Parâmetros do Formulário:**
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo |
+|-------|------|-------------|-----------|---------|
+| images | file[] | Sim | Array de novas imagens do produto (máximo 3) | [arquivo1.jpg, arquivo2.png] |
+
+**Imagens:**
+- Formatos aceitos: JPG, JPEG, PNG, WEBP
+- Tamanho máximo por imagem: 5MB
+- Quantidade máxima: 3 imagens
+- Substitui completamente as imagens anteriores
+- Armazenamento: MinIO Object Storage
+- URLs pré-assinadas com validade de 7 dias
+
+**Exemplo de uso com cURL:**
+\`\`\`bash
+curl -X PATCH "http://localhost:3335/api/v1/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b/images" \\
+  -H "Authorization: Bearer SEU_TOKEN_JWT" \\
+  -F "images=@nova_foto1.jpg" \\
+  -F "images=@nova_foto2.webp" \\
+  -F "images=@nova_foto3.png"
+\`\`\`
+
+**Validações:**
+- Produto deve existir e pertencer à licença do usuário
+- Pelo menos uma imagem deve ser fornecida
+- Formatos e tamanhos das imagens devem ser válidos
+
+**Retorno:**
+Produto atualizado com as novas imagens e links HATEOAS para operações relacionadas.
+
+**Acesso às imagens:**
+- Via API: \`GET /api/v1/files/products/uuid-da-imagem.jpg\` (rota pública)
+- Via URL pré-assinada retornada no response
+
+**Rollback automático:**
+Em caso de falha na atualização, as novas imagens enviadas são automaticamente removidas do storage, mantendo as imagens anteriores intactas.
+      `,
+    }),
+    ApiParam({
+      name: 'uuid',
+      description: 'UUID do produto cujas imagens serão atualizadas',
+      type: 'string',
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Imagens do produto atualizadas com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.BAD_REQUEST,
+      description:
+        'Dados inválidos, tipo de arquivo não suportado, arquivo muito grande, ou nenhuma imagem fornecida.',
+    }),
+    ApiResponse({
+      status: HttpStatus.NOT_FOUND,
+      description: 'Produto não encontrado.',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Token JWT inválido ou não fornecido.',
     }),
   );
 }

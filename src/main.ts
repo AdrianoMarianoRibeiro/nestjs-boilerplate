@@ -1,4 +1,5 @@
 import cors from '@fastify/cors';
+import multipart from '@fastify/multipart';
 import { HttpException, HttpStatus, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory, Reflector } from '@nestjs/core';
@@ -16,11 +17,20 @@ async function bootstrap() {
   const fastifyAdapter = new FastifyAdapter();
 
   // Registrar CORS plugin antes de criar a aplicação
-  await fastifyAdapter.register(cors, {
+  await fastifyAdapter.register(cors as any, {
     origin: true, // Permite todas as origens (para desenvolvimento)
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  });
+
+  // Registrar plugin multipart para upload de arquivos
+  await fastifyAdapter.register(multipart as any, {
+    attachFieldsToBody: false,
+    limits: {
+      fileSize: 5 * 1024 * 1024, // 5MB por arquivo
+      files: 5, // Máximo 5 arquivos
+    },
   });
 
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -101,9 +111,10 @@ async function bootstrap() {
   ║     🚀 API LOJA DE ROUPAS - Clean Architecture            ║
   ║                                                           ║
   ║     📡 Server: http://localhost:${port}/${apiPrefix}               ║
-  ║     📚 Docs:   http://localhost:${port}/docs          ║
+  ║     📚 Docs:   http://localhost:${port}/docs                 ║
   ║     🗄️  Database: PostgreSQL 17                            ║
   ║     🔐 Auth: JWT + RBAC                                   ║
+  ║     📦 Storage: MinIO Object Storage                      ║
   ║                                                           ║
   ╚═══════════════════════════════════════════════════════════╝
   `);

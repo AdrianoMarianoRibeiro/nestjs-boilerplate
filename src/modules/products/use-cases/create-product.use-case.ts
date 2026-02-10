@@ -1,17 +1,26 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
-import { ProductRepository } from '../repositories/product.repository';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { CustomException } from '../../../common/exceptions/custom.exception';
+import type {
+  IStorageService,
+  UploadedFile,
+} from '../../../common/interfaces/storage.interface';
+import { UserEntity } from '../../users/entities/user.entity';
+import { PRODUCT_IMAGE_VALIDATION } from '../constants/product-image-validation.constants';
 import { CreateProductDto } from '../dto/create-product.dto';
 import { ProductEntity } from '../entities/product.entity';
-import { CustomException } from '../../../common/exceptions/custom.exception';
-import { UserEntity } from '../../users/entities/user.entity';
+import { ProductRepository } from '../repositories/product.repository';
 
 @Injectable()
 export class CreateProductUseCase {
-  constructor(private readonly productRepository: ProductRepository) {}
+  constructor(
+    private readonly productRepository: ProductRepository,
+    @Inject('IStorageService') private readonly storageService: IStorageService,
+  ) {}
 
   async execute(
     dto: CreateProductDto,
     currentUser: UserEntity,
+    images?: UploadedFile[],
   ): Promise<ProductEntity> {
     const customerLicenseUuid = currentUser.customerLicenseUuid;
 
@@ -58,9 +67,36 @@ export class CreateProductUseCase {
       });
     }
 
-    return this.productRepository.create({
-      ...dto,
-      customerLicenseUuid,
-    });
+    // Processar imagens se fornecidas
+    let imageData: Array<{ path: string; url: string }> = [];
+    if (images && images.length > 0) {
+      // Validar e salvar imagens usando o serviço genérico
+      const storedFiles = await this.storageService.saveFiles(
+        images,
+        PRODUCT_IMAGE_VALIDATION,
+      );
+      imageData = storedFiles.map((file) => ({
+        path: file.path,
+        url: file.url,
+      }));
+    }
+
+    // Criar produto com imagens
+    try {
+      return await this.productRepository.create(
+        {
+          ...dto,
+          customerLicenseUuid,
+        },
+        imageData,
+      );
+    } catch (error) {
+      // Rollback: deletar imagens salvas se a criação do produto falhar
+      if (imageData.length > 0) {
+        const filenames = imageData.map((img) => img.path);
+        await this.storageService.deleteFiles(filenames);
+      }
+      throw error;
+    }
   }
 }

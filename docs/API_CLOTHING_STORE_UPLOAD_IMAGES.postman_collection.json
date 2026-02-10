@@ -1,0 +1,290 @@
+{
+  "info": {
+    "name": "API Clothing Store - Upload de Imagens para Produtos",
+    "description": "Exemplos específicos para testar o upload de imagens nos produtos",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3335/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "Token JWT obtido do login"
+    },
+    {
+      "key": "category_uuid",
+      "value": "",
+      "type": "string",
+      "description": "UUID de uma categoria válida"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Produto com 3 Imagens",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Camiseta Polo Premium com Imagens",
+              "type": "text"
+            },
+            {
+              "key": "salePrice",
+              "value": "89.90",
+              "type": "text"
+            },
+            {
+              "key": "costPrice",
+              "value": "45.00",
+              "type": "text"
+            },
+            {
+              "key": "categoryId",
+              "value": "{{category_uuid}}",
+              "type": "text"
+            },
+            {
+              "key": "stockQuantity",
+              "value": "50",
+              "type": "text"
+            },
+            {
+              "key": "internalCode",
+              "value": "CAM-POLO-IMG-001",
+              "type": "text"
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": [],
+              "description": "Imagem frontal do produto (JPG, PNG, WEBP - máx 5MB)"
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": [],
+              "description": "Imagem lateral do produto"
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": [],
+              "description": "Imagem dos detalhes do produto"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": ["{{base_url}}"],
+          "path": ["products"]
+        },
+        "description": "### Criar Produto com 3 Imagens\n\n**Funcionalidades testadas:**\n- Upload de múltiplas imagens (máximo permitido)\n- Validação de formato e tamanho\n- Processamento direto no controller\n- Armazenamento no MinIO\n- URLs pré-assinadas no response\n\n**Instruções:**\n1. Configure a variável `category_uuid`\n2. Anexe 3 imagens nos campos de arquivo\n3. Execute o request\n\n**Resultado esperado:**\n- Status: 201 Created\n- Response contém array `images` com 3 objetos\n- Cada imagem tem `url`, `path`, `filename`"
+      }
+    },
+    {
+      "name": "2. Produto sem Imagens (opcional)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Produto Básico sem Imagens",
+              "type": "text"
+            },
+            {
+              "key": "salePrice",
+              "value": "49.90",
+              "type": "text"
+            },
+            {
+              "key": "costPrice",
+              "value": "25.00",
+              "type": "text"
+            },
+            {
+              "key": "categoryId",
+              "value": "{{category_uuid}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": ["{{base_url}}"],
+          "path": ["products"]
+        },
+        "description": "### Criar Produto Sem Imagens\n\n**Objetivo:** Testar que o upload de imagens é realmente opcional\n\n**Resultado esperado:**\n- Status: 201 Created\n- Response contém array `images` vazio\n- Produto criado normalmente"
+      }
+    },
+    {
+      "name": "3. ERRO - Mais de 3 Imagens",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Teste Erro - Muitas Imagens",
+              "type": "text"
+            },
+            {
+              "key": "salePrice",
+              "value": "50.00",
+              "type": "text"
+            },
+            {
+              "key": "costPrice",
+              "value": "25.00",
+              "type": "text"
+            },
+            {
+              "key": "categoryId",
+              "value": "{{category_uuid}}",
+              "type": "text"
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": [],
+              "description": "4ª imagem - deve gerar erro"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": ["{{base_url}}"],
+          "path": ["products"]
+        },
+        "description": "### Teste: Erro ao Enviar Mais de 3 Imagens\n\n**Objetivo:** Validar limite máximo de imagens por produto\n\n**Instruções:**\n1. Anexe 4 imagens (uma a mais que o permitido)\n2. Execute o request\n\n**Resultado esperado:**\n- Status: 400 Bad Request\n- Mensagem: \"Máximo de 3 imagens permitidas por produto\""
+      }
+    },
+    {
+      "name": "4. ERRO - Formato Inválido",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Teste Erro - Formato Inválido",
+              "type": "text"
+            },
+            {
+              "key": "salePrice",
+              "value": "50.00",
+              "type": "text"
+            },
+            {
+              "key": "costPrice",
+              "value": "25.00",
+              "type": "text"
+            },
+            {
+              "key": "categoryId",
+              "value": "{{category_uuid}}",
+              "type": "text"
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": [],
+              "description": "Anexe um arquivo .txt, .pdf ou outro formato não-imagem"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": ["{{base_url}}"],
+          "path": ["products"]
+        },
+        "description": "### Teste: Erro com Formato de Arquivo Inválido\n\n**Objetivo:** Validar que apenas imagens são aceitas\n\n**Instruções:**\n1. Anexe um arquivo que não seja imagem (.txt, .pdf, .doc, etc.)\n2. Execute o request\n\n**Resultado esperado:**\n- Status: 400 Bad Request\n- Mensagem: \"Apenas imagens nos formatos JPEG, JPG, PNG e WebP são permitidas\""
+      }
+    },
+    {
+      "name": "5. ERRO - Arquivo Muito Grande",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Teste Erro - Arquivo Grande",
+              "type": "text"
+            },
+            {
+              "key": "salePrice",
+              "value": "50.00",
+              "type": "text"
+            },
+            {
+              "key": "costPrice",
+              "value": "25.00",
+              "type": "text"
+            },
+            {
+              "key": "categoryId",
+              "value": "{{category_uuid}}",
+              "type": "text"
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": [],
+              "description": "Anexe uma imagem maior que 5MB"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": ["{{base_url}}"],
+          "path": ["products"]
+        },
+        "description": "### Teste: Erro com Arquivo Muito Grande\n\n**Objetivo:** Validar limite de tamanho de 5MB por imagem\n\n**Instruções:**\n1. Anexe uma imagem maior que 5MB\n2. Execute o request\n\n**Resultado esperado:**\n- Status: 400 Bad Request\n- Mensagem: \"Imagem muito grande. Tamanho máximo: 5MB\""
+      }
+    }
+  ]
+}
