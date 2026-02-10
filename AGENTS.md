@@ -1,3 +1,8 @@
+---
+description: 
+alwaysApply: true
+---
+
 # Projeto: API Clothing Store
 
 API RESTful para gerenciamento de loja de roupas.
