@@ -1,8 +1,8 @@
-import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool } from 'pg';
+import { Category, PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import 'dotenv/config';
+import { Pool } from 'pg';
 import { generateUuidV7 } from '../src/common/utils/uuid.util';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -130,6 +130,74 @@ async function main() {
         customerLicenseId: customerLicense.id,
       },
     });
+
+    // Create 5 Categories for Customer License
+    const categories: Category[] = [];
+    const categoryNames = [
+      'Camisetas',
+      'Calças',
+      'Vestidos',
+      'Acessórios',
+      'Calçados',
+    ];
+
+    for (let c = 0; c < 5; c++) {
+      const categoryName = `${categoryNames[c]} - Empresa ${i}`;
+      const category = await prisma.category.upsert({
+        where: {
+          name_customerLicenseId: {
+            name: categoryName,
+            customerLicenseId: customerLicense.id,
+          },
+        },
+        update: {},
+        create: {
+          uuid: generateUuidV7(),
+          name: categoryName,
+          customerLicenseId: customerLicense.id,
+        },
+      });
+      categories.push(category);
+    }
+    console.log(`Created 5 categories for Customer License ${i}`);
+
+    // Create 50 Products for Customer License
+    for (let p = 1; p <= 50; p++) {
+      const categoryIndex = (p - 1) % categories.length;
+      const category = categories[categoryIndex];
+      const productName = `Produto ${p} - ${category.name}`;
+      const internalCode = `PROD-${i}-${p}`;
+      const barcode = `789${i}${String(p).padStart(3, '0')}`;
+
+      await prisma.product.upsert({
+        where: {
+          internalCode_customerLicenseId: {
+            internalCode,
+            customerLicenseId: customerLicense.id,
+          },
+        },
+        update: {
+          name: productName,
+          salePrice: 50 + p * 5,
+          costPrice: 30 + p * 3,
+          categoryId: category.id,
+          stockQuantity: 10 + p,
+        },
+        create: {
+          uuid: generateUuidV7(),
+          name: productName,
+          salePrice: 50 + p * 5,
+          costPrice: 30 + p * 3,
+          categoryId: category.id,
+          customerLicenseId: customerLicense.id,
+          stockQuantity: 10 + p,
+          internalCode,
+          barcode,
+          status: 'ACTIVE',
+        },
+      });
+    }
+    console.log(`Created 50 products for Customer License ${i}`);
 
     // Create Admin User
     const adminUser = await prisma.user.upsert({
