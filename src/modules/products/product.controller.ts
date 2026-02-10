@@ -1,9 +1,4 @@
-import {
-  FilesInterceptor,
-  MemoryStorage,
-  MemoryStorageFile,
-  UploadedFiles,
-} from '@blazity/nest-file-fastify';
+import { MemoryStorageFile, UploadedFiles } from '@blazity/nest-file-fastify';
 import {
   Body,
   Controller,
@@ -29,10 +24,13 @@ import {
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { QueryDto } from '../../common/dtos/query.dto';
-import { CustomException } from '../../common/exceptions/custom.exception';
+import { FileInterceptorFactory } from '../../common/factories/file-interceptor.factory';
+import { FileUploadLoggingInterceptor } from '../../common/interceptors/file-upload-logging.interceptor';
 import { IResponse } from '../../common/interfaces/response.interface';
 import { PaginationMapper } from '../../common/mappers/pagination.mapper';
 import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { FileUrlService } from '../../common/services/file-url.service';
+import { FileValidationService } from '../../common/services/file-validation.service';
 import { UserEntity } from '../users/entities/user.entity';
 import { PRODUCT_IMAGE_VALIDATION } from './constants/product-image-validation.constants';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -45,8 +43,20 @@ import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
 import { FindProductByUuidUseCase } from './use-cases/find-product-by-uuid.use-case';
 import { UpdateProductImagesUseCase } from './use-cases/update-product-images.use-case';
 import { UpdateProductUseCase } from './use-cases/update-product.use-case';
-import { FileUrlService } from '../../common/services/file-url.service';
 
+/**
+ * Controller de Produtos
+ * Segue Clean Architecture - sem lógica de negócio, apenas orquestração
+ * Segue Single Responsibility Principle - apenas manipulação de requests/responses
+ * Segue Dependency Inversion Principle - depende de abstrações (Use Cases e Services)
+ *
+ * Responsabilidades:
+ * - Receber requisições HTTP
+ * - Validar entrada (DTOs)
+ * - Delegar para Use Cases (lógica de negócio)
+ * - Delegar validação de arquivos para FileValidationService
+ * - Formatar resposta (via Mapper)
+ */
 @Roles('ADMIN', 'OPERATOR')
 @Controller('products')
 export class ProductController {
@@ -58,26 +68,25 @@ export class ProductController {
     private readonly updateProductImagesUseCase: UpdateProductImagesUseCase,
     private readonly deleteProductUseCase: DeleteProductUseCase,
     private readonly fileUrlService: FileUrlService,
+    private readonly fileValidationService: FileValidationService,
   ) {}
 
+  /**
+   * Criar novo produto
+   * Pode incluir imagens opcionais no momento da criação
+   *
+   * @param createProductDto Dados do produto
+   * @param images Array opcional de imagens (máximo 3)
+   * @param currentUser Usuário autenticado
+   * @returns Produto criado com suas imagens
+   */
   @ApiCreateProduct()
   @Post()
   @UseInterceptors(
-    FilesInterceptor(
-      'images[]',
-      PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
-      {
-        storage: new MemoryStorage(),
-        limits: {
-          fileSize: PRODUCT_IMAGE_VALIDATION.validationOptions.maxSizeInBytes,
-          files: PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
-        },
-        filter: (req, file) => {
-          return PRODUCT_IMAGE_VALIDATION.validationOptions.allowedMimeTypes.includes(
-            file.mimetype,
-          );
-        },
-      },
+    FileUploadLoggingInterceptor, // Log para debugging
+    FileInterceptorFactory.createFilesInterceptor(
+      'images',
+      PRODUCT_IMAGE_VALIDATION,
     ),
   )
   async create(
@@ -85,13 +94,23 @@ export class ProductController {
     @UploadedFiles() images: MemoryStorageFile[] = [],
     @AuthUser() currentUser: UserEntity,
   ) {
-    // Executar UseCase com imagens
+    // Delegar validação para FileValidationService (SRP)
+    this.fileValidationService.validateProductImages(
+      images,
+      PRODUCT_IMAGE_VALIDATION.validationOptions.allowedMimeTypes,
+      PRODUCT_IMAGE_VALIDATION.validationOptions.maxSizeInBytes,
+      PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
+      false, // Imagens são opcionais na criação
+    );
+
+    // Executar UseCase (lógica de negócio)
     const product = await this.createProductUseCase.execute(
       createProductDto,
       currentUser,
       images,
     );
 
+    // Formatar resposta via Mapper
     return ProductMapper.toResponse(product, this.fileUrlService);
   }
 
@@ -149,24 +168,22 @@ export class ProductController {
     return ProductMapper.toResponse(product, this.fileUrlService);
   }
 
+  /**
+   * Atualizar imagens de um produto
+   * Substitui todas as imagens existentes pelas novas
+   *
+   * @param uuid UUID do produto
+   * @param images Array de novas imagens (obrigatório, máximo 3)
+   * @param currentUser Usuário autenticado
+   * @returns Produto atualizado com novas imagens
+   */
   @ApiUpdateProductImages()
   @Patch(':uuid/images')
   @UseInterceptors(
-    FilesInterceptor(
+    FileUploadLoggingInterceptor, // Log para debugging
+    FileInterceptorFactory.createFilesInterceptor(
       'images',
-      PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
-      {
-        storage: new MemoryStorage(),
-        limits: {
-          fileSize: PRODUCT_IMAGE_VALIDATION.validationOptions.maxSizeInBytes,
-          files: PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
-        },
-        filter: (req, file) => {
-          return PRODUCT_IMAGE_VALIDATION.validationOptions.allowedMimeTypes.includes(
-            file.mimetype,
-          );
-        },
-      },
+      PRODUCT_IMAGE_VALIDATION,
     ),
   )
   async updateImages(
@@ -174,22 +191,24 @@ export class ProductController {
     @UploadedFiles() images: MemoryStorageFile[] = [],
     @AuthUser() currentUser: UserEntity,
   ) {
-    // Validar se pelo menos uma imagem foi fornecida
-    if (images.length === 0) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.BAD_REQUEST,
-        data: 'Pelo menos uma imagem deve ser fornecida',
-      });
-    }
+    // Delegar validação para FileValidationService (SRP)
+    // Imagens são OBRIGATÓRIAS na atualização
+    this.fileValidationService.validateProductImages(
+      images,
+      PRODUCT_IMAGE_VALIDATION.validationOptions.allowedMimeTypes,
+      PRODUCT_IMAGE_VALIDATION.validationOptions.maxSizeInBytes,
+      PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
+      true, // Pelo menos uma imagem é obrigatória
+    );
 
-    // Executar UseCase para atualização de imagens
+    // Executar UseCase (lógica de negócio)
     const product = await this.updateProductImagesUseCase.execute(
       uuid,
       currentUser,
       images,
     );
 
+    // Formatar resposta via Mapper
     return ProductMapper.toResponse(product, this.fileUrlService);
   }
 

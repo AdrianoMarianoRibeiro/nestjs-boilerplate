@@ -37,6 +37,6 @@ export class FileUrlService {
    * @returns Array de URLs públicas
    */
   generatePublicUrls(paths: string[]): string[] {
-    return paths.map((path) => this.generatePublicUrl(path));
+    return paths.map((path: string) => this.generatePublicUrl(path));
   }
 }

@@ -22,7 +22,9 @@ export class ProductRepository {
     customerLicenseUuid: string,
     internalCode?: string,
     barcode?: string,
+    name?: string,
   ): Promise<{
+    nameExists: boolean;
     categoryExists: boolean;
     internalCodeExists: boolean;
     barcodeExists: boolean;
@@ -54,6 +56,7 @@ export class ProductRepository {
           deletedAt: null,
         },
         select: {
+          name: true,
           internalCode: true,
           barcode: true,
         },
@@ -61,6 +64,11 @@ export class ProductRepository {
     ]);
 
     return {
+      nameExists: !!(
+        existingProducts?.name &&
+        name &&
+        existingProducts.name === name
+      ),
       categoryExists: !!categoryResult,
       internalCodeExists: !!(
         existingProducts?.internalCode &&
@@ -132,7 +140,7 @@ export class ProductRepository {
         // Retornar produto com as imagens
         return await prismaTransaction.product.findUnique({
           where: { id: createdProduct.id },
-          include: { files: true },
+          include: { files: true, category: true },
         });
       },
     );

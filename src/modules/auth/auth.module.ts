@@ -20,7 +20,9 @@ import { ValidateUserUseCase } from './use-cases/validate-user.use-case';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET') || 'secretKey',
-        signOptions: { expiresIn: '1h' },
+        signOptions: {
+          expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '8d',
+        },
       }),
     }),
   ],

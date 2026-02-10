@@ -1,6 +1,7 @@
 import { ProductEntity } from '../entities/product.entity';
 import { HateoasUtil } from '../../../common/utils/hateoas.util';
 import { FileUrlService } from '../../../common/services/file-url.service';
+import { FileProductEntity } from '../entities/file-product.entity';
 
 export abstract class ProductMapper {
   static toResponse(product: ProductEntity, fileUrlService: FileUrlService) {
@@ -18,7 +19,7 @@ export abstract class ProductMapper {
 
     // Transformar files em images com URL pública
     const images =
-      files?.map((file) => ({
+      files?.map((file: FileProductEntity) => ({
         uuid: file.uuid,
         url: fileUrlService.generatePublicUrl(file.path),
         createdAt: file.createdAt,

@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ProductController } from './product.controller';
-import { FilesController } from './files.controller';
 import { CreateProductUseCase } from './use-cases/create-product.use-case';
 import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
 import { FindProductByUuidUseCase } from './use-cases/find-product-by-uuid.use-case';
@@ -10,12 +9,13 @@ import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
 import { ProductRepository } from './repositories/product.repository';
 import { PrismaModule } from '../../common/prisma/prisma.module';
 import { CategoriesModule } from '../categories/categories.module';
+import { FilesModule } from '../files/files.module';
 import { MinioStorageService } from '../../common/services/minio-storage.service';
-import { FileUrlService } from '../../common/services/file-url.service';
+import { FileValidationService } from '../../common/services/file-validation.service';
 
 @Module({
-  imports: [PrismaModule, CategoriesModule],
-  controllers: [ProductController, FilesController],
+  imports: [PrismaModule, CategoriesModule, FilesModule],
+  controllers: [ProductController],
   providers: [
     CreateProductUseCase,
     FindAllProductsUseCase,
@@ -24,19 +24,13 @@ import { FileUrlService } from '../../common/services/file-url.service';
     UpdateProductImagesUseCase,
     DeleteProductUseCase,
     ProductRepository,
-    MinioStorageService,
-    FileUrlService,
-    // Prover IStorageService usando MinioStorageService
+    FileValidationService, // Novo service para validação de arquivos
+    // Prover IStorageService usando MinioStorageService (importado do FilesModule)
     {
       provide: 'IStorageService',
       useExisting: MinioStorageService,
     },
   ],
-  exports: [
-    ProductRepository,
-    MinioStorageService,
-    FileUrlService,
-    'IStorageService',
-  ],
+  exports: [ProductRepository],
 })
 export class ProductsModule {}

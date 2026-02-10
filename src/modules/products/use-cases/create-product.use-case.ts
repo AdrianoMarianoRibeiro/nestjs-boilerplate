@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import type {
   IStorageService,
+  IStoredFile,
   UploadedFile,
 } from '../../../common/interfaces/storage.interface';
 import { UserEntity } from '../../users/entities/user.entity';
@@ -38,6 +39,7 @@ export class CreateProductUseCase {
       customerLicenseUuid,
       dto.internalCode,
       dto.barcode,
+      dto.name,
     );
 
     // Verificar se a categoria existe
@@ -46,6 +48,15 @@ export class CreateProductUseCase {
         message: 'Atenção!',
         statusCode: HttpStatus.NOT_FOUND,
         data: 'Categoria não encontrada',
+      });
+    }
+
+    // Verificar se o nome existe
+    if (validation.nameExists) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.CONFLICT,
+        data: 'Produto com este nome já existe',
       });
     }
 
@@ -75,7 +86,7 @@ export class CreateProductUseCase {
         images,
         PRODUCT_IMAGE_VALIDATION,
       );
-      imageData = storedFiles.map((file) => ({
+      imageData = storedFiles.map((file: IStoredFile) => ({
         path: file.path,
         url: file.url,
       }));
@@ -93,7 +104,9 @@ export class CreateProductUseCase {
     } catch (error) {
       // Rollback: deletar imagens salvas se a criação do produto falhar
       if (imageData.length > 0) {
-        const filenames = imageData.map((img) => img.path);
+        const filenames = imageData.map(
+          (img: { path: string; url: string }) => img.path,
+        );
         await this.storageService.deleteFiles(filenames);
       }
       throw error;

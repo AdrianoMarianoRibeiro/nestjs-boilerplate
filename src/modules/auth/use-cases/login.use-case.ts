@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { JwtService } from '@nestjs/jwt';
 import { RoleEntity } from '../../users/entities/role.entity';
@@ -24,6 +25,7 @@ export class LoginUseCase {
   constructor(
     private readonly jwtService: JwtService,
     private readonly licenseRepository: LicenseRepository,
+    private readonly configService: ConfigService,
   ) {}
 
   async execute(user: UserEntity): Promise<LoginResult> {
@@ -60,7 +62,8 @@ export class LoginUseCase {
       },
       accessToken: await this.jwtService.signAsync(payload),
       refreshToken: await this.jwtService.signAsync(payload, {
-        expiresIn: '7d',
+        expiresIn:
+          this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '30d',
       }),
     };
   }

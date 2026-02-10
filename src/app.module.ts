@@ -5,6 +5,7 @@ import { UsersModule } from './modules/users/users.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { ProductsModule } from './modules/products/products.module';
+import { FilesModule } from './modules/files/files.module';
 import { StockModule } from './modules/stock/stock.module';
 import { CashierModule } from './modules/cashier/cashier.module';
 import { SaleModule } from './modules/sales/sale.module';
@@ -64,6 +65,7 @@ import { validateEnvironmentVariables } from './common/config/env.validation';
     PrismaModule,
     AuthModule,
     HealthModule,
+    FilesModule,
     UsersModule,
     CustomersModule,
     CategoriesModule,

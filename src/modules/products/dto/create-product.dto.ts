@@ -1,31 +1,29 @@
-import {
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Min,
-} from 'class-validator';
 import { Transform } from 'class-transformer';
+import { IsNotEmpty, IsNumber, IsOptional, IsUUID, Min } from 'class-validator';
 
 export class CreateProductDto {
-  @IsString()
-  @IsNotEmpty()
-  name: string;
+  @IsNotEmpty({
+    message: 'O nome do produto é obrigatório',
+  })
+  @Transform(({ value }) => value?.trim())
+  name: string = '';
 
   @Transform(({ value }) => parseFloat(value))
   @IsNumber()
   @Min(0)
-  salePrice: number;
+  salePrice: number = 0;
 
   @Transform(({ value }) => parseFloat(value))
   @IsNumber()
   @Min(0)
-  costPrice: number;
+  costPrice: number = 0;
 
   @IsUUID('all', { message: 'categoryId deve ser um UUID válido' })
-  @IsNotEmpty()
-  categoryId: string;
+  @IsNotEmpty({
+    message: 'A categoria é obrigatória',
+  })
+  @Transform(({ value }) => value?.trim())
+  categoryId: string = '';
 
   @Transform(({ value }) => (value ? parseInt(value, 10) : undefined))
   @IsNumber()
@@ -33,11 +31,11 @@ export class CreateProductDto {
   @IsOptional()
   stockQuantity?: number;
 
-  @IsString()
+  @Transform(({ value }) => value?.trim())
   @IsOptional()
   internalCode?: string;
 
-  @IsString()
+  @Transform(({ value }) => value?.trim())
   @IsOptional()
   barcode?: string;
 }
