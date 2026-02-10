@@ -1,4 +1,6 @@
+import compress from '@fastify/compress';
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
 import multipart from '@fastify/multipart';
 import { HttpException, HttpStatus, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -45,28 +47,122 @@ async function findAvailablePort(startPort: number): Promise<number> {
 }
 
 async function bootstrap() {
-  const fastifyAdapter = new FastifyAdapter();
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isDevelopment = process.env.NODE_ENV === 'development';
 
-  // Registrar CORS plugin antes de criar a aplicação
+  // Configurações otimizadas do Fastify para performance e segurança
+  const fastifyAdapter = new FastifyAdapter({
+    logger: isProduction
+      ? {
+          // Logger estruturado para produção (JSON)
+          level: process.env.LOG_LEVEL || 'info',
+          serializers: {
+            req: (req) => ({
+              method: req.method,
+              url: req.url,
+              ip: req.ip,
+              userAgent: req.headers['user-agent'],
+              requestId: req.id,
+            }),
+            res: (res) => ({
+              statusCode: res.statusCode,
+            }),
+          },
+          // Remover informações sensíveis dos logs
+          redact: {
+            paths: [
+              'req.headers.authorization',
+              'req.headers.cookie',
+              'req.body.password',
+              'req.body.token',
+            ],
+            remove: true,
+          },
+        }
+      : {
+          // Logger formatado para desenvolvimento (Pretty Print)
+          level: process.env.LOG_LEVEL || 'debug',
+          transport: {
+            target: 'pino-pretty',
+            options: {
+              colorize: true,
+              translateTime: 'HH:MM:ss Z',
+              ignore: 'pid,hostname',
+              singleLine: false,
+            },
+          },
+        },
+    bodyLimit: 10 * 1024 * 1024, // Limite de 10MB para body de requisições
+    requestIdLogLabel: 'reqId', // Label para request ID em logs
+    trustProxy: true, // Confiar em proxy reverso (nginx, load balancer)
+    ignoreTrailingSlash: true, // Ignorar trailing slash em rotas
+    caseSensitive: false, // Rotas case-insensitive
+    requestIdHeader: 'x-request-id', // Header customizado para request ID
+    disableRequestLogging: false, // Habilitar logging de requisições
+    connectionTimeout: 60000, // Timeout de conexão (60s)
+    keepAliveTimeout: 72000, // Keep-alive timeout (72s)
+    maxParamLength: 500, // Tamanho máximo de parâmetros de URL
+  });
+
+  // 1. Helmet - Segurança HTTP Headers (deve ser o primeiro)
+  await fastifyAdapter.register(helmet as any, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"], // Para Swagger UI
+        imgSrc: ["'self'", 'data:', 'https:'],
+      },
+    },
+    crossOriginEmbedderPolicy: false, // Desabilitar para Swagger funcionar
+  });
+
+  // 2. CORS - Configuração segura para produção
+  const allowedOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(',')
+    : ['http://localhost:3000', 'http://localhost:3001'];
+
   await fastifyAdapter.register(cors as any, {
-    origin: true, // Permite todas as origens (para desenvolvimento)
+    origin: isProduction
+      ? allowedOrigins // Produção: apenas origens permitidas
+      : true, // Desenvolvimento: todas as origens
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    maxAge: 86400, // Cache preflight por 24h
   });
 
-  // Registrar plugin multipart para upload de arquivos
+  // 3. Compressão - Reduz tamanho das respostas (otimizada)
+  await fastifyAdapter.register(compress as any, {
+    global: true, // Aplicar compressão globalmente
+    encodings: ['br', 'gzip', 'deflate'], // Priorizar Brotli, depois Gzip e Deflate
+    threshold: 2048, // Comprimir respostas maiores que 2KB (otimizado)
+    customTypes: /^text\/|application\/json|application\/javascript/, // Tipos MIME para comprimir
+    // Não comprimir arquivos já comprimidos (imagens, vídeos, etc)
+    removeContentLengthHeader: true,
+  });
+
+  // 4. Multipart - Upload de arquivos
   await fastifyAdapter.register(multipart as any, {
     attachFieldsToBody: false,
     limits: {
+      fieldNameSize: 100, // Tamanho máximo do nome do campo
+      fieldSize: 1024 * 1024, // 1MB para campos de texto
+      fields: 10, // Máximo de campos
       fileSize: 5 * 1024 * 1024, // 5MB por arquivo
       files: 5, // Máximo 5 arquivos
+      headerPairs: 2000, // Máximo de pares de headers
     },
   });
 
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     fastifyAdapter,
+    {
+      bufferLogs: true, // Buffer logs durante inicialização
+      abortOnError: false, // Não abortar em caso de erro
+      snapshot: true, // Habilitar snapshot para debugging
+    },
   );
 
   const configService = app.get(ConfigService);
@@ -74,48 +170,59 @@ async function bootstrap() {
 
   app.setGlobalPrefix(apiPrefix);
 
-  // Configuração do Swagger usando @nestjs/swagger
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('API LOJA DE ROUPAS')
-    .setDescription(
-      configService.get<string>('API_DESCRIPTION') ||
-        'Documentação da API do sistema de gerenciamento de loja de roupas',
-    )
-    .setVersion(configService.get<string>('API_VERSION') || '1.0')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        name: 'Authorization',
-        description: 'Insira o token JWT',
-        in: 'header',
-      },
-      'bearer',
-    )
-    .addServer(
-      configService.get<string>('BACKEND_URL_BASE') || 'http://localhost:3000',
-      'Server',
-    )
-    .build();
+  // Configuração do Swagger usando @nestjs/swagger (apenas em desenvolvimento)
+  if (isDevelopment) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('API LOJA DE ROUPAS')
+      .setDescription(
+        configService.get<string>('API_DESCRIPTION') ||
+          'Documentação da API do sistema de gerenciamento de loja de roupas',
+      )
+      .setVersion(configService.get<string>('API_VERSION') || '1.0')
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          name: 'Authorization',
+          description: 'Insira o token JWT',
+          in: 'header',
+        },
+        'bearer',
+      )
+      .addServer(
+        configService.get<string>('BACKEND_URL_BASE') ||
+          'http://localhost:3000',
+        'Server',
+      )
+      .build();
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, document, {
-    swaggerOptions: {
-      docExpansion: 'list',
-      deepLinking: false,
-      persistAuthorization: true,
-    },
-  });
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document, {
+      swaggerOptions: {
+        docExpansion: 'list',
+        deepLinking: false,
+        persistAuthorization: true,
+        displayRequestDuration: true, // Mostrar duração das requisições
+        filter: true, // Habilitar filtro de endpoints
+        tryItOutEnabled: true, // Habilitar "Try it out" por padrão
+      },
+      customSiteTitle: 'API Loja de Roupas - Documentação',
+    });
+  }
 
   app.useGlobalFilters(new AllExceptionsFilter());
 
+  // Global Validation Pipe com configurações otimizadas
   app.useGlobalPipes(
     new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      stopAtFirstError: true,
+      transform: true, // Transformar tipos automaticamente
+      whitelist: true, // Remover propriedades não decoradas
+      forbidNonWhitelisted: true, // Lançar erro se propriedades extras forem enviadas
+      stopAtFirstError: false, // Retornar todos os erros de validação
+      transformOptions: {
+        enableImplicitConversion: true, // Conversão implícita de tipos
+      },
       exceptionFactory: (errors) => {
         const result = errors.map((error) => ({
           property: error.property,
@@ -136,6 +243,48 @@ async function bootstrap() {
   // Habilitar graceful shutdown
   app.enableShutdownHooks();
 
+  // Hook para remover header X-Powered-By e adicionar request timeout
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onRequest', async (request, reply) => {
+      // Definir timeout por rota
+      const uploadRoutes = [
+        '/api/v1/products/upload',
+        '/api/v1/customers/import',
+      ];
+      const isUploadRoute = uploadRoutes.some((route) =>
+        request.url.startsWith(route),
+      );
+
+      const timeout = isUploadRoute
+        ? configService.get<number>('UPLOAD_TIMEOUT', 600000) // 10 minutos para uploads
+        : configService.get<number>('REQUEST_TIMEOUT', 60000); // 60 segundos padrão
+
+      // Timer de timeout
+      const timer = setTimeout(() => {
+        if (!reply.sent) {
+          reply.code(408).send({
+            statusCode: 408,
+            message: 'Request Timeout',
+            error: `A requisição demorou mais que ${timeout / 1000} segundos`,
+          });
+        }
+      }, timeout);
+
+      // Limpar timer quando a requisição finalizar
+      reply.raw.on('finish', () => clearTimeout(timer));
+      reply.raw.on('close', () => clearTimeout(timer));
+    });
+
+  // Hook para remover header X-Powered-By
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onSend', async (request, reply) => {
+      reply.removeHeader('X-Powered-By');
+    });
+
   const configPort = configService.get<number>('PORT') || 3000;
 
   // Verifica e encontra uma porta disponível
@@ -154,18 +303,33 @@ async function bootstrap() {
 
   await app.listen(port, '0.0.0.0'); // Escuta em todas as interfaces de rede
 
+  const environment = process.env.NODE_ENV || 'development';
+  const securityFeatures = [
+    '🔒 Helmet (Security Headers)',
+    '🗜️  Compression (Brotli/Gzip)',
+    '🚦 Rate Limiting (3 níveis)',
+    '✅ CORS',
+    '📝 Logger Estruturado (Pino)',
+    '⏱️  Request Timeout',
+    '✔️  Validação ENV',
+  ];
+
   console.log(`
-  ╔═══════════════════════════════════════════════════════════╗
-  ║                                                           ║
-  ║     🚀 API LOJA DE ROUPAS - Clean Architecture            ║
-  ║                                                           ║
-  ║     📡 Server: http://localhost:${port}/${apiPrefix}               ║
-  ║     📚 Docs:   http://localhost:${port}/docs                 ║
-  ║     🗄️  Database: PostgreSQL 17                            ║
-  ║     🔐 Auth: JWT + RBAC                                   ║
-  ║     📦 Storage: MinIO Object Storage                      ║
-  ║                                                           ║
-  ╚═══════════════════════════════════════════════════════════╝
+  ╔═══════════════════════════════════════════════════════════
+  ║                                                           
+  ║     🚀 API LOJA DE ROUPAS - Clean Architecture            
+  ║                                                           
+  ║     📡 Server: http://localhost:${port}/${apiPrefix}               
+  ║     📚 Docs:   ${isDevelopment ? `http://localhost:${port}/docs` : 'Desabilitado (Produção)'.padEnd(37)}                 
+  ║     🗄️  Database: PostgreSQL 17                            
+  ║     🔐 Auth: JWT + RBAC                                   
+  ║     📦 Storage: MinIO Object Storage                      
+  ║     🌍 Environment: ${environment.toUpperCase().padEnd(28)}          
+  ║                                                           
+  ║     Security & Performance:                               
+  ║     ${securityFeatures.map((feature: string) => feature.padEnd(44)).join('     \n  ║     ')}     
+  ║                                                           
+  ╚═══════════════════════════════════════════════════════════
   `);
 
   // Handlers para graceful shutdown
@@ -180,13 +344,26 @@ async function bootstrap() {
     isShuttingDown = true;
     console.log(`\n🔄 ${signal} received, iniciando graceful shutdown...`);
 
+    // Definir timeout para forçar o shutdown se demorar muito
+    const shutdownTimeout = setTimeout(() => {
+      console.error('❌ Timeout: Forçando shutdown após 30 segundos');
+      process.exit(1);
+    }, 30000);
+
     try {
-      // Parar de aceitar novas conexões
+      // 1. Parar de aceitar novas conexões
+      console.log('⏳ Fechando servidor HTTP...');
       await app.close();
-      console.log('✅ Servidor fechado com sucesso');
+      console.log('✅ Servidor HTTP fechado com sucesso');
+
+      // 2. Limpar timeout
+      clearTimeout(shutdownTimeout);
+
+      console.log('✅ Graceful shutdown concluído com sucesso');
       process.exit(0);
     } catch (error) {
       console.error('❌ Erro durante o shutdown:', error);
+      clearTimeout(shutdownTimeout);
       process.exit(1);
     }
   };
