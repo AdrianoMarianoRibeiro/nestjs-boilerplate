@@ -4,6 +4,7 @@ API RESTful para gerenciamento de loja de roupas.
 
 ## Tecnologias Utilizadas
 
+- **pnpm**: Gerenciador de pacotes.
 - **NestJS 11**: Framework Node.js para construção de aplicações eficientes e escaláveis.
 - **Prisma**: ORM moderno para Node.js e TypeScript.
 - **PostgreSQL**: Banco de dados relacional de código aberto.
