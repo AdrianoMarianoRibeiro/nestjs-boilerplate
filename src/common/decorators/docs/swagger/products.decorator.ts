@@ -37,10 +37,15 @@ Cadastra um novo produto no catálogo do sistema com suporte a upload de até 3 
 
 **Imagens:**
 - Formatos aceitos: JPG, JPEG, PNG, WEBP
+
 - Tamanho máximo por imagem: 5MB
+
 - Quantidade máxima: 3 imagens
+
 - Campo opcional (pode criar produto sem imagens)
+
 - Armazenamento: MinIO Object Storage
+
 - URLs pré-assinadas com validade de 7 dias
 
 **Exemplo de uso com cURL:**
@@ -60,9 +65,13 @@ curl -X POST "http://localhost:3335/api/v1/products" \\
 
 **Validações:**
 - Categoria deve existir e pertencer à licença do usuário
+
 - Código interno deve ser único por licença (se fornecido)
+
 - Código de barras deve ser único por licença (se fornecido)
+
 - Preços devem ser números positivos
+
 - Quantidade de estoque deve ser número inteiro não-negativo
 
 **Retorno:**
@@ -70,6 +79,7 @@ Produto cadastrado com links HATEOAS para operações relacionadas e URLs pré-a
 
 **Acesso às imagens:**
 - Via API: \`GET /api/v1/files/products/uuid-da-imagem.jpg\` (rota pública)
+
 - Via URL pré-assinada retornada no response
       `,
     }),
@@ -131,10 +141,15 @@ Atualiza as imagens de um produto existente. Remove todas as imagens anteriores 
 
 **Imagens:**
 - Formatos aceitos: JPG, JPEG, PNG, WEBP
+
 - Tamanho máximo por imagem: 5MB
+
 - Quantidade máxima: 3 imagens
+
 - Substitui completamente as imagens anteriores
+
 - Armazenamento: MinIO Object Storage
+
 - URLs pré-assinadas com validade de 7 dias
 
 **Exemplo de uso com cURL:**
@@ -196,8 +211,87 @@ export function ApiFindAllProducts() {
     ApiTags('Product'),
     ApiBearerAuth('bearer'),
     ApiOperation({
-      summary: 'Listar todos os produtos',
-      description: 'Retorna uma lista de todos os produtos cadastrados.',
+      summary: 'Listar todos os produtos (paginado)',
+      description: `
+**Como usar esta API:**
+
+Lista todos os produtos cadastrados com suporte a paginação, busca e filtros.
+
+**Método HTTP:** GET
+
+**Parâmetros de Query (opcionais):**
+
+| Parâmetro | Tipo | Padrão | Descrição | Exemplo |
+|-----------|------|--------|-----------|---------|
+| page | number | 1 | Número da página | page=1 |
+| limit | number | 10 | Quantidade de itens por página | limit=20 |
+| search | string | - | Busca por nome, código interno ou código de barras | search=camiseta |
+
+**Exemplo de uso:**
+\`\`\`bash
+GET /api/v1/products?page=1&limit=10&search=polo
+\`\`\`
+
+**Retorno:**
+Lista paginada de produtos com:
+- **images**: Array de imagens com URLs públicas (usando domínio da aplicação)
+- **category**: Objeto com dados da categoria (uuid e nome)
+- **meta**: Informações de paginação
+- **_links**: Links HATEOAS para navegação
+
+**Estrutura da resposta:**
+\`\`\`json
+{
+  "statusCode": 200,
+  "message": "Operação realizada com sucesso!",
+  "data": {
+    "items": [
+      {
+        "uuid": "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b",
+        "name": "Camiseta Polo Masculina",
+        "salePrice": 89.90,
+        "costPrice": 45.00,
+        "status": "ACTIVE",
+        "stockQuantity": 50,
+        "internalCode": "CAM-POLO-001",
+        "barcode": "7891234567890",
+        "images": [
+          {
+            "uuid": "018d39c4-5678-7f3a-9c1e-5b6d7e8f9a0b",
+            "url": "http://localhost:3335/api/v1/files/products/018d39c4-5678-7f3a.jpg",
+            "createdAt": "2024-02-10T12:00:00Z",
+            "updatedAt": "2024-02-10T12:00:00Z"
+          }
+        ],
+        "category": {
+          "uuid": "018d39c4-1234-7f3a-9c1e-5b6d7e8f9a0b",
+          "name": "Camisetas"
+        },
+        "createdAt": "2024-02-10T10:00:00Z",
+        "updatedAt": "2024-02-10T10:00:00Z",
+        "_links": [
+          { "rel": "self", "method": "GET", "href": "/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" }
+        ]
+      }
+    ],
+    "meta": {
+      "totalItems": 100,
+      "itemsPerPage": 10,
+      "currentPage": 1,
+      "totalPages": 10
+    },
+    "_links": [
+      { "rel": "create", "method": "POST", "href": "/products" }
+    ]
+  }
+}
+\`\`\`
+
+**Observações importantes:**
+- As URLs das imagens usam o domínio da aplicação (não são URLs pré-assinadas do MinIO)
+- As imagens são acessíveis via rota pública: \`GET /api/v1/files/{path}\`
+- A categoria inclui apenas uuid e nome (dados essenciais)
+      `,
     }),
     ApiResponse({
       status: HttpStatus.OK,
@@ -216,8 +310,76 @@ export function ApiFindProductByUuid() {
     ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Buscar produto por UUID',
-      description:
-        'Retorna os detalhes de um produto específico através do seu UUID.',
+      description: `
+**Como usar esta API:**
+
+Retorna os detalhes completos de um produto específico através do seu UUID.
+
+**Método HTTP:** GET
+
+**Parâmetros de URL:**
+
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|-----------|------|-------------|-----------|
+| uuid | string (UUID) | Sim | UUID do produto a ser buscado |
+
+**Exemplo de uso:**
+\`\`\`bash
+GET /api/v1/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b
+\`\`\`
+
+**Retorno:**
+Produto com todos os detalhes incluindo:
+- **images**: Array de imagens com URLs públicas (usando domínio da aplicação)
+- **category**: Objeto com dados da categoria (uuid e nome)
+- **_links**: Links HATEOAS para operações disponíveis
+
+**Estrutura da resposta:**
+\`\`\`json
+{
+  "uuid": "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b",
+  "name": "Camiseta Polo Masculina",
+  "salePrice": 89.90,
+  "costPrice": 45.00,
+  "status": "ACTIVE",
+  "stockQuantity": 50,
+  "internalCode": "CAM-POLO-001",
+  "barcode": "7891234567890",
+  "images": [
+    {
+      "uuid": "018d39c4-5678-7f3a-9c1e-5b6d7e8f9a0b",
+      "url": "http://localhost:3335/api/v1/files/products/018d39c4-5678-7f3a.jpg",
+      "createdAt": "2024-02-10T12:00:00Z",
+      "updatedAt": "2024-02-10T12:00:00Z"
+    },
+    {
+      "uuid": "018d39c4-5679-7f3a-9c1e-5b6d7e8f9a0b",
+      "url": "http://localhost:3335/api/v1/files/products/018d39c4-5679-7f3a.jpg",
+      "createdAt": "2024-02-10T12:00:00Z",
+      "updatedAt": "2024-02-10T12:00:00Z"
+    }
+  ],
+  "category": {
+    "uuid": "018d39c4-1234-7f3a-9c1e-5b6d7e8f9a0b",
+    "name": "Camisetas"
+  },
+  "createdAt": "2024-02-10T10:00:00Z",
+  "updatedAt": "2024-02-10T10:00:00Z",
+  "_links": [
+    { "rel": "self", "method": "GET", "href": "/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" },
+    { "rel": "update", "method": "PUT", "href": "/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" },
+    { "rel": "delete", "method": "DELETE", "href": "/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" },
+    { "rel": "all", "method": "GET", "href": "/products" }
+  ]
+}
+\`\`\`
+
+**Observações importantes:**
+- As URLs das imagens usam o domínio da aplicação (não são URLs pré-assinadas do MinIO)
+- As imagens são acessíveis via rota pública: \`GET /api/v1/files/{path}\`
+- A categoria inclui apenas uuid e nome (dados essenciais)
+- Se o produto não tiver imagens, o array \`images\` estará vazio
+      `,
     }),
     ApiParam({
       name: 'uuid',

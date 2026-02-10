@@ -199,17 +199,36 @@ export class ProductRepository {
       skip,
       take,
       orderBy: { createdAt: 'desc' },
+      include: {
+        files: {
+          where: { deletedAt: null },
+          select: {
+            uuid: true,
+            path: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+        category: {
+          select: {
+            uuid: true,
+            name: true,
+          },
+        },
+      },
     });
 
-    return products.map(
-      (product) =>
-        new ProductEntity({
-          ...product,
-          internalCode: product.internalCode ?? undefined,
-          barcode: product.barcode ?? undefined,
-          status: product.status as 'ACTIVE' | 'INACTIVE',
-        }),
-    );
+    return products.map((product) => {
+      const { category, files, ...productData } = product;
+      return new ProductEntity({
+        ...productData,
+        internalCode: product.internalCode ?? undefined,
+        barcode: product.barcode ?? undefined,
+        status: product.status as 'ACTIVE' | 'INACTIVE',
+        category: category ? ({ ...category } as any) : undefined,
+        files: files ? files.map((file) => ({ ...file }) as any) : undefined,
+      });
+    });
   }
 
   async count(customerLicenseUuid: string, search?: string): Promise<number> {
@@ -268,15 +287,36 @@ export class ProductRepository {
         },
         deletedAt: null,
       },
+      include: {
+        files: {
+          where: { deletedAt: null },
+          select: {
+            uuid: true,
+            path: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+        category: {
+          select: {
+            uuid: true,
+            name: true,
+          },
+        },
+      },
     });
-    return product
-      ? new ProductEntity({
-          ...product,
-          internalCode: product.internalCode ?? undefined,
-          barcode: product.barcode ?? undefined,
-          status: product.status as 'ACTIVE' | 'INACTIVE',
-        })
-      : null;
+    if (!product) {
+      return null;
+    }
+    const { category, files, ...productData } = product;
+    return new ProductEntity({
+      ...productData,
+      internalCode: product.internalCode ?? undefined,
+      barcode: product.barcode ?? undefined,
+      status: product.status as 'ACTIVE' | 'INACTIVE',
+      category: category ? ({ ...category } as any) : undefined,
+      files: files ? files.map((file) => ({ ...file }) as any) : undefined,
+    });
   }
 
   async findByCode(

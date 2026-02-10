@@ -1,16 +1,17 @@
 import {
   Controller,
   Get,
-  Param,
   HttpCode,
   HttpStatus,
   Req,
+  StreamableFile,
+  Res,
 } from '@nestjs/common';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 import { MinioStorageService } from '../../common/services/minio-storage.service';
 import { CustomException } from '../../common/exceptions/custom.exception';
 import { Public } from '../../common/decorators/public.decorator';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 /**
  * Controller responsável por servir arquivos armazenados no MinIO
@@ -42,14 +43,36 @@ export class FilesController {
     status: HttpStatus.NOT_FOUND,
     description: 'Arquivo não encontrado',
   })
-  async getFile(@Req() request: FastifyRequest) {
+  async getFile(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<StreamableFile> {
     try {
       // Extrair o caminho do arquivo da URL
+      // Remove o prefixo /api/v1/files/ ou apenas /files/ dependendo da configuração
       const url = request.url;
-      const filename = url.replace('/api/v1/files/', '');
+      let filename = url;
 
+      // Tentar remover diferentes prefixos possíveis
+      const prefixes = ['/api/v1/files/', '/files/', 'api/v1/files/', 'files/'];
+      for (const prefix of prefixes) {
+        if (filename.startsWith(prefix)) {
+          filename = filename.substring(prefix.length);
+          break;
+        }
+      }
+
+      // Remover query strings se existirem
+      const queryIndex = filename.indexOf('?');
+      if (queryIndex !== -1) {
+        filename = filename.substring(0, queryIndex);
+      }
+
+      // Log para debug (remover em produção)
+      console.log(`🔍 Buscando arquivo: "${filename}" (URL original: ${url})`);
+
+      // O MinIO retorna um NodeJS.ReadableStream que é compatível com Readable do Node
       const stream = await this.minioStorageService.downloadFile(filename);
-      const reply = (request as any).raw.res;
 
       // Detectar tipo MIME baseado na extensão
       const extension = filename.split('.').pop()?.toLowerCase();
@@ -63,11 +86,19 @@ export class FilesController {
       const contentType =
         mimeTypes[extension || ''] || 'application/octet-stream';
 
-      reply.setHeader('Content-Type', contentType);
-      reply.setHeader('Cache-Control', 'public, max-age=31536000');
+      // Definir headers usando reply do Fastify
+      reply.header('Content-Type', contentType);
+      reply.header('Cache-Control', 'public, max-age=31536000');
 
-      return stream;
+      console.log(`✅ Arquivo "${filename}" servido com sucesso`);
+
+      // Retornar StreamableFile que funciona com Fastify e Express
+      // Cast para Readable pois MinIO retorna NodeJS.ReadableStream compatível
+      return new StreamableFile(stream as any);
     } catch (error: unknown) {
+      // Log do erro para debug
+      console.error('❌ Erro ao servir arquivo:', error);
+
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.NOT_FOUND,

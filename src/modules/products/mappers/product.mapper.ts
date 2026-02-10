@@ -1,27 +1,95 @@
 import { ProductEntity } from '../entities/product.entity';
 import { HateoasUtil } from '../../../common/utils/hateoas.util';
+import { FileUrlService } from '../../../common/services/file-url.service';
 
 export abstract class ProductMapper {
-  static toResponse(product: ProductEntity) {
-    const { id, categoryId, ...productResponse } = product;
+  static toResponse(product: ProductEntity, fileUrlService: FileUrlService) {
+    const {
+      id,
+      categoryId,
+      customerLicenseId,
+      files,
+      category,
+      ...productResponse
+    } = product;
     void id;
     void categoryId;
-    return HateoasUtil.format(productResponse, [
-      { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-      { rel: 'update', method: 'PUT', href: `/products/${product.uuid}` },
-      { rel: 'delete', method: 'DELETE', href: `/products/${product.uuid}` },
-      { rel: 'all', method: 'GET', href: '/products' },
-    ]);
+    void customerLicenseId;
+
+    // Transformar files em images com URL pública
+    const images =
+      files?.map((file) => ({
+        uuid: file.uuid,
+        url: fileUrlService.generatePublicUrl(file.path),
+        createdAt: file.createdAt,
+        updatedAt: file.updatedAt,
+      })) || [];
+
+    // Incluir categoria simplificada
+    const categoryData = category
+      ? {
+          uuid: category.uuid,
+          name: category.name,
+        }
+      : null;
+
+    return HateoasUtil.format(
+      {
+        ...productResponse,
+        images,
+        category: categoryData,
+      },
+      [
+        { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
+        { rel: 'update', method: 'PUT', href: `/products/${product.uuid}` },
+        { rel: 'delete', method: 'DELETE', href: `/products/${product.uuid}` },
+        { rel: 'all', method: 'GET', href: '/products' },
+      ],
+    );
   }
 
-  static toCollectionResponse(products: ProductEntity[]) {
+  static toCollectionResponse(
+    products: ProductEntity[],
+    fileUrlService: FileUrlService,
+  ) {
     const items = products.map((product) => {
-      const { id, categoryId, ...productResponse } = product;
+      const {
+        id,
+        categoryId,
+        customerLicenseId,
+        files,
+        category,
+        ...productResponse
+      } = product;
       void id;
       void categoryId;
-      return HateoasUtil.format(productResponse, [
-        { rel: 'self', method: 'GET', href: `/products/${product.uuid}` },
-      ]);
+      void customerLicenseId;
+
+      // Transformar files em images com URL pública
+      const images =
+        files?.map((file) => ({
+          uuid: file.uuid,
+          url: fileUrlService.generatePublicUrl(file.path),
+          createdAt: file.createdAt,
+          updatedAt: file.updatedAt,
+        })) || [];
+
+      // Incluir categoria simplificada
+      const categoryData = category
+        ? {
+            uuid: category.uuid,
+            name: category.name,
+          }
+        : null;
+
+      return HateoasUtil.format(
+        {
+          ...productResponse,
+          images,
+          category: categoryData,
+        },
+        [{ rel: 'self', method: 'GET', href: `/products/${product.uuid}` }],
+      );
     });
     return HateoasUtil.formatCollection(items, [
       { rel: 'create', method: 'POST', href: '/products' },

@@ -326,7 +326,7 @@ async function bootstrap() {
   ║     📦 Storage: MinIO Object Storage                      
   ║     🌍 Environment: ${environment.toUpperCase().padEnd(28)}          
   ║                                                           
-  ║     Security & Performance:                               
+  ║     🛡️ Security & Performance:
   ║     ${securityFeatures.map((feature: string) => feature.padEnd(44)).join('     \n  ║     ')}     
   ║                                                           
   ╚═══════════════════════════════════════════════════════════

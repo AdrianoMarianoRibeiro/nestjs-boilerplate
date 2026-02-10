@@ -11,7 +11,7 @@ import { ProductRepository } from './repositories/product.repository';
 import { PrismaModule } from '../../common/prisma/prisma.module';
 import { CategoriesModule } from '../categories/categories.module';
 import { MinioStorageService } from '../../common/services/minio-storage.service';
-import type { IStorageService } from '../../common/interfaces/storage.interface';
+import { FileUrlService } from '../../common/services/file-url.service';
 
 @Module({
   imports: [PrismaModule, CategoriesModule],
@@ -25,12 +25,18 @@ import type { IStorageService } from '../../common/interfaces/storage.interface'
     DeleteProductUseCase,
     ProductRepository,
     MinioStorageService,
+    FileUrlService,
     // Prover IStorageService usando MinioStorageService
     {
       provide: 'IStorageService',
       useExisting: MinioStorageService,
     },
   ],
-  exports: [ProductRepository, MinioStorageService, 'IStorageService'],
+  exports: [
+    ProductRepository,
+    MinioStorageService,
+    FileUrlService,
+    'IStorageService',
+  ],
 })
 export class ProductsModule {}

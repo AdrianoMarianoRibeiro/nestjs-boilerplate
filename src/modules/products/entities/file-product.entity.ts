@@ -3,6 +3,7 @@ import { ProductEntity } from './product.entity';
 
 export class FileProductEntity extends BaseEntity {
   path: string;
+  url?: string; // URL pública gerada dinamicamente (opcional)
   product?: ProductEntity;
 
   constructor(partial: Partial<FileProductEntity>) {

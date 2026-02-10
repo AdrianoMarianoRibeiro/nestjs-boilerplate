@@ -45,6 +45,7 @@ import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
 import { FindProductByUuidUseCase } from './use-cases/find-product-by-uuid.use-case';
 import { UpdateProductImagesUseCase } from './use-cases/update-product-images.use-case';
 import { UpdateProductUseCase } from './use-cases/update-product.use-case';
+import { FileUrlService } from '../../common/services/file-url.service';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('products')
@@ -56,6 +57,7 @@ export class ProductController {
     private readonly updateProductUseCase: UpdateProductUseCase,
     private readonly updateProductImagesUseCase: UpdateProductImagesUseCase,
     private readonly deleteProductUseCase: DeleteProductUseCase,
+    private readonly fileUrlService: FileUrlService,
   ) {}
 
   @ApiCreateProduct()
@@ -90,7 +92,7 @@ export class ProductController {
       images,
     );
 
-    return ProductMapper.toResponse(product);
+    return ProductMapper.toResponse(product, this.fileUrlService);
   }
 
   @ApiFindAllProducts()
@@ -107,7 +109,7 @@ export class ProductController {
       message: 'Operação realizada com sucesso!',
       data: {
         items: products.map((product: ProductEntity) =>
-          ProductMapper.toResponse(product),
+          ProductMapper.toResponse(product, this.fileUrlService),
         ),
         meta: PaginationMapper.calculateMeta(
           total,
@@ -129,7 +131,7 @@ export class ProductController {
       uuid,
       currentUser,
     );
-    return ProductMapper.toResponse(product);
+    return ProductMapper.toResponse(product, this.fileUrlService);
   }
 
   @ApiUpdateProduct()
@@ -144,7 +146,7 @@ export class ProductController {
       updateProductDto,
       currentUser,
     );
-    return ProductMapper.toResponse(product);
+    return ProductMapper.toResponse(product, this.fileUrlService);
   }
 
   @ApiUpdateProductImages()
@@ -188,7 +190,7 @@ export class ProductController {
       images,
     );
 
-    return ProductMapper.toResponse(product);
+    return ProductMapper.toResponse(product, this.fileUrlService);
   }
 
   @ApiDeleteProduct()
