@@ -8,11 +8,22 @@ export abstract class SaleMapper {
     void userId;
     void customerId;
     void cashierSessionId;
-    return HateoasUtil.format(saleResponse, [
+
+    const links = [
       { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
       { rel: 'receipt', method: 'GET', href: `/sales/${sale.uuid}/receipt` },
       { rel: 'all', method: 'GET', href: '/sales' },
-    ]);
+    ];
+
+    if (sale.debt) {
+      links.push({
+        rel: 'debt',
+        method: 'GET',
+        href: `/customer-debts/${sale.debt.uuid}`,
+      });
+    }
+
+    return HateoasUtil.format(saleResponse, links);
   }
 
   static toCollectionResponse(sales: SaleEntity[]) {

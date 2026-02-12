@@ -1,9 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { CashierRepository } from '../repositories/cashier.repository';
-import { CloseCashierSessionDto } from '../dto/close-cashier-session.dto';
 import { CashierSessionEntity } from '../entities/cashier-session.entity';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { UserEntity } from '../../users/entities/user.entity';
+import { ArithmeticOperationUtil } from '../../../common/utils/arithmetic-operation.util';
 
 @Injectable()
 export class CloseCashierUseCase {
@@ -11,7 +11,6 @@ export class CloseCashierUseCase {
 
   async execute(
     uuid: string,
-    dto: CloseCashierSessionDto,
     currentUser: UserEntity,
   ): Promise<CashierSessionEntity> {
     const customerLicenseId = currentUser.customerLicenseId;
@@ -24,10 +23,11 @@ export class CloseCashierUseCase {
       });
     }
 
-    const session = await this.cashierRepository.findByUuid(
+    const session = await this.cashierRepository.findByUuidWithSales(
       uuid,
       customerLicenseId,
     );
+
     if (!session) {
       throw new CustomException({
         message: 'Atenção!',
@@ -35,6 +35,7 @@ export class CloseCashierUseCase {
         data: 'Sessão de caixa não encontrada',
       });
     }
+
     if (session.status === 'CLOSED') {
       throw new CustomException({
         message: 'Atenção!',
@@ -43,10 +44,32 @@ export class CloseCashierUseCase {
       });
     }
 
+    const closingBalance = this.calculateClosingBalance(session);
+
     return this.cashierRepository.update(uuid, customerLicenseId, {
-      closingBalance: dto.closingBalance,
+      closingBalance,
       status: 'CLOSED',
       closedAt: new Date(),
     });
+  }
+
+  private calculateClosingBalance(session: CashierSessionEntity): number {
+    let totalFromSales = 0;
+
+    for (const sale of session.sales || []) {
+      if (sale.status === 'CANCELED') continue;
+
+      for (const payment of sale.payments || []) {
+        totalFromSales = ArithmeticOperationUtil.addition(
+          totalFromSales,
+          payment.amount,
+        );
+      }
+    }
+
+    return ArithmeticOperationUtil.addition(
+      session.openingBalance,
+      totalFromSales,
+    );
   }
 }

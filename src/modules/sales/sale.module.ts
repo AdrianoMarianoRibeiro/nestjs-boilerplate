@@ -9,8 +9,8 @@ import { ProductsModule } from '../products/products.module';
 import { CashierModule } from '../cashier/cashier.module';
 import { StockModule } from '../stock/stock.module';
 import { PrismaModule } from '../../common/prisma/prisma.module';
-import { UsersModule } from '../users/users.module';
 import { CustomersModule } from '../customers/customers.module';
+import { CustomerDebtModule } from '../customer-debt/customer-debt.module';
 
 @Module({
   imports: [
@@ -18,8 +18,8 @@ import { CustomersModule } from '../customers/customers.module';
     ProductsModule,
     CashierModule,
     StockModule,
-    UsersModule,
     CustomersModule,
+    CustomerDebtModule,
   ],
   controllers: [SaleController],
   providers: [

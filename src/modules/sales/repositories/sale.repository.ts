@@ -9,6 +9,8 @@ import { CustomerEntity } from '../../customers/entities/customer.entity';
 import { UserEntity } from '../../users/entities/user.entity';
 import { CashierSessionEntity } from '../../cashier/entities/cashier-session.entity';
 import { ProductEntity } from '../../products/entities/product.entity';
+import { CustomerDebtEntity } from '../../customer-debt/entities/customer-debt.entity';
+import { CustomerDebtInstallmentEntity } from '../../customer-debt/entities/customer-debt-installment.entity';
 
 interface CreateSaleData {
   customerId: bigint | null;
@@ -220,7 +222,16 @@ export class SaleRepository {
         customerLicenseId,
         deletedAt: null,
       },
-      include: { items: { include: { product: true } }, payments: true },
+      include: {
+        items: { include: { product: true } },
+        payments: true,
+        debt: {
+          include: {
+            installments: { where: { deletedAt: null }, orderBy: { installmentNumber: 'asc' } },
+            customer: true,
+          },
+        },
+      },
     });
     if (!sale) return null;
     return new SaleEntity({
@@ -254,6 +265,28 @@ export class SaleRepository {
               | 'TERM',
           }),
       ),
+      debt: sale.debt
+        ? new CustomerDebtEntity({
+            ...sale.debt,
+            status: sale.debt.status as 'PENDING' | 'PARTIALLY_PAID' | 'PAID',
+            customer: sale.debt.customer
+              ? new CustomerEntity({
+                  ...sale.debt.customer,
+                  phone: sale.debt.customer.phone ?? undefined,
+                  cpf: sale.debt.customer.cpf ?? undefined,
+                  address: sale.debt.customer.address ?? undefined,
+                })
+              : undefined,
+            installments: sale.debt.installments?.map(
+              (installment) =>
+                new CustomerDebtInstallmentEntity({
+                  ...installment,
+                  paidAt: installment.paidAt ?? undefined,
+                  status: installment.status as 'PENDING' | 'PAID' | 'OVERDUE',
+                }),
+            ),
+          })
+        : undefined,
     });
   }
 

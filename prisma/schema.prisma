@@ -64,6 +64,7 @@ model Customer {
   updatedAt         DateTime        @updatedAt @map("updated_at")
   deletedAt         DateTime?       @map("deleted_at")
   sales             Sale[]
+  debts             CustomerDebt[]
   customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
 
   @@map("customers")
@@ -181,6 +182,7 @@ model Sale {
   deletedAt         DateTime?       @map("deleted_at")
   items             SaleItem[]
   payments          SalePayment[]
+  debt              CustomerDebt?
   cashierSession    CashierSession  @relation(fields: [cashierSessionId], references: [id])
   customer          Customer?       @relation(fields: [customerId], references: [id])
   user              User            @relation(fields: [userId], references: [id])
@@ -264,8 +266,47 @@ model CustomerLicense {
   stockMovements  StockMovement[]
   cashierSessions CashierSession[]
   sales           Sale[]
+  customerDebts   CustomerDebt[]
 
   @@map("customers_licenses")
+}
+
+model CustomerDebt {
+  id                BigInt                    @id @default(autoincrement())
+  uuid              String                    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  saleId            BigInt                    @unique @map("sale_id")
+  customerId        BigInt                    @map("customer_id")
+  customerLicenseId BigInt                    @map("customer_license_id")
+  totalAmount       Float                     @map("total_amount")
+  paidAmount        Float                     @default(0) @map("paid_amount")
+  installmentsCount Int                       @map("installments_count")
+  status            String                    @default("PENDING") @db.VarChar(256)
+  createdAt         DateTime                  @default(now()) @map("created_at")
+  updatedAt         DateTime                  @updatedAt @map("updated_at")
+  deletedAt         DateTime?                 @map("deleted_at")
+  sale              Sale                      @relation(fields: [saleId], references: [id])
+  customer          Customer                  @relation(fields: [customerId], references: [id])
+  customerLicense   CustomerLicense           @relation(fields: [customerLicenseId], references: [id])
+  installments      CustomerDebtInstallment[]
+
+  @@map("customer_debts")
+}
+
+model CustomerDebtInstallment {
+  id                BigInt       @id @default(autoincrement())
+  uuid              String       @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerDebtId    BigInt       @map("customer_debt_id")
+  installmentNumber Int          @map("installment_number")
+  amount            Float
+  dueDate           DateTime     @map("due_date")
+  paidAt            DateTime?    @map("paid_at")
+  status            String       @default("PENDING") @db.VarChar(256)
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+  deletedAt         DateTime?    @map("deleted_at")
+  customerDebt      CustomerDebt @relation(fields: [customerDebtId], references: [id])
+
+  @@map("customer_debt_installments")
 }
 
 model TokenBlacklist {

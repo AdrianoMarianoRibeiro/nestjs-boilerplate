@@ -4,6 +4,7 @@ import { UserEntity } from '../../users/entities/user.entity';
 import { CashierSessionEntity } from '../../cashier/entities/cashier-session.entity';
 import { ProductEntity } from '../../products/entities/product.entity';
 import { CustomerLicenseEntity } from '../../customer-license/entities/customer-license.entity';
+import { CustomerDebtEntity } from '../../customer-debt/entities/customer-debt.entity';
 
 export class SaleItemEntity extends BaseEntity {
   sale?: SaleEntity;
@@ -51,6 +52,7 @@ export class SaleEntity extends BaseEntity {
   status: 'OPEN' | 'PAID' | 'CANCELED';
   items?: SaleItemEntity[];
   payments?: SalePaymentEntity[];
+  debt?: CustomerDebtEntity;
 
   constructor(partial: Partial<SaleEntity>) {
     super(partial);
@@ -76,6 +78,9 @@ export class SaleEntity extends BaseEntity {
       this.payments = (partial.payments as unknown as SalePaymentEntity[]).map(
         (salePayment) => new SalePaymentEntity(salePayment),
       );
+    }
+    if (partial.debt) {
+      this.debt = new CustomerDebtEntity(partial.debt);
     }
   }
 }

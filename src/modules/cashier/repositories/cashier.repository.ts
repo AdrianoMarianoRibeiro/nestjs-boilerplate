@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CashierSessionEntity } from '../entities/cashier-session.entity';
-import { CustomException } from '../../../common/exceptions/custom.exception';
+import { UserEntity } from '../../users/entities/user.entity';
+import {
+  SaleEntity,
+  SalePaymentEntity,
+} from '../../sales/entities/sale.entity';
 
 interface CreateCashierSessionData {
   userId: bigint;
   openingBalance: number;
-  customerLicenseUuid: string;
+  customerLicenseId: bigint;
 }
 
 @Injectable()
@@ -14,34 +18,17 @@ export class CashierRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CreateCashierSessionData): Promise<CashierSessionEntity> {
-    const { customerLicenseUuid, ...sessionData } = data;
-
-    // Find the customer license by UUID to get the ID
-    const customerLicense = await this.prisma.customerLicense.findUnique({
-      where: { uuid: customerLicenseUuid },
-    });
-
-    if (!customerLicense) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: 404,
-        data: `Licença de cliente com UUID ${customerLicenseUuid} não encontrada`,
-      });
-    }
-
     const session = await this.prisma.cashierSession.create({
       data: {
-        ...sessionData,
-        customerLicenseId: customerLicense.id,
+        userId: data.userId,
+        openingBalance: data.openingBalance,
+        customerLicenseId: data.customerLicenseId,
         status: 'OPEN',
       },
+      include: { user: true },
     });
-    return new CashierSessionEntity({
-      ...session,
-      closingBalance: session.closingBalance ?? undefined,
-      closedAt: session.closedAt ?? undefined,
-      status: session.status as 'OPEN' | 'CLOSED',
-    });
+
+    return this.mapToEntity(session);
   }
 
   async findActiveSession(
@@ -56,43 +43,126 @@ export class CashierRepository {
         deletedAt: null,
       },
     });
-    return session
-      ? new CashierSessionEntity({
-          ...session,
-          closingBalance: session.closingBalance ?? undefined,
-          closedAt: session.closedAt ?? undefined,
-          status: session.status as 'OPEN' | 'CLOSED',
-        })
-      : null;
+
+    return session ? this.mapToEntity(session) : null;
   }
 
-  async findActiveSessionByUserUuid(
-    userUuid: string,
+  async findByUuid(
+    uuid: string,
     customerLicenseId: bigint,
   ): Promise<CashierSessionEntity | null> {
     const session = await this.prisma.cashierSession.findFirst({
       where: {
-        user: { uuid: userUuid },
+        uuid,
         customerLicenseId,
-        closedAt: null,
         deletedAt: null,
       },
       include: { user: true },
     });
-    return session
-      ? new CashierSessionEntity({
-          ...session,
-          user: session.user
-            ? {
-                ...session.user,
-                customerLicenseUuid: null,
-              }
-            : undefined,
-          closingBalance: session.closingBalance ?? undefined,
-          closedAt: session.closedAt ?? undefined,
-          status: session.status as 'OPEN' | 'CLOSED',
-        })
-      : null;
+
+    return session ? this.mapToEntity(session) : null;
+  }
+
+  async findByUuidWithSales(
+    uuid: string,
+    customerLicenseId: bigint,
+  ): Promise<CashierSessionEntity | null> {
+    const session = await this.prisma.cashierSession.findFirst({
+      where: {
+        uuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+      include: {
+        user: true,
+        sales: {
+          where: { deletedAt: null },
+          include: {
+            payments: { where: { deletedAt: null } },
+          },
+        },
+      },
+    });
+
+    if (!session) return null;
+
+    return new CashierSessionEntity({
+      ...session,
+      closingBalance: session.closingBalance ?? undefined,
+      closedAt: session.closedAt ?? undefined,
+      status: session.status as 'OPEN' | 'CLOSED',
+      user: session.user
+        ? new UserEntity({
+            ...session.user,
+            customerLicenseUuid: null,
+          })
+        : undefined,
+      sales: session.sales.map(
+        (sale) =>
+          new SaleEntity({
+            ...sale,
+            status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
+            payments: sale.payments.map(
+              (payment) =>
+                new SalePaymentEntity({
+                  ...payment,
+                  installments: payment.installments ?? undefined,
+                  method: payment.method as
+                    | 'CASH'
+                    | 'CREDIT_CARD'
+                    | 'DEBIT_CARD'
+                    | 'PIX'
+                    | 'TERM',
+                }),
+            ),
+          }),
+      ),
+    });
+  }
+
+  async findAllPaginated(
+    skip: number,
+    take: number,
+    customerLicenseId: bigint,
+    search?: string,
+  ): Promise<CashierSessionEntity[]> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { uuid: { contains: search, mode: 'insensitive' } },
+        { status: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const sessions = await this.prisma.cashierSession.findMany({
+      where: whereClause,
+      skip,
+      take,
+      include: { user: true },
+      orderBy: { openedAt: 'desc' },
+    });
+
+    return sessions.map((session) => this.mapToEntity(session));
+  }
+
+  async count(customerLicenseId: bigint, search?: string): Promise<number> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { uuid: { contains: search, mode: 'insensitive' } },
+        { status: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return this.prisma.cashierSession.count({ where: whereClause });
   }
 
   async update(
@@ -114,46 +184,12 @@ export class CashierRepository {
       },
     });
 
-    // Fetch the updated session
     const updatedSession = await this.prisma.cashierSession.findFirst({
       where: { uuid, customerLicenseId, deletedAt: null },
+      include: { user: true },
     });
 
-    if (!updatedSession) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: 404,
-        data: `Sessão de caixa com UUID ${uuid} não encontrada após atualização`,
-      });
-    }
-
-    return new CashierSessionEntity({
-      ...updatedSession,
-      closingBalance: updatedSession.closingBalance ?? undefined,
-      closedAt: updatedSession.closedAt ?? undefined,
-      status: updatedSession.status as 'OPEN' | 'CLOSED',
-    });
-  }
-
-  async findByUuid(
-    uuid: string,
-    customerLicenseId: bigint,
-  ): Promise<CashierSessionEntity | null> {
-    const session = await this.prisma.cashierSession.findFirst({
-      where: {
-        uuid,
-        customerLicenseId,
-        deletedAt: null,
-      },
-    });
-    return session
-      ? new CashierSessionEntity({
-          ...session,
-          closingBalance: session.closingBalance ?? undefined,
-          closedAt: session.closedAt ?? undefined,
-          status: session.status as 'OPEN' | 'CLOSED',
-        })
-      : null;
+    return this.mapToEntity(updatedSession!);
   }
 
   async delete(uuid: string, customerLicenseId: bigint): Promise<void> {
@@ -164,6 +200,21 @@ export class CashierRepository {
         deletedAt: null,
       },
       data: { deletedAt: new Date() },
+    });
+  }
+
+  private mapToEntity(session: any): CashierSessionEntity {
+    return new CashierSessionEntity({
+      ...session,
+      closingBalance: session.closingBalance ?? undefined,
+      closedAt: session.closedAt ?? undefined,
+      status: session.status as 'OPEN' | 'CLOSED',
+      user: session.user
+        ? new UserEntity({
+            ...session.user,
+            customerLicenseUuid: null,
+          })
+        : undefined,
     });
   }
 }

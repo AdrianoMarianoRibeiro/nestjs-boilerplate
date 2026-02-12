@@ -1,0 +1,64 @@
+import { CustomerDebtEntity } from '../entities/customer-debt.entity';
+import { HateoasUtil } from '../../../common/utils/hateoas.util';
+
+export abstract class CustomerDebtMapper {
+  static toResponse(debt: CustomerDebtEntity) {
+    const {
+      id,
+      saleId,
+      customerId,
+      customerLicenseId,
+      ...debtResponse
+    } = debt;
+    void id;
+    void saleId;
+    void customerId;
+    void customerLicenseId;
+
+    if (debtResponse.installments) {
+      debtResponse.installments = debtResponse.installments.map(
+        (installment) => {
+          const { id, customerDebtId, ...installmentResponse } =
+            installment as any;
+          void id;
+          void customerDebtId;
+          return installmentResponse;
+        },
+      );
+    }
+
+    if (debtResponse.customer) {
+      const { id, customerLicenseId, ...customerResponse } =
+        debtResponse.customer as any;
+      void id;
+      void customerLicenseId;
+      debtResponse.customer = customerResponse;
+    }
+
+    const links = [
+      { rel: 'self', method: 'GET', href: `/customer-debts/${debt.uuid}` },
+      { rel: 'all', method: 'GET', href: '/customer-debts' },
+    ];
+
+    if (debt.status !== 'PAID' && debt.installments) {
+      links.push({
+        rel: 'pay-installment',
+        method: 'POST',
+        href: '/customer-debts/installments/pay',
+      });
+    }
+
+    return HateoasUtil.format(debtResponse, links);
+  }
+
+  static toLinksDefault() {
+    return HateoasUtil.format({}, [
+      {
+        rel: 'list',
+        href: '/customer-debts',
+        method: 'GET',
+        description: 'Listar todos os fiados',
+      },
+    ]);
+  }
+}

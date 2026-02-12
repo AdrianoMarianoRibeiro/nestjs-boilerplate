@@ -3,13 +3,14 @@ import { SaleRepository } from '../repositories/sale.repository';
 import { ProductRepository } from '../../products/repositories/product.repository';
 import { CashierRepository } from '../../cashier/repositories/cashier.repository';
 import { RegisterStockMovementUseCase } from '../../stock/use-cases/register-stock-movement.use-case';
-import { CreateSaleDto } from '../dto/create-sale.dto';
+import { CreateSaleDto, PaymentMethod } from '../dto/create-sale.dto';
 import { SaleEntity } from '../entities/sale.entity';
 import { StockMovementType } from '../../stock/dto/create-stock-movement.dto';
-import { UserRepository } from '../../users/repositories/user.repository';
 import { CustomerRepository } from '../../customers/repositories/customer.repository';
+import { CustomerDebtRepository } from '../../customer-debt/repositories/customer-debt.repository';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { UserEntity } from '../../users/entities/user.entity';
+import { ArithmeticOperationUtil } from '../../../common/utils/arithmetic-operation.util';
 
 @Injectable()
 export class ExecuteSaleUseCase {
@@ -17,8 +18,8 @@ export class ExecuteSaleUseCase {
     private readonly saleRepository: SaleRepository,
     private readonly productRepository: ProductRepository,
     private readonly cashierRepository: CashierRepository,
-    private readonly userRepository: UserRepository,
     private readonly customerRepository: CustomerRepository,
+    private readonly customerDebtRepository: CustomerDebtRepository,
     private readonly registerStockMovementUseCase: RegisterStockMovementUseCase,
   ) {}
 
@@ -37,28 +38,9 @@ export class ExecuteSaleUseCase {
       });
     }
 
-    // 1. Check user
-    const user = await this.userRepository.findByUuid(dto.userId);
-    if (!user) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.NOT_FOUND,
-        data: `Usuário com UUID ${dto.userId} não encontrado`,
-      });
-    }
-
-    // Verify user belongs to same customer license
-    if (user.customerLicenseUuid !== customerLicenseUuid) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.FORBIDDEN,
-        data: 'Usuário não pertence à mesma licença de cliente',
-      });
-    }
-
-    // 2. Check active cashier session
+    // 1. Check active cashier session
     const activeSession = await this.cashierRepository.findActiveSession(
-      user.id,
+      currentUser.id,
       customerLicenseId,
     );
     if (!activeSession) {
@@ -69,10 +51,49 @@ export class ExecuteSaleUseCase {
       });
     }
 
-    // 3. Check customer if provided
+    // 3. Validate TERM (fiado) business rules
+    const hasTermPayment = dto.payments.some(
+      (payment) => payment.method === PaymentMethod.TERM,
+    );
+
+    if (hasTermPayment) {
+      if (!dto.customerId) {
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.BAD_REQUEST,
+          data: 'Para vendas com pagamento a prazo (fiado), o cliente é obrigatório',
+        });
+      }
+
+      const termPayments = dto.payments.filter(
+        (payment) => payment.method === PaymentMethod.TERM,
+      );
+
+      if (termPayments.length > 1) {
+        throw new CustomException({
+          message: 'Atenção!',
+          statusCode: HttpStatus.BAD_REQUEST,
+          data: 'Apenas um pagamento a prazo (fiado) é permitido por venda',
+        });
+      }
+
+      for (const payment of termPayments) {
+        if (!payment.installments || payment.installments < 1) {
+          throw new CustomException({
+            message: 'Atenção!',
+            statusCode: HttpStatus.BAD_REQUEST,
+            data: 'Para pagamento a prazo (fiado), o número de parcelas é obrigatório e deve ser maior que zero',
+          });
+        }
+      }
+    }
+
+    // 4. Check customer if provided
     let customerId: bigint | null = null;
     if (dto.customerId) {
-      const customer = await this.customerRepository.findByUuid(dto.customerId);
+      const customer = await this.customerRepository.findByUuid(
+        dto.customerId,
+      );
       if (!customer) {
         throw new CustomException({
           message: 'Atenção!',
@@ -81,7 +102,6 @@ export class ExecuteSaleUseCase {
         });
       }
 
-      // Verify customer belongs to same customer license
       if (customer.customerLicenseId !== customerLicenseId) {
         throw new CustomException({
           message: 'Atenção!',
@@ -93,7 +113,7 @@ export class ExecuteSaleUseCase {
       customerId = customer.id;
     }
 
-    // 4. Validate products and stock
+    // 5. Validate products and stock
     const saleItems: {
       productId: bigint;
       quantity: number;
@@ -126,13 +146,16 @@ export class ExecuteSaleUseCase {
         quantity: item.quantity,
         price: product.salePrice,
       });
-      totalValue += product.salePrice * item.quantity;
+      totalValue = ArithmeticOperationUtil.addition(
+        totalValue,
+        ArithmeticOperationUtil.multiplication(product.salePrice, item.quantity),
+      );
     }
 
-    // 5. Create Sale
+    // 6. Create Sale
     const sale = await this.saleRepository.create({
       customerId,
-      userId: user.id,
+      userId: currentUser.id,
       cashierSessionId: activeSession.id,
       totalValue,
       items: saleItems,
@@ -140,11 +163,11 @@ export class ExecuteSaleUseCase {
       customerLicenseId,
     });
 
-    // 6. Update Stock (Register Stock Movement)
+    // 7. Update Stock (Register Stock Movement)
     for (const item of dto.items) {
       await this.registerStockMovementUseCase.execute(
         {
-          productId: item.productId, // UseCase finds by UUID
+          productId: item.productId,
           type: StockMovementType.OUT,
           quantity: item.quantity,
           reason: `Venda ${sale.uuid}`,
@@ -153,6 +176,67 @@ export class ExecuteSaleUseCase {
       );
     }
 
+    // 8. Create CustomerDebt + installments if TERM payment
+    if (hasTermPayment) {
+      const termPayment = dto.payments.find(
+        (payment) => payment.method === PaymentMethod.TERM,
+      )!;
+
+      const totalTermAmount = termPayment.amount;
+      const installmentsCount = termPayment.installments!;
+
+      await this.customerDebtRepository.create({
+        saleId: sale.id,
+        customerId: customerId!,
+        customerLicenseId,
+        totalAmount: totalTermAmount,
+        installmentsCount,
+        installments: this.generateInstallments(
+          totalTermAmount,
+          installmentsCount,
+          new Date(),
+        ),
+      });
+    }
+
     return sale;
+  }
+
+  private generateInstallments(
+    totalAmount: number,
+    installmentsCount: number,
+    saleDate: Date,
+  ): { installmentNumber: number; amount: number; dueDate: Date }[] {
+    const installmentAmount = ArithmeticOperationUtil.division(
+      totalAmount,
+      installmentsCount,
+    );
+    const installments: {
+      installmentNumber: number;
+      amount: number;
+      dueDate: Date;
+    }[] = [];
+
+    for (let index = 1; index <= installmentsCount; index++) {
+      const dueDate = new Date(saleDate);
+      dueDate.setDate(dueDate.getDate() + 30 * index);
+
+      installments.push({
+        installmentNumber: index,
+        amount:
+          index === installmentsCount
+            ? ArithmeticOperationUtil.subtraction(
+                totalAmount,
+                ArithmeticOperationUtil.multiplication(
+                  installmentAmount,
+                  installmentsCount - 1,
+                ),
+              )
+            : installmentAmount,
+        dueDate,
+      });
+    }
+
+    return installments;
   }
 }

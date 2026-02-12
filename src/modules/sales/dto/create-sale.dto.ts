@@ -5,7 +5,6 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsString,
   IsUUID,
   Min,
   ValidateNested,
@@ -83,15 +82,6 @@ export class CreateSaleDto {
   @IsUUID('all', { message: 'customerId deve ser um UUID válido' })
   @IsOptional()
   customerId?: string;
-
-  @ApiProperty({
-    description: 'UUID do usuário (vendedor) que está registrando a venda',
-    example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
-    nullable: false,
-  })
-  @IsUUID('all', { message: 'userId deve ser um UUID válido' })
-  @IsNotEmpty()
-  userId: string;
 
   @ApiProperty({
     description: 'Lista de itens (produtos) da venda',
