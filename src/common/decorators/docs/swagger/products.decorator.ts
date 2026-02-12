@@ -407,7 +407,94 @@ export function ApiUpdateProduct() {
     ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Atualizar dados de um produto',
-      description: 'Atualiza as informações de um produto existente.',
+      description: `
+**Como usar esta API:**
+
+Atualiza as informações de um produto existente, incluindo opcionalmente suas imagens.
+
+**Método HTTP:** PUT
+
+**Content-Type:** multipart/form-data
+
+**Parâmetros da URL:**
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo |
+|-------|------|-------------|-----------|---------|
+| uuid | string (UUID) | Sim | UUID do produto a ser atualizado | "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" |
+
+**Parâmetros do Formulário (todos opcionais):**
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo |
+|-------|------|-------------|-----------|---------|
+| name | string | Não | Nome do produto | "Camiseta Polo Masculina" |
+| salePrice | number | Não | Preço de venda em reais (mínimo: 0) | 89.90 |
+| costPrice | number | Não | Preço de custo em reais (mínimo: 0) | 45.00 |
+| categoryId | string (UUID) | Não | UUID da categoria do produto | "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" |
+| stockQuantity | number | Não | Quantidade em estoque (mínimo: 0) | 50 |
+| internalCode | string | Não | Código interno para controle da loja | "CAM-POLO-001" |
+| barcode | string | Não | Código de barras EAN/UPC | "7891234567890" |
+| images | file[] | Não | Array de imagens do produto (máximo 3) | [arquivo1.jpg, arquivo2.png] |
+
+**Imagens (Opcional):**
+- Formatos aceitos: JPG, JPEG, PNG, WEBP
+
+- Tamanho máximo por imagem: 5MB
+
+- Quantidade máxima: 3 imagens
+
+- Se fornecido, **substitui completamente** as imagens anteriores
+
+- As imagens antigas são removidas do storage automaticamente
+
+- Armazenamento: MinIO Object Storage
+
+- URLs pré-assinadas com validade de 7 dias
+
+**Exemplo de uso com cURL:**
+\`\`\`bash
+# Atualizar apenas dados do produto (sem imagens)
+curl -X PUT "http://localhost:3335/api/v1/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" \\
+  -H "Authorization: Bearer SEU_TOKEN_JWT" \\
+  -F "name=Camiseta Polo Masculina Premium" \\
+  -F "salePrice=99.90"
+
+# Atualizar dados e substituir imagens
+curl -X PUT "http://localhost:3335/api/v1/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" \\
+  -H "Authorization: Bearer SEU_TOKEN_JWT" \\
+  -F "name=Camiseta Polo Masculina Premium" \\
+  -F "salePrice=99.90" \\
+  -F "images=@nova_foto1.jpg" \\
+  -F "images=@nova_foto2.jpg"
+\`\`\`
+
+**Validações:**
+- Produto deve existir e pertencer à licença do usuário
+
+- Categoria deve existir e pertencer à licença do usuário (se fornecida)
+
+- Código interno deve ser único por licença (se fornecido e diferente do atual)
+
+- Código de barras deve ser único por licença (se fornecido e diferente do atual)
+
+- Nome deve ser único por licença (se fornecido e diferente do atual)
+
+- Preços devem ser números positivos
+
+- Quantidade de estoque deve ser número inteiro não-negativo
+
+**Retorno:**
+Produto atualizado com links HATEOAS para operações relacionadas e URLs das imagens (novas ou existentes).
+
+**Rollback automático:**
+Em caso de falha na atualização, as novas imagens enviadas são automaticamente removidas do storage, mantendo os dados anteriores intactos.
+
+**Observação importante:**
+- Se você enviar imagens, as imagens antigas serão **permanentemente removidas** do storage
+
+- Para manter as imagens existentes, não envie o campo \`images\`
+
+- Para atualizar apenas imagens sem alterar dados, use a rota \`PATCH /products/:uuid/images\`
+      `,
     }),
     ApiParam({
       name: 'uuid',
@@ -420,15 +507,25 @@ export function ApiUpdateProduct() {
     }),
     ApiResponse({
       status: HttpStatus.NOT_FOUND,
-      description: 'Produto não encontrado.',
+      description: 'Produto não encontrado ou categoria não encontrada.',
     }),
     ApiResponse({
       status: HttpStatus.BAD_REQUEST,
-      description: 'Dados inválidos.',
+      description:
+        'Dados inválidos, tipo de arquivo não suportado, ou arquivo muito grande.',
+    }),
+    ApiResponse({
+      status: HttpStatus.CONFLICT,
+      description:
+        'Produto com código interno, código de barras ou nome já existente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
-      description: 'Não autorizado.',
+      description: 'Token JWT inválido ou não fornecido.',
     }),
   );
 }
@@ -438,8 +535,57 @@ export function ApiDeleteProduct() {
     ApiTags('Product'),
     ApiBearerAuth('bearer'),
     ApiOperation({
-      summary: 'Remover um produto',
-      description: 'Realiza a remoção lógica (soft delete) de um produto.',
+      summary: 'Remover um produto e suas imagens',
+      description: `
+**Como usar esta API:**
+
+Realiza a remoção lógica (soft delete) de um produto e deleta permanentemente suas imagens do storage.
+
+**Método HTTP:** DELETE
+
+**Parâmetros da URL:**
+
+| Campo | Tipo | Obrigatório | Descrição | Exemplo |
+|-------|------|-------------|-----------|---------|
+| uuid | string (UUID) | Sim | UUID do produto a ser removido | "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" |
+
+**Exemplo de uso com cURL:**
+\`\`\`bash
+curl -X DELETE "http://localhost:3335/api/v1/products/018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b" \\
+  -H "Authorization: Bearer SEU_TOKEN_JWT"
+\`\`\`
+
+**Operações realizadas:**
+1. Busca o produto e suas imagens no banco de dados
+
+2. Guarda os caminhos das imagens em uma variável
+
+3. Realiza soft delete do produto (define \`deletedAt\` no banco)
+
+4. Deleta permanentemente as imagens do MinIO storage
+
+**Validações:**
+- Produto deve existir e pertencer à licença do usuário
+
+**Retorno:**
+Status 204 No Content (sem corpo de resposta)
+
+**Observações importantes:**
+- O produto é marcado como deletado no banco (soft delete) e pode ser restaurado se necessário
+
+- As imagens são **permanentemente removidas** do storage MinIO e não podem ser recuperadas
+
+- Se o produto não tiver imagens, apenas o soft delete é realizado
+
+- Em caso de erro na remoção das imagens do storage, a operação falha completamente (transação)
+
+**Dados afetados:**
+- Produto: soft delete (\`deletedAt\` definido)
+
+- Imagens no banco: soft delete via cascade
+
+- Arquivos no MinIO: remoção permanente
+      `,
     }),
     ApiParam({
       name: 'uuid',
@@ -448,15 +594,23 @@ export function ApiDeleteProduct() {
     }),
     ApiResponse({
       status: HttpStatus.NO_CONTENT,
-      description: 'Produto removido com sucesso.',
+      description: 'Produto e suas imagens removidos com sucesso.',
     }),
     ApiResponse({
       status: HttpStatus.NOT_FOUND,
       description: 'Produto não encontrado.',
     }),
     ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
+    }),
+    ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
-      description: 'Não autorizado.',
+      description: 'Token JWT inválido ou não fornecido.',
+    }),
+    ApiResponse({
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+      description: 'Erro ao deletar produto e suas imagens.',
     }),
   );
 }

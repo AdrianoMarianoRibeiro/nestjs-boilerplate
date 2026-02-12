@@ -91,9 +91,7 @@ export class ExecuteSaleUseCase {
     // 4. Check customer if provided
     let customerId: bigint | null = null;
     if (dto.customerId) {
-      const customer = await this.customerRepository.findByUuid(
-        dto.customerId,
-      );
+      const customer = await this.customerRepository.findByUuid(dto.customerId);
       if (!customer) {
         throw new CustomException({
           message: 'Atenção!',
@@ -148,7 +146,10 @@ export class ExecuteSaleUseCase {
       });
       totalValue = ArithmeticOperationUtil.addition(
         totalValue,
-        ArithmeticOperationUtil.multiplication(product.salePrice, item.quantity),
+        ArithmeticOperationUtil.multiplication(
+          product.salePrice,
+          item.quantity,
+        ),
       );
     }
 

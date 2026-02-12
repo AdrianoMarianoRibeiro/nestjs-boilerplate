@@ -27,9 +27,7 @@ export class CustomerDebtEntity extends BaseEntity {
     if (partial.installments) {
       this.installments = (
         partial.installments as unknown as CustomerDebtInstallmentEntity[]
-      ).map(
-        (installment) => new CustomerDebtInstallmentEntity(installment),
-      );
+      ).map((installment) => new CustomerDebtInstallmentEntity(installment));
     }
   }
 }

@@ -3,13 +3,7 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class CustomerDebtMapper {
   static toResponse(debt: CustomerDebtEntity) {
-    const {
-      id,
-      saleId,
-      customerId,
-      customerLicenseId,
-      ...debtResponse
-    } = debt;
+    const { id, saleId, customerId, customerLicenseId, ...debtResponse } = debt;
     void id;
     void saleId;
     void customerId;

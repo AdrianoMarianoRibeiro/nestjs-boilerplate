@@ -411,9 +411,28 @@ export class ProductRepository {
       });
     }
 
-    await this.prisma.product.update({
-      where: { uuid },
-      data: { deletedAt: new Date() },
+    // Usar transaction para garantir consistência:
+    // 1. Soft delete das imagens do produto
+    // 2. Soft delete do produto
+    await this.prisma.$transaction(async (tx) => {
+      // Soft delete das imagens associadas ao produto
+      await tx.fileProduct.updateMany({
+        where: {
+          product: {
+            uuid,
+          },
+          deletedAt: null,
+        },
+        data: {
+          deletedAt: new Date(),
+        },
+      });
+
+      // Soft delete do produto
+      await tx.product.update({
+        where: { uuid },
+        data: { deletedAt: new Date() },
+      });
     });
   }
 

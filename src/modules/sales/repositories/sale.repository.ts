@@ -227,7 +227,10 @@ export class SaleRepository {
         payments: true,
         debt: {
           include: {
-            installments: { where: { deletedAt: null }, orderBy: { installmentNumber: 'asc' } },
+            installments: {
+              where: { deletedAt: null },
+              orderBy: { installmentNumber: 'asc' },
+            },
             customer: true,
           },
         },

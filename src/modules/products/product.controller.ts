@@ -153,18 +153,52 @@ export class ProductController {
     return ProductMapper.toResponse(product, this.fileUrlService);
   }
 
+  /**
+   * Atualizar produto
+   * Pode incluir imagens opcionais que substituirão as imagens anteriores
+   *
+   * @param uuid UUID do produto
+   * @param updateProductDto Dados do produto a serem atualizados
+   * @param images Array opcional de imagens (máximo 3)
+   * @param currentUser Usuário autenticado
+   * @returns Produto atualizado com suas imagens
+   */
   @ApiUpdateProduct()
   @Put(':uuid')
+  @UseInterceptors(
+    FileUploadLoggingInterceptor, // Log para debugging
+    FileInterceptorFactory.createFilesInterceptor(
+      'images',
+      PRODUCT_IMAGE_VALIDATION,
+    ),
+  )
   async update(
     @Param('uuid') uuid: string,
     @Body() updateProductDto: UpdateProductDto,
+    @UploadedFiles() images: MemoryStorageFile[] = [],
     @AuthUser() currentUser: UserEntity,
   ) {
+    // Delegar validação para FileValidationService (SRP)
+    // Imagens são opcionais na atualização
+    if (images && images.length > 0) {
+      this.fileValidationService.validateProductImages(
+        images,
+        PRODUCT_IMAGE_VALIDATION.validationOptions.allowedMimeTypes,
+        PRODUCT_IMAGE_VALIDATION.validationOptions.maxSizeInBytes,
+        PRODUCT_IMAGE_VALIDATION.validationOptions.maxFiles,
+        false, // Imagens são opcionais na atualização
+      );
+    }
+
+    // Executar UseCase (lógica de negócio)
     const product = await this.updateProductUseCase.execute(
       uuid,
       updateProductDto,
       currentUser,
+      images.length > 0 ? images : undefined,
     );
+
+    // Formatar resposta via Mapper
     return ProductMapper.toResponse(product, this.fileUrlService);
   }
 

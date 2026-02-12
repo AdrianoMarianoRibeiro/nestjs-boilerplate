@@ -73,7 +73,10 @@ export class CustomerDebtRepository {
       skip,
       take,
       include: {
-        installments: { where: { deletedAt: null }, orderBy: { installmentNumber: 'asc' } },
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
         customer: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -110,7 +113,10 @@ export class CustomerDebtRepository {
         deletedAt: null,
       },
       include: {
-        installments: { where: { deletedAt: null }, orderBy: { installmentNumber: 'asc' } },
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
         customer: true,
       },
     });
@@ -132,7 +138,10 @@ export class CustomerDebtRepository {
         customerDebt: {
           include: {
             customer: true,
-            installments: { where: { deletedAt: null }, orderBy: { installmentNumber: 'asc' } },
+            installments: {
+              where: { deletedAt: null },
+              orderBy: { installmentNumber: 'asc' },
+            },
           },
         },
       },
@@ -176,7 +185,10 @@ export class CustomerDebtRepository {
       const debt = await transaction.customerDebt.findUnique({
         where: { id: debtId },
         include: {
-          installments: { where: { deletedAt: null }, orderBy: { installmentNumber: 'asc' } },
+          installments: {
+            where: { deletedAt: null },
+            orderBy: { installmentNumber: 'asc' },
+          },
           customer: true,
         },
       });
@@ -194,7 +206,10 @@ export class CustomerDebtRepository {
       const updatedDebt = await transaction.customerDebt.findUnique({
         where: { id: debtId },
         include: {
-          installments: { where: { deletedAt: null }, orderBy: { installmentNumber: 'asc' } },
+          installments: {
+            where: { deletedAt: null },
+            orderBy: { installmentNumber: 'asc' },
+          },
           customer: true,
         },
       });
@@ -207,9 +222,7 @@ export class CustomerDebtRepository {
     return new CustomerDebtEntity({
       ...debt,
       status: debt.status as 'PENDING' | 'PARTIALLY_PAID' | 'PAID',
-      customer: debt.customer
-        ? new CustomerEntity(debt.customer)
-        : undefined,
+      customer: debt.customer ? new CustomerEntity(debt.customer) : undefined,
       installments: debt.installments?.map(
         (installment: any) =>
           new CustomerDebtInstallmentEntity({
