@@ -3,6 +3,7 @@ import { CustomException } from '../../../common/exceptions/custom.exception';
 import type { IStorageService } from '../../../common/interfaces/storage.interface';
 import { UserEntity } from '../../users/entities/user.entity';
 import { ProductRepository } from '../repositories/product.repository';
+import { FileProductEntity } from '../entities/file-product.entity';
 
 @Injectable()
 export class DeleteProductUseCase {
@@ -37,7 +38,9 @@ export class DeleteProductUseCase {
 
     // Guardar caminhos das imagens em uma variável
     const imagePaths: string[] =
-      product.files?.map((file) => file.path).filter(Boolean) || [];
+      product.files
+        ?.map((file: FileProductEntity) => file.path)
+        .filter(Boolean) || [];
 
     // Usar transaction: deletar produto (soft delete) e depois deletar imagens do storage
     try {
