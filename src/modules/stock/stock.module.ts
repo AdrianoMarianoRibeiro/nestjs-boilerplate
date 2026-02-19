@@ -7,9 +7,10 @@ import { FindAllStockMovementsUseCase } from './use-cases/find-all-stock-movemen
 import { FindStockMovementsByProductUseCase } from './use-cases/find-stock-movements-by-product.use-case';
 import { ProductsModule } from '../products/products.module';
 import { PrismaModule } from '../../common/prisma/prisma.module';
+import { DashboardModule } from '../dashboard/dashboard.module';
 
 @Module({
-  imports: [PrismaModule, ProductsModule],
+  imports: [PrismaModule, ProductsModule, DashboardModule],
   controllers: [StockController],
   providers: [
     StockRepository,

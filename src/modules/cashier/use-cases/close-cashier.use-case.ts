@@ -4,10 +4,14 @@ import { CashierSessionEntity } from '../entities/cashier-session.entity';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { UserEntity } from '../../users/entities/user.entity';
 import { ArithmeticOperationUtil } from '../../../common/utils/arithmetic-operation.util';
+import { RecordDashboardTransactionUseCase } from '../../dashboard/use-cases/record-dashboard-transaction.use-case';
 
 @Injectable()
 export class CloseCashierUseCase {
-  constructor(private readonly cashierRepository: CashierRepository) {}
+  constructor(
+    private readonly cashierRepository: CashierRepository,
+    private readonly recordDashboardTransactionUseCase: RecordDashboardTransactionUseCase,
+  ) {}
 
   async execute(
     uuid: string,
@@ -46,11 +50,30 @@ export class CloseCashierUseCase {
 
     const closingBalance = this.calculateClosingBalance(session);
 
-    return this.cashierRepository.update(uuid, customerLicenseId, {
-      closingBalance,
-      status: 'CLOSED',
-      closedAt: new Date(),
-    });
+    const updatedSession = await this.cashierRepository.update(
+      uuid,
+      customerLicenseId,
+      {
+        closingBalance,
+        status: 'CLOSED',
+        closedAt: new Date(),
+      },
+    );
+
+    // Register dashboard transaction (fire-and-forget — falha nunca reverte o fechamento)
+    try {
+      await this.recordDashboardTransactionUseCase.execute({
+        customerLicenseId,
+        type:          'CASHIER_CLOSED',
+        referenceUuid: updatedSession.uuid,
+        amount:        closingBalance,
+        description:   `Caixa fechado com saldo final de R$ ${closingBalance.toFixed(2)}`,
+      });
+    } catch {
+      // Dashboard recording nunca bloqueia a operação principal
+    }
+
+    return updatedSession;
   }
 
   private calculateClosingBalance(session: CashierSessionEntity): number {

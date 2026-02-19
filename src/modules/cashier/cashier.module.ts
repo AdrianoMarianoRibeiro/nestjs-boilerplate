@@ -7,9 +7,10 @@ import { FindCashierSessionByUuidUseCase } from './use-cases/find-cashier-sessio
 import { FindAllCashierSessionsUseCase } from './use-cases/find-all-cashier-sessions.use-case';
 import { CashierSessionSummaryUseCase } from './use-cases/cashier-session-summary.use-case';
 import { PrismaModule } from '../../common/prisma/prisma.module';
+import { DashboardModule } from '../dashboard/dashboard.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, DashboardModule],
   controllers: [CashierController],
   providers: [
     CashierRepository,

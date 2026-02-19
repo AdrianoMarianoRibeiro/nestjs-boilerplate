@@ -111,3 +111,56 @@ export function ApiGenerateReceipt() {
     }),
   );
 }
+
+/**
+ * Documenta DELETE /sales/:uuid
+ *
+ * Cancela uma venda existente. A venda é marcada como CANCELADA (soft delete).
+ * Disponível para ADMIN e OPERATOR.
+ *
+ * Parâmetros de rota:
+ * - uuid: UUID da venda a ser cancelada
+ *
+ * Erros possíveis:
+ * - 400 Bad Request: Venda já está cancelada
+ * - 401 Unauthorized: Token JWT ausente ou inválido
+ * - 403 Forbidden: Usuário sem permissão
+ * - 404 Not Found: Venda não encontrada
+ */
+export function ApiCancelSale() {
+  return applyDecorators(
+    ApiTags('Sale'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Cancelar venda',
+      description:
+        'Cancela uma venda existente. O status da venda é alterado para CANCELED (soft delete). ' +
+        'A operação registra o cancelamento no log de auditoria do dashboard.',
+    }),
+    ApiParam({
+      name:        'uuid',
+      description: 'UUID da venda a ser cancelada',
+      type:        'string',
+    }),
+    ApiResponse({
+      status:      HttpStatus.NO_CONTENT,
+      description: 'Venda cancelada com sucesso.',
+    }),
+    ApiResponse({
+      status:      HttpStatus.BAD_REQUEST,
+      description: 'Venda já está cancelada.',
+    }),
+    ApiResponse({
+      status:      HttpStatus.NOT_FOUND,
+      description: 'Venda não encontrada.',
+    }),
+    ApiResponse({
+      status:      HttpStatus.FORBIDDEN,
+      description: 'Usuário sem permissão.',
+    }),
+    ApiResponse({
+      status:      HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}

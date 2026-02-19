@@ -11,6 +11,8 @@ import { CustomerDebtRepository } from '../../customer-debt/repositories/custome
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { UserEntity } from '../../users/entities/user.entity';
 import { ArithmeticOperationUtil } from '../../../common/utils/arithmetic-operation.util';
+import { UpsertDashboardSummaryUseCase } from '../../dashboard/use-cases/upsert-dashboard-summary.use-case';
+import { RecordDashboardTransactionUseCase } from '../../dashboard/use-cases/record-dashboard-transaction.use-case';
 
 @Injectable()
 export class ExecuteSaleUseCase {
@@ -21,6 +23,8 @@ export class ExecuteSaleUseCase {
     private readonly customerRepository: CustomerRepository,
     private readonly customerDebtRepository: CustomerDebtRepository,
     private readonly registerStockMovementUseCase: RegisterStockMovementUseCase,
+    private readonly upsertDashboardSummaryUseCase: UpsertDashboardSummaryUseCase,
+    private readonly recordDashboardTransactionUseCase: RecordDashboardTransactionUseCase,
   ) {}
 
   async execute(
@@ -198,6 +202,52 @@ export class ExecuteSaleUseCase {
           new Date(),
         ),
       });
+    }
+
+    // 9. Register dashboard metrics (fire-and-forget — falha nunca reverte a venda)
+    try {
+      const totalItemsSold = dto.items.reduce(
+        (accumulator, item) => accumulator + item.quantity,
+        0,
+      );
+
+      await Promise.all([
+        this.upsertDashboardSummaryUseCase.onSaleCreated({
+          customerLicenseId,
+          totalSalesAmount: totalValue,
+          payments: dto.payments.map((payment) => ({
+            method: payment.method,
+            amount: payment.amount,
+          })),
+          totalItemsSold,
+        }),
+        this.recordDashboardTransactionUseCase.execute({
+          customerLicenseId,
+          type: 'SALE_CREATED',
+          referenceUuid: sale.uuid,
+          amount: totalValue,
+          description: `Venda criada com ${dto.items.length} produto(s)`,
+          metadata: {
+            itemsCount: dto.items.length,
+            totalItems: totalItemsSold,
+            paymentMethods: dto.payments.map((payment) => payment.method),
+            hasDebt: hasTermPayment,
+          },
+        }),
+      ]);
+
+      if (hasTermPayment) {
+        const termPayment = dto.payments.find(
+          (payment) => payment.method === PaymentMethod.TERM,
+        )!;
+
+        await this.upsertDashboardSummaryUseCase.onDebtCreated({
+          customerLicenseId,
+          debtCreatedAmount: termPayment.amount,
+        });
+      }
+    } catch {
+      // Dashboard recording nunca bloqueia a operação principal
     }
 
     return sale;

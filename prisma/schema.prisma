@@ -251,22 +251,24 @@ model FileProduct {
 }
 
 model CustomerLicense {
-  id              BigInt           @id @default(autoincrement())
-  uuid            String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  name            String           @db.VarChar(256)
-  document        String           @unique @db.VarChar(256)
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
-  deletedAt       DateTime?        @map("deleted_at")
-  users           User[]
-  licenses        License[]
-  customers       Customer[]
-  categories      Category[]
-  products        Product[]
-  stockMovements  StockMovement[]
-  cashierSessions CashierSession[]
-  sales           Sale[]
-  customerDebts   CustomerDebt[]
+  id                    BigInt                 @id @default(autoincrement())
+  uuid                  String                 @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name                  String                 @db.VarChar(256)
+  document              String                 @unique @db.VarChar(256)
+  createdAt             DateTime               @default(now()) @map("created_at")
+  updatedAt             DateTime               @updatedAt @map("updated_at")
+  deletedAt             DateTime?              @map("deleted_at")
+  users                 User[]
+  licenses              License[]
+  customers             Customer[]
+  categories            Category[]
+  products              Product[]
+  stockMovements        StockMovement[]
+  cashierSessions       CashierSession[]
+  sales                 Sale[]
+  customerDebts         CustomerDebt[]
+  dashboardSummaries    DashboardSummary[]
+  dashboardTransactions DashboardTransaction[]
 
   @@map("customers_licenses")
 }
@@ -325,4 +327,54 @@ model TokenBlacklist {
   @@index([expiresAt])
   @@index([userId])
   @@map("tokens_blacklist")
+}
+
+model DashboardSummary {
+  id                    BigInt          @id @default(autoincrement())
+  uuid                  String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerLicenseId     BigInt          @map("customer_license_id")
+  date                  DateTime        @db.Date
+  totalSalesCount       Int             @default(0) @map("total_sales_count")
+  totalSalesAmount      Float           @default(0) @map("total_sales_amount")
+  canceledSalesCount    Int             @default(0) @map("canceled_sales_count")
+  canceledSalesAmount   Float           @default(0) @map("canceled_sales_amount")
+  paymentCashAmount     Float           @default(0) @map("payment_cash_amount")
+  paymentCreditAmount   Float           @default(0) @map("payment_credit_amount")
+  paymentDebitAmount    Float           @default(0) @map("payment_debit_amount")
+  paymentPixAmount      Float           @default(0) @map("payment_pix_amount")
+  paymentTermAmount     Float           @default(0) @map("payment_term_amount")
+  totalItemsSold        Int             @default(0) @map("total_items_sold")
+  stockMovementsIn      Int             @default(0) @map("stock_movements_in")
+  stockMovementsOut     Int             @default(0) @map("stock_movements_out")
+  debtCreatedAmount     Float           @default(0) @map("debt_created_amount")
+  debtPaidAmount        Float           @default(0) @map("debt_paid_amount")
+  cashierSessionsOpened Int             @default(0) @map("cashier_sessions_opened")
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+  deletedAt             DateTime?       @map("deleted_at")
+  customerLicense       CustomerLicense @relation(fields: [customerLicenseId], references: [id])
+
+  @@unique([customerLicenseId, date])
+  @@index([customerLicenseId, date])
+  @@map("dashboard_summaries")
+}
+
+model DashboardTransaction {
+  id                BigInt          @id @default(autoincrement())
+  uuid              String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerLicenseId BigInt          @map("customer_license_id")
+  type              String          @db.VarChar(256)
+  referenceUuid     String?         @map("reference_uuid") @db.Uuid
+  amount            Float?
+  description       String?         @db.VarChar(512)
+  metadata          Json?
+  occurredAt        DateTime        @default(now()) @map("occurred_at")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  deletedAt         DateTime?       @map("deleted_at")
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
+
+  @@index([customerLicenseId, type])
+  @@index([customerLicenseId, occurredAt])
+  @@map("dashboard_transactions")
 }

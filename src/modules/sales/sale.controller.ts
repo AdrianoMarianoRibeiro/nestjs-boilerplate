@@ -2,12 +2,15 @@ import {
   Controller,
   Post,
   Body,
+  Delete,
   Get,
-  Param,
+  HttpCode,
   HttpStatus,
+  Param,
   Query,
 } from '@nestjs/common';
 import { ExecuteSaleUseCase } from './use-cases/execute-sale.use-case';
+import { CancelSaleUseCase } from './use-cases/cancel-sale.use-case';
 import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
 import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
 import { FindAllSalesUseCase } from './use-cases/find-all-sales.use-case';
@@ -17,6 +20,7 @@ import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { UserEntity } from '../users/entities/user.entity';
 import { SaleMapper } from './mappers/sale.mapper';
 import {
+  ApiCancelSale,
   ApiExecuteSale,
   ApiFindAllSales,
   ApiFindSaleByUuid,
@@ -33,6 +37,7 @@ import { SaleEntity } from './entities/sale.entity';
 export class SaleController {
   constructor(
     private readonly executeSaleUseCase: ExecuteSaleUseCase,
+    private readonly cancelSaleUseCase: CancelSaleUseCase,
     private readonly generateReceiptUseCase: GenerateReceiptUseCase,
     private readonly findSaleByUuidUseCase: FindSaleByUuidUseCase,
     private readonly findAllSalesUseCase: FindAllSalesUseCase,
@@ -49,6 +54,16 @@ export class SaleController {
       currentUser,
     );
     return SaleMapper.toResponse(sale);
+  }
+
+  @ApiCancelSale()
+  @Delete(':uuid')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async cancel(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<void> {
+    await this.cancelSaleUseCase.execute(uuid, currentUser);
   }
 
   @ApiGenerateReceipt()

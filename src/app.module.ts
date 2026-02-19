@@ -12,6 +12,7 @@ import { SaleModule } from './modules/sales/sale.module';
 import { LicenseModule } from './modules/license/license.module';
 import { CustomerLicenseModule } from './modules/customer-license/customer-license.module';
 import { CustomerDebtModule } from './modules/customer-debt/customer-debt.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { HealthModule } from './modules/health/health.module';
 import { APP_GUARD } from '@nestjs/core';
 import { LicenseGuard } from './common/guards/license.guard';
@@ -76,6 +77,7 @@ import { validateEnvironmentVariables } from './common/config/env.validation';
     CashierModule,
     SaleModule,
     CustomerDebtModule,
+    DashboardModule,
     LicenseModule,
     CustomerLicenseModule,
   ],
