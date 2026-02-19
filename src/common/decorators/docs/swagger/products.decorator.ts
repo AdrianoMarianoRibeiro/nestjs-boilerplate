@@ -33,6 +33,7 @@ Cadastra um novo produto no catálogo do sistema com suporte a upload de até 3 
 | stockQuantity | number | Não | Quantidade inicial em estoque (mínimo: 0) | 50 |
 | internalCode | string | Não | Código interno para controle da loja | "CAM-POLO-001" |
 | barcode | string | Não | Código de barras EAN/UPC | "7891234567890" |
+| status | string | Não | Status do produto: ACTIVE ou INACTIVE (padrão: ACTIVE) | "ACTIVE" |
 | images | file[] | Não | Array de imagens do produto (máximo 3) | [arquivo1.jpg, arquivo2.png] |
 
 **Imagens:**
@@ -433,6 +434,7 @@ Atualiza as informações de um produto existente, incluindo opcionalmente suas 
 | stockQuantity | number | Não | Quantidade em estoque (mínimo: 0) | 50 |
 | internalCode | string | Não | Código interno para controle da loja | "CAM-POLO-001" |
 | barcode | string | Não | Código de barras EAN/UPC | "7891234567890" |
+| status | string | Não | Status do produto: ACTIVE ou INACTIVE | "ACTIVE" |
 | images | file[] | Não | Array de imagens do produto (máximo 3) | [arquivo1.jpg, arquivo2.png] |
 
 **Imagens (Opcional):**

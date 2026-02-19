@@ -10,6 +10,7 @@ import { PRODUCT_IMAGE_VALIDATION } from '../constants/product-image-validation.
 import { CreateProductDto } from '../dto/create-product.dto';
 import { ProductEntity } from '../entities/product.entity';
 import { ProductRepository } from '../repositories/product.repository';
+import { CreationDataValidator } from '../validators/creation-data.validate';
 
 @Injectable()
 export class CreateProductUseCase {
@@ -42,44 +43,11 @@ export class CreateProductUseCase {
       dto.name,
     );
 
-    // Verificar se a categoria existe
-    if (!validation.categoryExists) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.NOT_FOUND,
-        data: 'Categoria não encontrada',
-      });
-    }
-
-    // Verificar se o nome existe
-    if (validation.nameExists) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.CONFLICT,
-        data: 'Produto com este nome já existe',
-      });
-    }
-
-    // Verificar se o código interno já existe
-    if (validation.internalCodeExists) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.CONFLICT,
-        data: 'Produto com este código interno já existe',
-      });
-    }
-
-    // Verificar se o código de barras já existe
-    if (validation.barcodeExists) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.CONFLICT,
-        data: 'Produto com este código de barras já existe',
-      });
-    }
+    CreationDataValidator.execute(validation);
 
     // Processar imagens se fornecidas
     let imageData: Array<{ path: string; url: string }> = [];
+
     if (images && images.length > 0) {
       // Validar e salvar imagens usando o serviço genérico
       const storedFiles = await this.storageService.saveFiles(

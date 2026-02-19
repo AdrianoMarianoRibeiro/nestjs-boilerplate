@@ -1,5 +1,13 @@
 import { Transform } from 'class-transformer';
-import { IsNotEmpty, IsNumber, IsOptional, IsUUID, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsUUID,
+  Min,
+} from 'class-validator';
+import { ProductStatusEnum } from '../enums';
 
 export class CreateProductDto {
   @IsNotEmpty({
@@ -38,4 +46,11 @@ export class CreateProductDto {
   @Transform(({ value }) => value?.trim())
   @IsOptional()
   barcode?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => value?.trim())
+  @IsEnum(ProductStatusEnum, {
+    message: 'O status deve ser ACTIVE ou INACTIVE',
+  })
+  status: ProductStatusEnum = ProductStatusEnum.ACTIVE;
 }
