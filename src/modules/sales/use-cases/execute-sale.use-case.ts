@@ -1,18 +1,22 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { SaleRepository } from '../repositories/sale.repository';
-import { ProductRepository } from '../../products/repositories/product.repository';
-import { CashierRepository } from '../../cashier/repositories/cashier.repository';
-import { RegisterStockMovementUseCase } from '../../stock/use-cases/register-stock-movement.use-case';
-import { CreateSaleDto, PaymentMethod } from '../dto/create-sale.dto';
-import { SaleEntity } from '../entities/sale.entity';
-import { StockMovementType } from '../../stock/dto/create-stock-movement.dto';
-import { CustomerRepository } from '../../customers/repositories/customer.repository';
-import { CustomerDebtRepository } from '../../customer-debt/repositories/customer-debt.repository';
 import { CustomException } from '../../../common/exceptions/custom.exception';
-import { UserEntity } from '../../users/entities/user.entity';
 import { ArithmeticOperationUtil } from '../../../common/utils/arithmetic-operation.util';
-import { UpsertDashboardSummaryUseCase } from '../../dashboard/use-cases/upsert-dashboard-summary.use-case';
+import { CashierRepository } from '../../cashier/repositories/cashier.repository';
+import { CustomerDebtRepository } from '../../customer-debt/repositories/customer-debt.repository';
+import { CustomerRepository } from '../../customers/repositories/customer.repository';
 import { RecordDashboardTransactionUseCase } from '../../dashboard/use-cases/record-dashboard-transaction.use-case';
+import { UpsertDashboardSummaryUseCase } from '../../dashboard/use-cases/upsert-dashboard-summary.use-case';
+import { ProductRepository } from '../../products/repositories/product.repository';
+import { StockMovementType } from '../../stock/dto/create-stock-movement.dto';
+import { RegisterStockMovementUseCase } from '../../stock/use-cases/register-stock-movement.use-case';
+import { UserEntity } from '../../users/entities/user.entity';
+import {
+  CreateSaleDto,
+  CreateSalePaymentDto,
+  PaymentMethod,
+} from '../dto/create-sale.dto';
+import { SaleEntity } from '../entities/sale.entity';
+import { SaleRepository } from '../repositories/sale.repository';
 
 @Injectable()
 export class ExecuteSaleUseCase {
@@ -47,6 +51,7 @@ export class ExecuteSaleUseCase {
       currentUser.id,
       customerLicenseId,
     );
+
     if (!activeSession) {
       throw new CustomException({
         message: 'Atenção!',
@@ -57,7 +62,7 @@ export class ExecuteSaleUseCase {
 
     // 3. Validate TERM (fiado) business rules
     const hasTermPayment = dto.payments.some(
-      (payment) => payment.method === PaymentMethod.TERM,
+      (payment: CreateSalePaymentDto) => payment.method === PaymentMethod.TERM,
     );
 
     if (hasTermPayment) {
@@ -70,7 +75,8 @@ export class ExecuteSaleUseCase {
       }
 
       const termPayments = dto.payments.filter(
-        (payment) => payment.method === PaymentMethod.TERM,
+        (payment: CreateSalePaymentDto) =>
+          payment.method === PaymentMethod.TERM,
       );
 
       if (termPayments.length > 1) {
@@ -157,7 +163,22 @@ export class ExecuteSaleUseCase {
       );
     }
 
-    // 6. Create Sale
+    // 6. Validate payment total matches items total
+    const totalPayments = dto.payments.reduce(
+      (sum, payment: CreateSalePaymentDto) =>
+        ArithmeticOperationUtil.addition(sum, payment.amount),
+      0,
+    );
+
+    if (totalPayments !== totalValue) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.BAD_REQUEST,
+        data: `O valor total dos pagamentos (R$ ${totalPayments.toFixed(2)}) não corresponde ao valor total dos itens (R$ ${totalValue.toFixed(2)})`,
+      });
+    }
+
+    // 7. Create Sale
     const sale = await this.saleRepository.create({
       customerId,
       userId: currentUser.id,
@@ -168,7 +189,7 @@ export class ExecuteSaleUseCase {
       customerLicenseId,
     });
 
-    // 7. Update Stock (Register Stock Movement)
+    // 8. Update Stock (Register Stock Movement)
     for (const item of dto.items) {
       await this.registerStockMovementUseCase.execute(
         {
@@ -181,7 +202,7 @@ export class ExecuteSaleUseCase {
       );
     }
 
-    // 8. Create CustomerDebt + installments if TERM payment
+    // 9. Create CustomerDebt + installments if TERM payment
     if (hasTermPayment) {
       const termPayment = dto.payments.find(
         (payment) => payment.method === PaymentMethod.TERM,
@@ -204,7 +225,7 @@ export class ExecuteSaleUseCase {
       });
     }
 
-    // 9. Register dashboard metrics (fire-and-forget — falha nunca reverte a venda)
+    // 10. Register dashboard metrics (fire-and-forget — falha nunca reverte a venda)
     try {
       const totalItemsSold = dto.items.reduce(
         (accumulator, item) => accumulator + item.quantity,
