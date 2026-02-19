@@ -1,15 +1,17 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { ProductRepository } from '../repositories/product.repository';
-import { UpdateProductDto } from '../dto/update-product.dto';
-import { ProductEntity } from '../entities/product.entity';
 import { CustomException } from '../../../common/exceptions/custom.exception';
-import { UserEntity } from '../../users/entities/user.entity';
 import type {
   IStorageService,
   IStoredFile,
   UploadedFile,
 } from '../../../common/interfaces/storage.interface';
+import { UserEntity } from '../../users/entities/user.entity';
 import { PRODUCT_IMAGE_VALIDATION } from '../constants/product-image-validation.constants';
+import { UpdateProductDto } from '../dto/update-product.dto';
+import { FileProductEntity } from '../entities/file-product.entity';
+import { ProductEntity } from '../entities/product.entity';
+import { ProductRepository } from '../repositories/product.repository';
+import { UpdatedDataValidator } from '../validators/updated-data.validate';
 
 @Injectable()
 export class UpdateProductUseCase {
@@ -39,68 +41,16 @@ export class UpdateProductUseCase {
       uuid,
       customerLicenseUuid,
     );
-    if (!product) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.NOT_FOUND,
-        data: `Produto com UUID ${uuid} não encontrado`,
-      });
-    }
 
     // Validar categoria se fornecida
-    if (data.categoryId) {
-      const validation = await this.productRepository.validateProductCreation(
-        data.categoryId,
-        customerLicenseUuid,
-        data.internalCode !== undefined ? data.internalCode : undefined,
-        data.barcode !== undefined ? data.barcode : undefined,
-        data.name !== undefined ? data.name : undefined,
-      );
-
-      // Verificar se a categoria existe
-      if (!validation.categoryExists) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.NOT_FOUND,
-          data: 'Categoria não encontrada',
-        });
-      }
-
-      // Verificar se o nome existe (ignorar se for o mesmo produto)
-      if (validation.nameExists && data.name && product.name !== data.name) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.CONFLICT,
-          data: 'Produto com este nome já existe',
-        });
-      }
-
-      // Verificar se o código interno existe (ignorar se for o mesmo produto)
-      if (
-        validation.internalCodeExists &&
-        data.internalCode &&
-        product.internalCode !== data.internalCode
-      ) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.CONFLICT,
-          data: 'Produto com este código interno já existe',
-        });
-      }
-
-      // Verificar se o código de barras existe (ignorar se for o mesmo produto)
-      if (
-        validation.barcodeExists &&
-        data.barcode &&
-        product.barcode !== data.barcode
-      ) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.CONFLICT,
-          data: 'Produto com este código de barras já existe',
-        });
-      }
-    }
+    const validation = await this.productRepository.validateProductCreation(
+      data.categoryId,
+      customerLicenseUuid,
+      data.internalCode !== undefined ? data.internalCode : undefined,
+      data.barcode !== undefined ? data.barcode : undefined,
+      data.name !== undefined ? data.name : undefined,
+    );
+    UpdatedDataValidator.execute(validation, data, product);
 
     // Processar imagens se fornecidas
     let imageData: Array<{ path: string; url: string }> = [];
@@ -109,7 +59,9 @@ export class UpdateProductUseCase {
     if (images && images.length > 0) {
       // Guardar caminhos das imagens antigas para rollback
       oldImagePaths =
-        product.files?.map((file) => file.path).filter(Boolean) || [];
+        product!.files
+          ?.map((file: FileProductEntity) => file.path)
+          .filter(Boolean) || [];
 
       // Validar e salvar novas imagens usando o serviço genérico
       const storedFiles = await this.storageService.saveFiles(

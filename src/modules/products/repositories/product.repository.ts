@@ -18,8 +18,8 @@ export class ProductRepository {
    * Retorna os dados necessários em uma única consulta
    */
   async validateProductCreation(
-    categoryUuid: string,
-    customerLicenseUuid: string,
+    categoryUuid?: string,
+    customerLicenseUuid?: string,
     internalCode?: string,
     barcode?: string,
     name?: string,
