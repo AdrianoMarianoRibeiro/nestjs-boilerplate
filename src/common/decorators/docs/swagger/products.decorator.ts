@@ -532,6 +532,58 @@ Em caso de falha na atualização, as novas imagens enviadas são automaticament
   );
 }
 
+export function ApiFindLowStockProducts() {
+  return applyDecorators(
+    ApiTags('Product'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Listar produtos com estoque baixo',
+      description: `
+**Como usar esta API:**
+
+Retorna todos os produtos cujo estoque atual está igual ou abaixo da quantidade mínima configurada (\`minStockQuantity\`).
+
+Apenas produtos com \`minStockQuantity > 0\` são avaliados. Produtos sem quantidade mínima configurada (valor padrão 0) não aparecem nesta listagem.
+
+**Método HTTP:** GET
+
+**Exemplo de uso:**
+\`\`\`bash
+GET /api/v1/products/low-stock
+Authorization: Bearer SEU_TOKEN_JWT
+\`\`\`
+
+**Critério de alerta:**
+- \`stockQuantity <= minStockQuantity\` E \`minStockQuantity > 0\`
+
+**Exemplo prático:**
+- Produto A: \`stockQuantity=5\`, \`minStockQuantity=10\` → **aparece** (estoque baixo)
+- Produto B: \`stockQuantity=15\`, \`minStockQuantity=10\` → **não aparece** (estoque ok)
+- Produto C: \`stockQuantity=0\`, \`minStockQuantity=0\` → **não aparece** (sem mínimo configurado)
+
+**Retorno:**
+Lista de produtos com estoque abaixo do mínimo, ordenados pelo menor estoque primeiro. Inclui os campos:
+- \`stockQuantity\`: quantidade atual em estoque
+- \`minStockQuantity\`: quantidade mínima configurada para alerta
+
+**Acesso:** ADMIN e OPERATOR
+      `,
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Lista de produtos com estoque baixo retornada com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Token JWT inválido ou não fornecido.',
+    }),
+  );
+}
+
 export function ApiDeleteProduct() {
   return applyDecorators(
     ApiTags('Product'),

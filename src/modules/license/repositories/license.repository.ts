@@ -46,6 +46,15 @@ export class LicenseRepository {
     return license ? new LicenseEntity(license) : null;
   }
 
+  async findByCustomerLicenseId(customerLicenseId: bigint): Promise<LicenseEntity | null> {
+    const license = await this.prisma.license.findFirst({
+      where: { customerLicenseId, deletedAt: null },
+      orderBy: { expiresAt: 'desc' },
+      include: { customerLicense: true },
+    });
+    return license ? new LicenseEntity(license) : null;
+  }
+
   async findValidByUserUuid(userUuid: string): Promise<LicenseEntity | null> {
     const license = await this.prisma.license.findFirst({
       where: {

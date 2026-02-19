@@ -115,6 +115,7 @@ model Product {
   categoryId        BigInt          @map("category_id")
   customerLicenseId BigInt          @map("customer_license_id")
   stockQuantity     Int             @default(0) @map("stock_quantity")
+  minStockQuantity  Int             @default(0) @map("min_stock_quantity")
   internalCode      String?         @map("internal_code") @db.VarChar(256)
   barcode           String?         @db.VarChar(256)
   createdAt         DateTime        @default(now()) @map("created_at")

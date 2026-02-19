@@ -30,41 +30,53 @@ export class GenerateReceiptUseCase {
       });
     }
 
+    const storeName = currentUser.customerLicense?.name ?? 'LOJA DE ROUPAS';
+    const operatorName = sale.user?.name ?? 'Operador';
+    const customerName = sale.customer?.name ?? 'Consumidor Final';
+    const saleDate = sale.createdAt.toLocaleDateString('pt-BR');
+    const saleTime = sale.createdAt.toLocaleTimeString('pt-BR');
+
     const lines: string[] = [];
     lines.push('================================');
-    lines.push('       CLOTHING STORE API       ');
+    lines.push(
+      storeName
+        .substring(0, 32)
+        .padStart(16 + Math.floor(storeName.substring(0, 32).length / 2))
+        .padEnd(32),
+    );
     lines.push('================================');
-    lines.push(`Date: ${sale.createdAt.toLocaleString()}`);
-    lines.push(`Sale ID: ${sale.uuid.substring(0, 8)}`);
-    // Note: Operator and Customer names would require additional includes or lookups
+    lines.push(`Data: ${saleDate} ${saleTime}`);
+    lines.push(`Venda: ${sale.uuid.substring(0, 8)}`);
+    lines.push(`Operador: ${operatorName}`);
+    lines.push(`Cliente: ${customerName}`);
     lines.push('--------------------------------');
-    lines.push('ITEM        QTY    PRICE   TOTAL');
+    lines.push('PRODUTO      QTD   PRECO   TOTAL');
 
     sale.items?.forEach((saleItem) => {
-      // In a real app we'd need the product name here,
-      // which might require including it in the repository query
-      const name = 'Item'.padEnd(10);
+      const productName = (saleItem.product?.name ?? 'Produto')
+        .substring(0, 10)
+        .padEnd(10);
       const qty = saleItem.quantity.toString().padStart(5);
       const price = saleItem.price.toFixed(2).padStart(8);
       const total = (saleItem.quantity * saleItem.price).toFixed(2).padStart(8);
-      lines.push(`${name} ${qty} ${price} ${total}`);
+      lines.push(`${productName} ${qty} ${price} ${total}`);
     });
 
     lines.push('--------------------------------');
     lines.push(
-      `TOTAL:            $ ${sale.totalValue.toFixed(2).padStart(10)}`,
+      `TOTAL:            R$ ${sale.totalValue.toFixed(2).padStart(9)}`,
     );
     lines.push('--------------------------------');
-    lines.push('PAYMENTS:');
+    lines.push('PAGAMENTOS:');
     sale.payments?.forEach((salePayment) => {
       lines.push(
-        `${salePayment.method.padEnd(15)}: $ ${salePayment.amount
+        `${salePayment.method.padEnd(15)}: R$ ${salePayment.amount
           .toFixed(2)
-          .padStart(10)}`,
+          .padStart(9)}`,
       );
     });
     lines.push('================================');
-    lines.push('    THANK YOU FOR SHOPPING!     ');
+    lines.push('    OBRIGADO PELA PREFERENCIA!  ');
     lines.push('================================');
 
     return lines.join('\n');

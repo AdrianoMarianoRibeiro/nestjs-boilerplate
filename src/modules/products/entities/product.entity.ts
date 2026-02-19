@@ -13,6 +13,7 @@ export class ProductEntity extends BaseEntity {
   customerLicenseId: bigint;
   customerLicense?: CustomerLicenseEntity;
   stockQuantity: number;
+  minStockQuantity: number;
   internalCode?: string | null;
   barcode?: string | null;
   files?: FileProductEntity[];

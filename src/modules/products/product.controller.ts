@@ -17,6 +17,7 @@ import {
   ApiCreateProduct,
   ApiDeleteProduct,
   ApiFindAllProducts,
+  ApiFindLowStockProducts,
   ApiFindProductByUuid,
   ApiUpdateProduct,
   ApiUpdateProductImages,
@@ -40,6 +41,7 @@ import { ProductMapper } from './mappers/product.mapper';
 import { CreateProductUseCase } from './use-cases/create-product.use-case';
 import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
 import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
+import { FindLowStockProductsUseCase } from './use-cases/find-low-stock-products.use-case';
 import { FindProductByUuidUseCase } from './use-cases/find-product-by-uuid.use-case';
 import { UpdateProductImagesUseCase } from './use-cases/update-product-images.use-case';
 import { UpdateProductUseCase } from './use-cases/update-product.use-case';
@@ -63,6 +65,7 @@ export class ProductController {
   constructor(
     private readonly createProductUseCase: CreateProductUseCase,
     private readonly findAllProductsUseCase: FindAllProductsUseCase,
+    private readonly findLowStockProductsUseCase: FindLowStockProductsUseCase,
     private readonly findProductByUuidUseCase: FindProductByUuidUseCase,
     private readonly updateProductUseCase: UpdateProductUseCase,
     private readonly updateProductImagesUseCase: UpdateProductImagesUseCase,
@@ -134,6 +137,24 @@ export class ProductController {
           total,
           queryDto.page || 1,
           queryDto.limit || 10,
+        ),
+        _links: ProductMapper.toLinksDefault()._links,
+      },
+    });
+  }
+
+  @ApiFindLowStockProducts()
+  @Get('low-stock')
+  async findLowStock(
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const products = await this.findLowStockProductsUseCase.execute(currentUser);
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: products.map((product: ProductEntity) =>
+          ProductMapper.toResponse(product, this.fileUrlService),
         ),
         _links: ProductMapper.toLinksDefault()._links,
       },

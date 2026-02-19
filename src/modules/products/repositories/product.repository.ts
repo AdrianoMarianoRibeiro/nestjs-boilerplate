@@ -518,4 +518,35 @@ export class ProductRepository {
     // Retornar produto atualizado - buscar novamente para garantir dados atualizados
     return this.findByUuid(uuid, customerLicenseUuid) as Promise<ProductEntity>;
   }
+
+  async findLowStock(customerLicenseId: bigint): Promise<ProductEntity[]> {
+    const products = await this.prisma.$queryRaw<any[]>`
+      SELECT p.* FROM products p
+      WHERE p.customer_license_id = ${customerLicenseId}
+        AND p.deleted_at IS NULL
+        AND p.min_stock_quantity > 0
+        AND p.stock_quantity <= p.min_stock_quantity
+      ORDER BY p.stock_quantity ASC
+    `;
+    return products.map(
+      (product) =>
+        new ProductEntity({
+          id:               product.id,
+          uuid:             product.uuid,
+          name:             product.name,
+          salePrice:        product.sale_price,
+          costPrice:        product.cost_price,
+          stockQuantity:    product.stock_quantity,
+          minStockQuantity: product.min_stock_quantity,
+          status:           product.status as 'ACTIVE' | 'INACTIVE',
+          internalCode:     product.internal_code ?? undefined,
+          barcode:          product.barcode ?? undefined,
+          customerLicenseId: product.customer_license_id,
+          categoryId:       product.category_id,
+          createdAt:        product.created_at,
+          updatedAt:        product.updated_at,
+          deletedAt:        product.deleted_at ?? undefined,
+        }),
+    );
+  }
 }

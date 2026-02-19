@@ -234,6 +234,8 @@ export class SaleRepository {
             customer: true,
           },
         },
+        customer: { select: { name: true } },
+        user: { select: { name: true } },
       },
     });
     if (!sale) return null;
@@ -241,9 +243,9 @@ export class SaleRepository {
       ...sale,
       status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
       customer: sale.customerId
-        ? new CustomerEntity({ id: sale.customerId })
+        ? new CustomerEntity({ id: sale.customerId, name: (sale as any).customer?.name })
         : undefined,
-      user: new UserEntity({ id: sale.userId }),
+      user: new UserEntity({ id: sale.userId, name: (sale as any).user?.name }),
       cashierSession: new CashierSessionEntity({ id: sale.cashierSessionId }),
       items: sale.items.map(
         (saleItem) =>
