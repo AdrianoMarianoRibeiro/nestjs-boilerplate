@@ -6,6 +6,7 @@ import {
   SaleEntity,
   SalePaymentEntity,
 } from '../../sales/entities/sale.entity';
+import { CashierMovementEntity } from '../entities/cashier-movement.entity';
 
 interface CreateCashierSessionData {
   userId: bigint;
@@ -81,6 +82,7 @@ export class CashierRepository {
             payments: { where: { deletedAt: null } },
           },
         },
+        movements: { where: { deletedAt: null } },
       },
     });
 
@@ -115,6 +117,13 @@ export class CashierRepository {
                     | 'TERM',
                 }),
             ),
+          }),
+      ),
+      movements: session.movements.map(
+        (movement) =>
+          new CashierMovementEntity({
+            ...movement,
+            type: movement.type as 'BLEED' | 'SUPPLY',
           }),
       ),
     });

@@ -10,6 +10,8 @@ export interface CashierSessionSummary {
   salesCount: number;
   totalSales: number;
   paymentTotals: Record<string, number>;
+  totalBleed: number;
+  totalSupply: number;
   expectedBalance: number;
   difference: number | null;
 }
@@ -54,6 +56,22 @@ export class CashierSessionSummaryUseCase {
     };
     let totalSales = 0;
     let salesCount = 0;
+    let totalBleed = 0;
+    let totalSupply = 0;
+
+    for (const movement of session.movements || []) {
+      if (movement.type === 'BLEED') {
+        totalBleed = ArithmeticOperationUtil.addition(
+          totalBleed,
+          movement.amount,
+        );
+      } else if (movement.type === 'SUPPLY') {
+        totalSupply = ArithmeticOperationUtil.addition(
+          totalSupply,
+          movement.amount,
+        );
+      }
+    }
 
     for (const sale of session.sales || []) {
       if (sale.status === 'CANCELED') continue;
@@ -70,10 +88,19 @@ export class CashierSessionSummaryUseCase {
       }
     }
 
-    const expectedBalance = ArithmeticOperationUtil.addition(
+    let expectedBalance = ArithmeticOperationUtil.addition(
       session.openingBalance,
       paymentTotals.CASH,
     );
+    expectedBalance = ArithmeticOperationUtil.addition(
+      expectedBalance,
+      totalSupply,
+    );
+    expectedBalance = ArithmeticOperationUtil.subtraction(
+      expectedBalance,
+      totalBleed,
+    );
+
     const difference =
       session.closingBalance !== undefined && session.closingBalance !== null
         ? ArithmeticOperationUtil.subtraction(
@@ -87,6 +114,8 @@ export class CashierSessionSummaryUseCase {
       salesCount,
       totalSales,
       paymentTotals,
+      totalBleed,
+      totalSupply,
       expectedBalance,
       difference,
     };
