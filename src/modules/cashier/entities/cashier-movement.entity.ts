@@ -5,10 +5,10 @@ export class CashierMovementEntity {
   customerLicenseId: bigint;
   type: 'BLEED' | 'SUPPLY';
   amount: number;
-  description?: string;
+  description?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
-  deletedAt?: Date;
+  deletedAt?: Date | null;
 
   constructor(partial: Partial<CashierMovementEntity>) {
     Object.assign(this, partial);
