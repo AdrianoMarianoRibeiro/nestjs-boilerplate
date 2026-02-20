@@ -1,0 +1,10 @@
+ignoredBuiltDependencies:
+  - '@scarf/scarf'
+  - '@swc/core'
+  - bcrypt
+  - unrs-resolver
+
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - '@prisma/engines'
+  - prisma
