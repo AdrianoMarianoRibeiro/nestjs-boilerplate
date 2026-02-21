@@ -55,14 +55,14 @@ export class ThrottlerProxyGuard extends ThrottlerGuard {
    * @param req - Objeto de requisição do Fastify
    * @returns IP do cliente real ou 'unknown'
    */
-  protected async getTracker(req: Record<string, any>): Promise<string> {
+  protected getTracker(req: Record<string, any>): Promise<string> {
     // Para Fastify com trustProxy habilitado
     // req.ips é um array com os IPs do header X-Forwarded-For
     // O primeiro IP (leftmost) é o cliente real
     const tracker = req.ips && req.ips.length > 0 ? req.ips[0] : req.ip;
 
     // Garantir que sempre retornamos uma string
-    return tracker || 'unknown';
+    return Promise.resolve(tracker || 'unknown');
   }
 
   /**
