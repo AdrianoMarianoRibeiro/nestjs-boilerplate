@@ -1,34 +1,23 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { CustomException } from '../../../common/exceptions/custom.exception';
 import { JwtService } from '@nestjs/jwt';
-import { RoleEntity } from '../../users/entities/role.entity';
+import { CustomException } from '../../../common/exceptions/custom.exception';
+import { CashierRepository } from '../../cashier/repositories/cashier.repository';
 import { LicenseRepository } from '../../license/repositories/license.repository';
+import { RoleEntity } from '../../users/entities/role.entity';
 import { UserEntity } from '../../users/entities/user.entity';
-
-export interface LoginResult {
-  user: {
-    id: string;
-    name: string;
-    expiresAt: Date | null;
-  };
-  menu: {
-    cashier: boolean;
-    administrativeArea: boolean;
-  };
-  accessToken: string;
-  refreshToken: string;
-}
+import { ILoginCashierResult, ILoginResult } from '../interfaces';
 
 @Injectable()
 export class LoginUseCase {
   constructor(
     private readonly jwtService: JwtService,
     private readonly licenseRepository: LicenseRepository,
+    private readonly cashierRepository: CashierRepository,
     private readonly configService: ConfigService,
   ) {}
 
-  async execute(user: UserEntity): Promise<LoginResult> {
+  async execute(user: UserEntity): Promise<ILoginResult> {
     const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
 
     if (!license) {
@@ -50,6 +39,23 @@ export class LoginUseCase {
     const isAdmin = roles.includes('ADMIN') || roles.includes('MANAGER');
     const isCashier = roles.includes('CASHIER') || isAdmin;
 
+    const activeCashierSession =
+      user.id && user.customerLicenseId
+        ? await this.cashierRepository.findActiveSession(
+            user.id,
+            user.customerLicenseId,
+          )
+        : null;
+
+    const cashier: ILoginCashierResult | null = activeCashierSession
+      ? {
+          uuid: activeCashierSession.uuid,
+          status: activeCashierSession.status,
+          openedAt: activeCashierSession.openedAt,
+          openingBalance: activeCashierSession.openingBalance,
+        }
+      : null;
+
     return {
       user: {
         id: user.uuid,
@@ -60,6 +66,7 @@ export class LoginUseCase {
         cashier: isCashier,
         administrativeArea: isAdmin,
       },
+      cashier,
       accessToken: await this.jwtService.signAsync(payload),
       refreshToken: await this.jwtService.signAsync(payload, {
         expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||

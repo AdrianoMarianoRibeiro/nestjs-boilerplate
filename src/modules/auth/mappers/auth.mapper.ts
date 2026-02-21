@@ -1,11 +1,11 @@
 import { HttpStatus } from '@nestjs/common';
-import { HateoasUtil } from '../../../common/utils/hateoas.util';
 import { ResponseApiMapper } from '../../../common/mappers/response-api.mapper';
-import { LoginResult } from '../use-cases/login.use-case';
+import { HateoasUtil } from '../../../common/utils/hateoas.util';
+import { ILoginResult } from '../interfaces';
 import { LogoutResult } from '../interfaces/logout-result.interface';
 
 export abstract class AuthMapper {
-  static toResponse(authResult: LoginResult) {
+  static toResponse(authResult: ILoginResult) {
     const loginData = {
       user: {
         uuid: authResult.user.id,
@@ -19,6 +19,7 @@ export abstract class AuthMapper {
         cashier: authResult.menu.cashier,
         administrativeArea: authResult.menu.administrativeArea,
       },
+      cashier: authResult.cashier,
       accessToken: authResult.accessToken,
       refreshToken: authResult.refreshToken,
     };
