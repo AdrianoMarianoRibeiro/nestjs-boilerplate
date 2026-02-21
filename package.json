@@ -1,7 +1,7 @@
 {
   "name": "api-clothing-store",
   "version": "0.0.1",
-  "description": "",
+  "description": "API para uma loja de roupas construída com NestJS, Fastify e Prisma. Este projeto fornece uma solução de back-end robusta para gerenciamento de produtos, usuários, pedidos e muito mais, aproveitando o poder do NestJS para arquitetura escalonável, Fastify para alto desempenho e Prisma para interações eficientes com banco de dados.",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
