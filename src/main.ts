@@ -57,14 +57,14 @@ async function bootstrap() {
           // Logger estruturado para produção (JSON)
           level: process.env.LOG_LEVEL || 'info',
           serializers: {
-            req: (req) => ({
+            req: (req: any) => ({
               method: req.method,
               url: req.url,
               ip: req.ip,
               userAgent: req.headers['user-agent'],
               requestId: req.id,
             }),
-            res: (res) => ({
+            res: (res: any) => ({
               statusCode: res.statusCode,
             }),
           },
