@@ -6,6 +6,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { PrismaModule } from '../../common/prisma/prisma.module';
 import { LicenseModule } from '../license/license.module';
 import { UsersModule } from '../users/users.module';
+import { CashierModule } from '../cashier/cashier.module';
 import { AuthController } from './auth.controller';
 import { BcryptService } from './service/bcrypt.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
@@ -22,6 +23,7 @@ import { JwtBlacklistGuard } from '../../common/guards/jwt-blacklist.guard';
     PrismaModule, // Para TokenBlacklistRepository
     UsersModule,
     LicenseModule,
+    CashierModule,
     PassportModule,
     ScheduleModule.forRoot(), // Para suportar cron jobs
     JwtModule.registerAsync({

@@ -1,6 +1,7 @@
 import { CashierSessionEntity } from '../entities/cashier-session.entity';
 import { CashierSessionSummary } from '../use-cases/cashier-session-summary.use-case';
 import { HateoasUtil } from '../../../common/utils/hateoas.util';
+import { ArithmeticOperationUtil } from '../../../common/utils/arithmetic-operation.util';
 
 export abstract class CashierMapper {
   static toResponse(session: CashierSessionEntity) {
@@ -46,17 +47,39 @@ export abstract class CashierMapper {
   }
 
   static toSummaryResponse(summary: CashierSessionSummary) {
+    const totalPaymentsAmount = Object.values(summary.paymentTotals).reduce(
+      (sum, value) => ArithmeticOperationUtil.addition(sum, value),
+      0,
+    );
+
+    const paymentsWithPercentage = Object.entries(summary.paymentTotals).reduce(
+      (acc, [method, amount]) => {
+        acc[method] = {
+          amount,
+          percentage:
+            totalPaymentsAmount > 0
+              ? Number(((amount / totalPaymentsAmount) * 100).toFixed(1))
+              : 0,
+        };
+        return acc;
+      },
+      {} as Record<string, { amount: number; percentage: number }>,
+    );
+
     return HateoasUtil.format(
       {
         sessionUuid: summary.session.uuid,
         sessionStatus: summary.session.status,
+        openedAt: summary.session.openedAt,
         openingBalance: summary.session.openingBalance,
         closingBalance: summary.session.closingBalance ?? null,
         salesCount: summary.salesCount,
         totalSales: summary.totalSales,
-        paymentTotals: summary.paymentTotals,
-        expectedBalance: summary.expectedBalance,
+        totalBleed: summary.totalBleed,
+        totalSupply: summary.totalSupply,
+        currentBalance: summary.expectedBalance,
         difference: summary.difference,
+        paymentTotals: paymentsWithPercentage,
       },
       [
         {

@@ -2,6 +2,7 @@ import { BaseEntity } from '../../../common/entities/base.entity';
 import { UserEntity } from '../../users/entities/user.entity';
 import { CustomerLicenseEntity } from '../../customer-license/entities/customer-license.entity';
 import { SaleEntity } from '../../sales/entities/sale.entity';
+import { CashierMovementEntity } from './cashier-movement.entity';
 
 export class CashierSessionEntity extends BaseEntity {
   userId?: bigint;
@@ -14,6 +15,7 @@ export class CashierSessionEntity extends BaseEntity {
   openedAt: Date;
   closedAt?: Date;
   sales?: SaleEntity[];
+  movements?: CashierMovementEntity[];
 
   constructor(partial: Partial<CashierSessionEntity>) {
     super(partial);
@@ -28,6 +30,11 @@ export class CashierSessionEntity extends BaseEntity {
       this.sales = (partial.sales as unknown as SaleEntity[]).map(
         (sale) => new SaleEntity(sale),
       );
+    }
+    if (partial.movements) {
+      this.movements = (
+        partial.movements as unknown as CashierMovementEntity[]
+      ).map((movement) => new CashierMovementEntity(movement));
     }
   }
 }
