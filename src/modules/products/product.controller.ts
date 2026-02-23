@@ -19,6 +19,7 @@ import {
   ApiFindAllProducts,
   ApiFindLowStockProducts,
   ApiFindProductByUuid,
+  ApiFindProductsForSale,
   ApiUpdateProduct,
   ApiUpdateProductImages,
 } from '../../common/decorators/docs/swagger/products.decorator';
@@ -43,6 +44,7 @@ import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
 import { FindAllProductsUseCase } from './use-cases/find-all-products.use-case';
 import { FindLowStockProductsUseCase } from './use-cases/find-low-stock-products.use-case';
 import { FindProductByUuidUseCase } from './use-cases/find-product-by-uuid.use-case';
+import { FindProductsForSaleUseCase } from './use-cases/find-products-for-sale.use-case';
 import { UpdateProductImagesUseCase } from './use-cases/update-product-images.use-case';
 import { UpdateProductUseCase } from './use-cases/update-product.use-case';
 
@@ -67,6 +69,7 @@ export class ProductController {
     private readonly findAllProductsUseCase: FindAllProductsUseCase,
     private readonly findLowStockProductsUseCase: FindLowStockProductsUseCase,
     private readonly findProductByUuidUseCase: FindProductByUuidUseCase,
+    private readonly findProductsForSaleUseCase: FindProductsForSaleUseCase,
     private readonly updateProductUseCase: UpdateProductUseCase,
     private readonly updateProductImagesUseCase: UpdateProductImagesUseCase,
     private readonly deleteProductUseCase: DeleteProductUseCase,
@@ -94,7 +97,7 @@ export class ProductController {
   )
   async create(
     @Body() createProductDto: CreateProductDto,
-    @UploadedFiles() images: MemoryStorageFile[] = [],
+    @UploadedFiles() images: MemoryStorageFile[],
     @AuthUser() currentUser: UserEntity,
   ) {
     // Delegar validação para FileValidationService (SRP)
@@ -143,12 +146,42 @@ export class ProductController {
     });
   }
 
+  @ApiFindProductsForSale()
+  @Get('for-sale')
+  async findForSale(
+    @Query() queryDto: QueryDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const { products, total } =
+      await this.findProductsForSaleUseCase.executePaginated(
+        queryDto,
+        currentUser,
+      );
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: products.map((product: ProductEntity) =>
+          ProductMapper.toResponse(product, this.fileUrlService),
+        ),
+        meta: PaginationMapper.calculateMeta(
+          total,
+          queryDto.page || 1,
+          queryDto.limit || 10,
+        ),
+        _links: ProductMapper.toLinksDefault()._links,
+      },
+    });
+  }
+
   @ApiFindLowStockProducts()
   @Get('low-stock')
   async findLowStock(
     @AuthUser() currentUser: UserEntity,
   ): Promise<IResponse<any>> {
-    const products = await this.findLowStockProductsUseCase.execute(currentUser);
+    const products =
+      await this.findLowStockProductsUseCase.execute(currentUser);
     return ResponseApiMapper.toResponse({
       statusCode: HttpStatus.OK,
       message: 'Operação realizada com sucesso!',
@@ -196,7 +229,7 @@ export class ProductController {
   async update(
     @Param('uuid') uuid: string,
     @Body() updateProductDto: UpdateProductDto,
-    @UploadedFiles() images: MemoryStorageFile[] = [],
+    @UploadedFiles() images: MemoryStorageFile[],
     @AuthUser() currentUser: UserEntity,
   ) {
     // Delegar validação para FileValidationService (SRP)
@@ -243,7 +276,7 @@ export class ProductController {
   )
   async updateImages(
     @Param('uuid') uuid: string,
-    @UploadedFiles() images: MemoryStorageFile[] = [],
+    @UploadedFiles() images: MemoryStorageFile[],
     @AuthUser() currentUser: UserEntity,
   ) {
     // Delegar validação para FileValidationService (SRP)

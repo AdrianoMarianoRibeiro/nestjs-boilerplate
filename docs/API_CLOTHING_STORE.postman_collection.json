@@ -605,6 +605,37 @@
           "response": []
         },
         {
+          "name": "Listar Produtos para Venda (Paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/for-sale?page=1&limit=10&search=",
+              "host": ["{{base_url}}"],
+              "path": ["products", "for-sale"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número da página"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Quantidade de itens por página"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Termo de busca (mínimo 3 caracteres)"
+                }
+              ]
+            },
+            "description": "Lista os produtos com estoque > 0 e status ACTIVE."
+          },
+          "response": []
+        },
+        {
           "name": "Buscar Produto por UUID",
           "request": {
             "method": "GET",
