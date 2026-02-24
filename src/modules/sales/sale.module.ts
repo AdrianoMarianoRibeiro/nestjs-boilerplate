@@ -5,6 +5,7 @@ import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
 import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
 import { FindAllSalesUseCase } from './use-cases/find-all-sales.use-case';
 import { CancelSaleUseCase } from './use-cases/cancel-sale.use-case';
+import { FindPaymentMethodsUseCase } from './use-cases/find-payment-methods.use-case';
 import { SaleRepository } from './repositories/sale.repository';
 import { ProductsModule } from '../products/products.module';
 import { CashierModule } from '../cashier/cashier.module';
@@ -31,6 +32,7 @@ import { DashboardModule } from '../dashboard/dashboard.module';
     GenerateReceiptUseCase,
     FindSaleByUuidUseCase,
     FindAllSalesUseCase,
+    FindPaymentMethodsUseCase,
     SaleRepository,
   ],
   exports: [SaleRepository],

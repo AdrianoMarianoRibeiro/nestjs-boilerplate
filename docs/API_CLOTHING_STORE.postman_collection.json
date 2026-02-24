@@ -383,6 +383,27 @@
           "response": []
         },
         {
+          "name": "Buscar Clientes (Autocomplete)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers/search?q=Cli",
+              "host": ["{{base_url}}"],
+              "path": ["customers", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Cli",
+                  "description": "Termo de busca (nome ou telefone)"
+                }
+              ]
+            },
+            "description": "Busca clientes por nome ou telefone sem paginação (mínimo 3 caracteres)."
+          },
+          "response": []
+        },
+        {
           "name": "Buscar Cliente por UUID",
           "request": {
             "method": "GET",
@@ -605,6 +626,37 @@
           "response": []
         },
         {
+          "name": "Listar Produtos para Venda (Paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/for-sale?page=1&limit=10&search=",
+              "host": ["{{base_url}}"],
+              "path": ["products", "for-sale"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número da página"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Quantidade de itens por página"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Termo de busca (mínimo 3 caracteres)"
+                }
+              ]
+            },
+            "description": "Lista os produtos com estoque > 0 e status ACTIVE."
+          },
+          "response": []
+        },
+        {
           "name": "Buscar Produto por UUID",
           "request": {
             "method": "GET",
@@ -749,6 +801,20 @@
     {
       "name": "08 - Vendas",
       "item": [
+        {
+          "name": "Listar Métodos de Pagamento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sales/payment-methods",
+              "host": ["{{base_url}}"],
+              "path": ["sales", "payment-methods"]
+            },
+            "description": "Retorna uma lista estática dos métodos (tipos) de pagamento suportados pelo sistema."
+          },
+          "response": []
+        },
         {
           "name": "Executar Venda",
           "request": {

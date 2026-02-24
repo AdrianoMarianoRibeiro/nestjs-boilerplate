@@ -305,6 +305,46 @@ Lista paginada de produtos com:
   );
 }
 
+export function ApiFindProductsForSale() {
+  return applyDecorators(
+    ApiTags('Product'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Listar produtos disponíveis para venda (paginado)',
+      description: `
+**Como usar esta API:**
+
+Lista os produtos que estão com status ACTIVE e quantidade de estoque maior que zero, com suporte a paginação e busca.
+
+**Método HTTP:** GET
+
+**Parâmetros de Query (opcionais):**
+
+| Parâmetro | Tipo | Padrão | Descrição | Exemplo |
+|-----------|------|--------|-----------|---------|
+| page | number | 1 | Número da página | page=1 |
+| limit | number | 10 | Quantidade de itens por página | limit=20 |
+| search | string | - | Busca por nome do produto, código interno, código de barras ou nome da categoria. **Aviso:** A busca só é aplicada se o termo tiver 3 ou mais caracteres. | search=camiseta |
+
+**Retorno:**
+Lista paginada de produtos disponíveis para venda. O formato de resposta é idêntico ao da listagem geral de produtos.
+      `,
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Lista de produtos para venda retornada com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
+    }),
+  );
+}
+
 export function ApiFindProductByUuid() {
   return applyDecorators(
     ApiTags('Product'),

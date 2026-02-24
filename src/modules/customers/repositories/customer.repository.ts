@@ -72,6 +72,33 @@ export class CustomerRepository {
     );
   }
 
+  async search(
+    query: string,
+    customerLicenseId: bigint,
+  ): Promise<CustomerEntity[]> {
+    const customers = await this.prisma.customer.findMany({
+      where: {
+        deletedAt: null,
+        customerLicenseId,
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { phone: { contains: query, mode: 'insensitive' } },
+        ],
+      },
+      take: 50, // Limit to avoid huge payloads
+    });
+
+    return customers.map(
+      (customer) =>
+        new CustomerEntity({
+          ...customer,
+          phone: customer.phone ?? undefined,
+          cpf: customer.cpf ?? undefined,
+          address: customer.address ?? undefined,
+        }),
+    );
+  }
+
   async findAllPaginated(
     skip: number,
     take: number,

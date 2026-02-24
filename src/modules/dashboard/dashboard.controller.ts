@@ -1,27 +1,33 @@
 import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { AuthUser } from '../../common/decorators/user-auth.decorator';
-import { UserEntity } from '../users/entities/user.entity';
-import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
-import { PaginationMapper } from '../../common/mappers/pagination.mapper';
-import { IResponse } from '../../common/interfaces/response.interface';
-import { GetDashboardSummaryUseCase } from './use-cases/get-dashboard-summary.use-case';
-import { GetDashboardTransactionsUseCase } from './use-cases/get-dashboard-transactions.use-case';
-import { QueryDashboardSummaryDto } from './dto/query-dashboard-summary.dto';
-import { QueryDashboardTransactionsDto } from './dto/query-dashboard-transactions.dto';
-import { DashboardSummaryMapper } from './mappers/dashboard-summary.mapper';
-import { DashboardTransactionMapper } from './mappers/dashboard-transaction.mapper';
-import { DashboardTransactionEntity } from './entities/dashboard-transaction.entity';
 import {
+  ApiGetDashboardSalesByPeriod,
   ApiGetDashboardSummary,
   ApiGetDashboardTransactions,
 } from '../../common/decorators/docs/swagger/dashboard.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { IResponse } from '../../common/interfaces/response.interface';
+import { PaginationMapper } from '../../common/mappers/pagination.mapper';
+import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { SaleEntity } from '../sales/entities/sale.entity';
+import { SaleMapper } from '../sales/mappers/sale.mapper';
+import { UserEntity } from '../users/entities/user.entity';
+import { QueryDashboardSalesDto } from './dto/query-dashboard-sales.dto';
+import { QueryDashboardSummaryDto } from './dto/query-dashboard-summary.dto';
+import { QueryDashboardTransactionsDto } from './dto/query-dashboard-transactions.dto';
+import { DashboardTransactionEntity } from './entities/dashboard-transaction.entity';
+import { DashboardSummaryMapper } from './mappers/dashboard-summary.mapper';
+import { DashboardTransactionMapper } from './mappers/dashboard-transaction.mapper';
+import { GetDashboardSalesByPeriodUseCase } from './use-cases/get-dashboard-sales-by-period.use-case';
+import { GetDashboardSummaryUseCase } from './use-cases/get-dashboard-summary.use-case';
+import { GetDashboardTransactionsUseCase } from './use-cases/get-dashboard-transactions.use-case';
 
 @Controller('dashboard')
 export class DashboardController {
   constructor(
     private readonly getDashboardSummaryUseCase: GetDashboardSummaryUseCase,
     private readonly getDashboardTransactionsUseCase: GetDashboardTransactionsUseCase,
+    private readonly getDashboardSalesByPeriodUseCase: GetDashboardSalesByPeriodUseCase,
   ) {}
 
   @ApiGetDashboardSummary()
@@ -71,6 +77,36 @@ export class DashboardController {
         ),
         meta,
         _links: DashboardTransactionMapper.toLinksDefault()._links,
+      },
+    });
+  }
+
+  @ApiGetDashboardSalesByPeriod()
+  @Roles('ADMIN', 'OPERATOR')
+  @Get('sales')
+  async getSalesByPeriod(
+    @Query() queryDto: QueryDashboardSalesDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<unknown>> {
+    const { sales, total } =
+      await this.getDashboardSalesByPeriodUseCase.executePaginated(
+        queryDto,
+        currentUser,
+      );
+
+    const meta = PaginationMapper.calculateMeta(
+      total,
+      queryDto.page ?? 1,
+      queryDto.limit ?? 10,
+    );
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: sales.map((sale: SaleEntity) => SaleMapper.toResponse(sale)),
+        meta,
+        _links: SaleMapper.toLinksDefault()._links,
       },
     });
   }

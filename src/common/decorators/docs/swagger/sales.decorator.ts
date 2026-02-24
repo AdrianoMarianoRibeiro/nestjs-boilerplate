@@ -7,6 +7,26 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+export function ApiFindPaymentMethods() {
+  return applyDecorators(
+    ApiTags('Sale'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Listar métodos de pagamento',
+      description:
+        'Retorna a lista de métodos de pagamento suportados pelo sistema (ex: Dinheiro, PIX, Cartões, etc).',
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Lista de métodos de pagamento retornada com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
 export function ApiExecuteSale() {
   return applyDecorators(
     ApiTags('Sale'),
@@ -138,28 +158,28 @@ export function ApiCancelSale() {
         'A operação registra o cancelamento no log de auditoria do dashboard.',
     }),
     ApiParam({
-      name:        'uuid',
+      name: 'uuid',
       description: 'UUID da venda a ser cancelada',
-      type:        'string',
+      type: 'string',
     }),
     ApiResponse({
-      status:      HttpStatus.NO_CONTENT,
+      status: HttpStatus.NO_CONTENT,
       description: 'Venda cancelada com sucesso.',
     }),
     ApiResponse({
-      status:      HttpStatus.BAD_REQUEST,
+      status: HttpStatus.BAD_REQUEST,
       description: 'Venda já está cancelada.',
     }),
     ApiResponse({
-      status:      HttpStatus.NOT_FOUND,
+      status: HttpStatus.NOT_FOUND,
       description: 'Venda não encontrada.',
     }),
     ApiResponse({
-      status:      HttpStatus.FORBIDDEN,
+      status: HttpStatus.FORBIDDEN,
       description: 'Usuário sem permissão.',
     }),
     ApiResponse({
-      status:      HttpStatus.UNAUTHORIZED,
+      status: HttpStatus.UNAUTHORIZED,
       description: 'Não autorizado.',
     }),
   );

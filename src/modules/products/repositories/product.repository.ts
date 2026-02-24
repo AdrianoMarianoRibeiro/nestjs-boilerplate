@@ -239,6 +239,69 @@ export class ProductRepository {
     });
   }
 
+  async findForSalePaginated(
+    skip: number,
+    take: number,
+    customerLicenseUuid: string,
+    search?: string,
+  ): Promise<ProductEntity[]> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      status: 'ACTIVE',
+      stockQuantity: {
+        gt: 0,
+      },
+      deletedAt: null,
+    };
+
+    if (search && search.length >= 3) {
+      whereClause.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { internalCode: { contains: search, mode: 'insensitive' } },
+        { barcode: { contains: search, mode: 'insensitive' } },
+        { category: { name: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    const products = await this.prisma.product.findMany({
+      where: whereClause,
+      skip,
+      take,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        files: {
+          where: { deletedAt: null },
+          select: {
+            uuid: true,
+            path: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+        category: {
+          select: {
+            uuid: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    return products.map((product) => {
+      const { category, files, ...productData } = product;
+      return new ProductEntity({
+        ...productData,
+        internalCode: product.internalCode ?? undefined,
+        barcode: product.barcode ?? undefined,
+        status: product.status as 'ACTIVE' | 'INACTIVE',
+        category: category ? ({ ...category } as any) : undefined,
+        files: files ? files.map((file) => ({ ...file }) as any) : undefined,
+      });
+    });
+  }
+
   async count(customerLicenseUuid: string, search?: string): Promise<number> {
     const whereClause: any = {
       customerLicense: {
@@ -252,6 +315,35 @@ export class ProductRepository {
         { name: { contains: search, mode: 'insensitive' } },
         { internalCode: { contains: search, mode: 'insensitive' } },
         { barcode: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return await this.prisma.product.count({
+      where: whereClause,
+    });
+  }
+
+  async countForSale(
+    customerLicenseUuid: string,
+    search?: string,
+  ): Promise<number> {
+    const whereClause: any = {
+      customerLicense: {
+        uuid: customerLicenseUuid,
+      },
+      status: 'ACTIVE',
+      stockQuantity: {
+        gt: 0,
+      },
+      deletedAt: null,
+    };
+
+    if (search && search.length >= 3) {
+      whereClause.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { internalCode: { contains: search, mode: 'insensitive' } },
+        { barcode: { contains: search, mode: 'insensitive' } },
+        { category: { name: { contains: search, mode: 'insensitive' } } },
       ];
     }
 
@@ -531,21 +623,21 @@ export class ProductRepository {
     return products.map(
       (product) =>
         new ProductEntity({
-          id:               product.id,
-          uuid:             product.uuid,
-          name:             product.name,
-          salePrice:        product.sale_price,
-          costPrice:        product.cost_price,
-          stockQuantity:    product.stock_quantity,
+          id: product.id,
+          uuid: product.uuid,
+          name: product.name,
+          salePrice: product.sale_price,
+          costPrice: product.cost_price,
+          stockQuantity: product.stock_quantity,
           minStockQuantity: product.min_stock_quantity,
-          status:           product.status as 'ACTIVE' | 'INACTIVE',
-          internalCode:     product.internal_code ?? undefined,
-          barcode:          product.barcode ?? undefined,
+          status: product.status as 'ACTIVE' | 'INACTIVE',
+          internalCode: product.internal_code ?? undefined,
+          barcode: product.barcode ?? undefined,
           customerLicenseId: product.customer_license_id,
-          categoryId:       product.category_id,
-          createdAt:        product.created_at,
-          updatedAt:        product.updated_at,
-          deletedAt:        product.deleted_at ?? undefined,
+          categoryId: product.category_id,
+          createdAt: product.created_at,
+          updatedAt: product.updated_at,
+          deletedAt: product.deleted_at ?? undefined,
         }),
     );
   }

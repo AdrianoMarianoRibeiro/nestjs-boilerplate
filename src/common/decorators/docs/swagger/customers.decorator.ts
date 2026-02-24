@@ -3,6 +3,7 @@ import {
   ApiBearerAuth,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -45,6 +46,50 @@ export function ApiFindAllCustomers() {
     ApiResponse({
       status: HttpStatus.OK,
       description: 'Lista de clientes retornada com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+export function ApiSearchCustomers() {
+  return applyDecorators(
+    ApiTags('Customer'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Buscar clientes por nome ou telefone',
+      description:
+        'Retorna uma lista de clientes que correspondem à busca (mínimo 3 caracteres). Ideal para autocompletar campos de busca.',
+    }),
+    ApiQuery({
+      name: 'q',
+      description: 'Termo de busca (nome ou telefone do cliente)',
+      type: 'string',
+      required: true,
+      minLength: 3,
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Lista de clientes retornada com sucesso.',
+      schema: {
+        example: {
+          statusCode: 200,
+          message: 'Operação realizada com sucesso!',
+          data: [
+            {
+              uuid: '019c7883-0c14-790d-a1db-e2215c1d8c11',
+              name: 'Cliente 50 for Admin 2',
+              phone: '119999999250',
+            },
+          ],
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.BAD_REQUEST,
+      description: 'A busca deve conter pelo menos 3 caracteres.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,

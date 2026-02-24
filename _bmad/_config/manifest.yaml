@@ -1,0 +1,56 @@
+installation:
+  version: 6.0.3
+  installDate: 2026-02-24T12:36:28.006Z
+  lastUpdated: 2026-02-24T12:36:28.006Z
+modules:
+  - name: core
+    version: 6.0.3
+    installDate: 2026-02-24T12:36:25.770Z
+    lastUpdated: 2026-02-24T12:36:25.770Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmm
+    version: 6.0.3
+    installDate: 2026-02-24T12:36:12.423Z
+    lastUpdated: 2026-02-24T12:36:25.770Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmb
+    version: 0.1.6
+    installDate: 2026-02-24T12:36:14.442Z
+    lastUpdated: 2026-02-24T12:36:26.724Z
+    source: external
+    npmPackage: bmad-builder
+    repoUrl: https://github.com/bmad-code-org/bmad-builder
+  - name: cis
+    version: 0.1.8
+    installDate: 2026-02-24T12:36:16.654Z
+    lastUpdated: 2026-02-24T12:36:27.006Z
+    source: external
+    npmPackage: bmad-creative-intelligence-suite
+    repoUrl: https://github.com/bmad-code-org/bmad-module-creative-intelligence-suite
+  - name: gds
+    version: 0.1.9
+    installDate: 2026-02-24T12:36:18.833Z
+    lastUpdated: 2026-02-24T12:36:27.414Z
+    source: external
+    npmPackage: bmad-game-dev-studio
+    repoUrl: https://github.com/bmad-code-org/bmad-module-game-dev-studio.git
+  - name: tea
+    version: 1.2.3
+    installDate: 2026-02-24T12:36:20.464Z
+    lastUpdated: 2026-02-24T12:36:28.006Z
+    source: external
+    npmPackage: bmad-method-test-architecture-enterprise
+    repoUrl: https://github.com/bmad-code-org/bmad-method-test-architecture-enterprise
+ides:
+  - cursor
+  - claude-code
+  - codex
+  - github-copilot
+  - antigravity
+  - kilo
+  - kiro
+  - opencode

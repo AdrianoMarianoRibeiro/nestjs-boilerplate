@@ -7,6 +7,7 @@ import { UpdateProductUseCase } from './use-cases/update-product.use-case';
 import { UpdateProductImagesUseCase } from './use-cases/update-product-images.use-case';
 import { DeleteProductUseCase } from './use-cases/delete-product.use-case';
 import { FindLowStockProductsUseCase } from './use-cases/find-low-stock-products.use-case';
+import { FindProductsForSaleUseCase } from './use-cases/find-products-for-sale.use-case';
 import { ProductRepository } from './repositories/product.repository';
 import { PrismaModule } from '../../common/prisma/prisma.module';
 import { CategoriesModule } from '../categories/categories.module';
@@ -20,6 +21,7 @@ import { FileValidationService } from '../../common/services/file-validation.ser
   providers: [
     CreateProductUseCase,
     FindAllProductsUseCase,
+    FindProductsForSaleUseCase,
     FindLowStockProductsUseCase,
     FindProductByUuidUseCase,
     UpdateProductUseCase,
@@ -33,6 +35,6 @@ import { FileValidationService } from '../../common/services/file-validation.ser
       useExisting: MinioStorageService,
     },
   ],
-  exports: [ProductRepository],
+  exports: [ProductRepository, FindProductsForSaleUseCase],
 })
 export class ProductsModule {}

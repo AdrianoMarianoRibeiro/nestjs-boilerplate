@@ -68,19 +68,19 @@ export function ApiGetDashboardSummary() {
             period: { startDate: '2026-01-01', endDate: '2026-01-31' },
             totals: {
               totalSalesCount: 142,
-              totalSalesAmount: 18540.5,
+              totalSalesAmount: 18540.56,
               canceledSalesCount: 3,
-              canceledSalesAmount: 210.0,
-              paymentCashAmount: 5200.0,
+              canceledSalesAmount: 210.5,
+              paymentCashAmount: 5200.25,
               paymentCreditAmount: 8340.5,
-              paymentDebitAmount: 2100.0,
-              paymentPixAmount: 2700.0,
-              paymentTermAmount: 200.0,
+              paymentDebitAmount: 2100.75,
+              paymentPixAmount: 2700.3,
+              paymentTermAmount: 200.9,
               totalItemsSold: 389,
               stockMovementsIn: 150,
               stockMovementsOut: 389,
-              debtCreatedAmount: 200.0,
-              debtPaidAmount: 100.0,
+              debtCreatedAmount: 200.4,
+              debtPaidAmount: 100.8,
               cashierSessionsOpened: 22,
             },
             dailyBreakdown: [
@@ -88,11 +88,11 @@ export function ApiGetDashboardSummary() {
                 uuid: '018d39c4-0000-7000-0000-000000000001',
                 date: '2026-01-01T00:00:00.000Z',
                 totalSalesCount: 5,
-                totalSalesAmount: 620.0,
+                totalSalesAmount: 620.1,
                 canceledSalesCount: 0,
                 canceledSalesAmount: 0,
-                paymentCashAmount: 200.0,
-                paymentCreditAmount: 420.0,
+                paymentCashAmount: 200.7,
+                paymentCreditAmount: 420.33,
                 paymentDebitAmount: 0,
                 paymentPixAmount: 0,
                 paymentTermAmount: 0,
@@ -228,7 +228,7 @@ export function ApiGetDashboardTransactions() {
                 uuid: '018d39c4-0000-7000-0000-000000000002',
                 type: 'SALE_CREATED',
                 referenceUuid: '018d3a00-0000-7000-0000-000000000001',
-                amount: 150.0,
+                amount: 150.45,
                 description: 'Venda criada com 3 produto(s)',
                 metadata: {
                   itemsCount: 3,
@@ -283,3 +283,136 @@ export function ApiGetDashboardTransactions() {
     }),
   );
 }
+
+/**
+ * Documenta GET /dashboard/sales
+ *
+ * Lista as vendas do tenant filtradas por período para uso no dashboard.
+ * Disponível para ADMIN e OPERATOR.
+ *
+ * Parâmetros de query:
+ * - page (opcional): Número da página. Padrão: 1.
+ * - limit (opcional): Itens por página. Padrão: 10.
+ * - search (opcional): Termo de busca por UUID ou status da venda.
+ * - startDate (opcional): Data de início no formato YYYY-MM-DD.
+ * - endDate (opcional): Data de fim no formato YYYY-MM-DD.
+ *
+ * Retorno:
+ * - items: Lista paginada de vendas no período filtrado.
+ * - meta: Metadados de paginação.
+ * - _links: Links HATEOAS para navegação.
+ */
+export function ApiGetDashboardSalesByPeriod() {
+  return applyDecorators(
+    ApiTags('Dashboard'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Listar vendas por período para o dashboard',
+      description:
+        'Retorna a lista paginada de vendas do tenant filtradas por período, ' +
+        'para ser utilizada em telas de dashboard (gráficos, listagens detalhadas). ' +
+        'Acessível para ADMIN e OPERATOR.',
+    }),
+    ApiQuery({
+      name: 'page',
+      required: false,
+      description: 'Número da página (padrão: 1)',
+      type: Number,
+      example: 1,
+    }),
+    ApiQuery({
+      name: 'limit',
+      required: false,
+      description: 'Quantidade de itens por página (padrão: 10)',
+      type: Number,
+      example: 10,
+    }),
+    ApiQuery({
+      name: 'search',
+      required: false,
+      description:
+        'Termo de busca aplicado ao UUID ou status da venda (ex.: PAID, OPEN, CANCELED).',
+      type: String,
+      example: 'PAID',
+    }),
+    ApiQuery({
+      name: 'startDate',
+      required: false,
+      description:
+        'Data de início do período (formato: YYYY-MM-DD). Se não informado, não há limite inferior.',
+      type: String,
+      example: '2026-01-01',
+    }),
+    ApiQuery({
+      name: 'endDate',
+      required: false,
+      description:
+        'Data de fim do período (formato: YYYY-MM-DD). Se não informado, não há limite superior.',
+      type: String,
+      example: '2026-01-31',
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Lista de vendas por período retornada com sucesso.',
+      schema: {
+        example: {
+          statusCode: 200,
+          message: 'Operação realizada com sucesso!',
+          data: {
+            items: [
+              {
+                uuid: '018d39c4-0000-7000-0000-000000000010',
+                totalValue: 150.5,
+                status: 'PAID',
+                createdAt: '2026-01-15T14:32:00.000Z',
+                updatedAt: '2026-01-15T14:35:00.000Z',
+                customer: {
+                  uuid: '018d39c4-0000-7000-0000-000000000020',
+                  name: 'Cliente Exemplo',
+                },
+                payments: [
+                  {
+                    method: 'CREDIT_CARD',
+                    amount: 150.5,
+                    installments: 1,
+                  },
+                ],
+                _links: {
+                  self: {
+                    type: 'GET',
+                    href: '/sales/018d39c4-0000-7000-0000-000000000010',
+                    description: 'Detalhes da venda',
+                  },
+                },
+              },
+            ],
+            meta: {
+              total: 1,
+              page: 1,
+              limit: 10,
+              totalPages: 1,
+              hasNextPage: false,
+              hasPreviousPage: false,
+            },
+            _links: {
+              sales: {
+                type: 'GET',
+                href: '/dashboard/sales',
+                description: 'Listar vendas por período para o dashboard',
+              },
+            },
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado. Token JWT ausente ou inválido.',
+    }),
+  );
+}
+

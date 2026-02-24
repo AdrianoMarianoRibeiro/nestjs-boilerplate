@@ -39,6 +39,8 @@ export class SalePaymentEntity extends BaseEntity {
   }
 }
 
+export type SaleStatus = 'OPEN' | 'PAID' | 'CANCELED';
+
 export class SaleEntity extends BaseEntity {
   customer?: CustomerEntity;
   customerId?: bigint | null;
@@ -49,7 +51,7 @@ export class SaleEntity extends BaseEntity {
   customerLicenseId: bigint;
   customerLicense?: CustomerLicenseEntity;
   totalValue: number;
-  status: 'OPEN' | 'PAID' | 'CANCELED';
+  status: SaleStatus;
   items?: SaleItemEntity[];
   payments?: SalePaymentEntity[];
   debt?: CustomerDebtEntity;
