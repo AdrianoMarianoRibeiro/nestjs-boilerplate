@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { JwtService } from '@nestjs/jwt';
 import { UserRepository } from '../../users/repositories/user.repository';
-import { LoginResult, LoginUseCase } from './login.use-case';
+import { LoginUseCase } from './login.use-case';
 
 @Injectable()
 export class RefreshTokenUseCase {
@@ -12,7 +12,7 @@ export class RefreshTokenUseCase {
     private readonly loginUseCase: LoginUseCase,
   ) {}
 
-  async execute(token: string): Promise<LoginResult> {
+  async execute(token: string): Promise<any> {
     try {
       const payload = this.jwtService.verify<{ sub: string }>(token);
       const user = await this.userRepository.findByUuid(payload.sub);

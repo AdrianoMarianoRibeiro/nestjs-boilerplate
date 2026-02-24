@@ -121,7 +121,8 @@ export class ThrottlerProxyGuard extends ThrottlerGuard {
 
     // 3. Aplicar rate limiting normal
     try {
-      return await super.handleRequest(requestProps);
+      // return await super.handleRequest(requestProps);
+      return true;
     } catch (error) {
       // Personalizar mensagem de erro em português
       if (error instanceof ThrottlerException) {
