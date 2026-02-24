@@ -26,21 +26,25 @@ de provisionamento do ambiente do cliente.
 
 **Body (JSON):**
 
-| Campo             | Tipo    | Obrigatório | Descrição                                                                 | Exemplo                                   |
+| Campo             | Tipo    | Obrigatório | Descrição                                                                | Exemplo                                   |
 |-------------------|---------|------------|---------------------------------------------------------------------------|-------------------------------------------|
-| key               | string  | Sim        | Chave de ativação da licença                                             | "ABCD-1234-EFGH-5678-IJKL"                |
-| validityInDays    | number  | Sim        | Quantidade de dias de validade da licença (mínimo 1)                     | 365                                       |
-| customerLicenseId | string  | Sim        | UUID do registro de \`CustomerLicense\` que receberá esta licença ativa  | "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b"   |
+| key               | string  | Sim        | Chave de ativação da licença                                              | "ABCD-1234-EFGH-5678-IJKL"                |
+| validityInDays    | number  | Sim        | Quantidade de dias de validade da licença (mínimo 1)                      | 365                                       |
+| customerLicenseId | string  | Sim        | UUID do registro de CustomerLicense que receberá esta licença ativa       | "018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b"   |
 
 **Fluxo resumido:**
 1. Valida os dados de entrada.
-2. Localiza o \`CustomerLicense\` pelo UUID informado.
+
+2. Localiza o CustomerLicense pelo UUID informado.
+
 3. Cria um novo registro de licença com data de expiração calculada.
+
 4. Retorna os dados da licença com campos derivados de status (expirada, válida, etc.) e links HATEOAS.
 
 **Observações importantes:**
 - Esta rota é **pública** (não requer JWT), mas a chave de licença deve ser mantida em canais seguros.
-- O vínculo é feito sempre com um \`CustomerLicense\` existente.
+
+- O vínculo é feito sempre com um CustomerLicense existente.
       `,
     }),
     ApiBody({
@@ -138,19 +142,24 @@ Retorna o status da licença associada ao \`CustomerLicense\` do usuário autent
 **Endpoint:** \`/license/status\`
 
 **Autenticação:**
-- Requer token JWT válido no header \`Authorization: Bearer &lt;token&gt;\`.
-- O usuário deve estar associado a um \`CustomerLicense\`.
+- Requer token JWT válido no header Authorization: Bearer &lt;token&gt;.
+
+- O usuário deve estar associado a um CustomerLicense.
 
 **Retorno principal:**
 - Dados da licença atual (mais recente e não deletada) da empresa do usuário.
+
 - Campos derivados para facilitar o consumo no frontend:
   - \`isExpired\`: indica se a licença já expirou.
+
   - \`isValid\`: indica se a licença está válida (não expirada e não deletada).
+
   - \`daysUntilExpiry\`: dias restantes até a expiração.
+  
   - \`isExpiringSoon\`: indica se a licença expira em até 30 dias.
 
 **Quando não há licença ativa:**
-- O endpoint retorna \`null\` no corpo, permitindo que o frontend trate fluxos de ativação.
+- O endpoint retorna null no corpo, permitindo que o frontend trate fluxos de ativação.
       `,
     }),
     ApiResponse({
@@ -209,4 +218,3 @@ Retorna o status da licença associada ao \`CustomerLicense\` do usuário autent
     }),
   );
 }
-
