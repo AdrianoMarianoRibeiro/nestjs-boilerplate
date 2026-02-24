@@ -11,6 +11,7 @@ import { ActivateLicenseDto } from '../../../../modules/license/dto/activate-lic
 export function ApiActivateLicense() {
   return applyDecorators(
     ApiTags('License'),
+    ApiBearerAuth('bearer'),
     ApiOperation({
       summary: 'Ativar uma licença',
       description: `
@@ -23,6 +24,10 @@ de provisionamento do ambiente do cliente.
 **Método HTTP:** POST
 
 **Endpoint:** \`/license/activate\`
+
+**Autenticação e autorização:**
+- Requer token JWT válido no header \`Authorization: Bearer &lt;token&gt;\`.
+- Apenas usuários com role **ADMIN** podem acessar esta rota.
 
 **Body (JSON):**
 
@@ -42,9 +47,8 @@ de provisionamento do ambiente do cliente.
 4. Retorna os dados da licença com campos derivados de status (expirada, válida, etc.) e links HATEOAS.
 
 **Observações importantes:**
-- Esta rota é **pública** (não requer JWT), mas a chave de licença deve ser mantida em canais seguros.
-
-- O vínculo é feito sempre com um CustomerLicense existente.
+- A ativação de licença deve ser realizada apenas por administradores do sistema.
+- O vínculo é feito sempre com um \`CustomerLicense\` existente.
       `,
     }),
     ApiBody({
@@ -142,9 +146,11 @@ Retorna o status da licença associada ao \`CustomerLicense\` do usuário autent
 **Endpoint:** \`/license/status\`
 
 **Autenticação:**
-- Requer token JWT válido no header Authorization: Bearer &lt;token&gt;.
+- Requer token JWT válido no header \`Authorization: Bearer &lt;token&gt;\`.
 
-- O usuário deve estar associado a um CustomerLicense.
+- Apenas usuários com role **ADMIN** podem acessar esta rota.
+
+- O usuário deve estar associado a um \`CustomerLicense\`.
 
 **Retorno principal:**
 - Dados da licença atual (mais recente e não deletada) da empresa do usuário.

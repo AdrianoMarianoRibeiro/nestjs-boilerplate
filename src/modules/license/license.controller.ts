@@ -1,16 +1,15 @@
-import { Controller, Post, Body, Get } from '@nestjs/common';
-import { ActivateLicenseUseCase } from './use-cases/activate-license.use-case';
-import { GetLicenseStatusUseCase } from './use-cases/get-license-status.use-case';
-import { ActivateLicenseDto } from './dto/activate-license.dto';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { Public } from '../../common/decorators/public.decorator';
-import { AuthUser } from '../../common/decorators/user-auth.decorator';
-import { UserEntity } from '../users/entities/user.entity';
-import { LicenseMapper } from './mappers/license.mapper';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import {
   ApiActivateLicense,
   ApiGetLicenseStatus,
 } from '../../common/decorators/docs/swagger/license.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
+import { UserEntity } from '../users/entities/user.entity';
+import { ActivateLicenseDto } from './dto/activate-license.dto';
+import { LicenseMapper } from './mappers/license.mapper';
+import { ActivateLicenseUseCase } from './use-cases/activate-license.use-case';
+import { GetLicenseStatusUseCase } from './use-cases/get-license-status.use-case';
 
 @Controller('license')
 export class LicenseController {
@@ -20,7 +19,7 @@ export class LicenseController {
   ) {}
 
   @ApiActivateLicense()
-  @Public()
+  @Roles('ADMIN')
   @Post('activate')
   async activate(@Body() activateLicenseDto: ActivateLicenseDto) {
     const license =
