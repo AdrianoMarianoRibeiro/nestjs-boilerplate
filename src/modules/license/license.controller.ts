@@ -7,6 +7,10 @@ import { Public } from '../../common/decorators/public.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { UserEntity } from '../users/entities/user.entity';
 import { LicenseMapper } from './mappers/license.mapper';
+import {
+  ApiActivateLicense,
+  ApiGetLicenseStatus,
+} from '../../common/decorators/docs/swagger/license.decorator';
 
 @Controller('license')
 export class LicenseController {
@@ -15,6 +19,7 @@ export class LicenseController {
     private readonly getLicenseStatusUseCase: GetLicenseStatusUseCase,
   ) {}
 
+  @ApiActivateLicense()
   @Public()
   @Post('activate')
   async activate(@Body() activateLicenseDto: ActivateLicenseDto) {
@@ -23,6 +28,7 @@ export class LicenseController {
     return LicenseMapper.toResponse(license);
   }
 
+  @ApiGetLicenseStatus()
   @Roles('ADMIN')
   @Get('status')
   async getStatus(@AuthUser() currentUser: UserEntity) {
