@@ -15,18 +15,21 @@ import { FindAllCustomersUseCase } from './use-cases/find-all-customers.use-case
 import { FindCustomerByUuidUseCase } from './use-cases/find-customer-by-id.use-case';
 import { UpdateCustomerUseCase } from './use-cases/update-customer.use-case';
 import { DeleteCustomerUseCase } from './use-cases/delete-customer.use-case';
+import { SearchCustomersUseCase } from './use-cases/search-customers.use-case';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { UserEntity } from '../users/entities/user.entity';
 import { CustomerMapper } from './mappers/customer.mapper';
+import { SearchCustomerMapper } from './mappers/search-customer.mapper';
 import {
   ApiCreateCustomer,
   ApiDeleteCustomer,
   ApiFindAllCustomers,
   ApiFindCustomerByUuid,
   ApiUpdateCustomer,
+  ApiSearchCustomers,
 } from '../../common/decorators/docs/swagger/customers.decorator';
 import { QueryDto } from '../../common/dtos/query.dto';
 import { IResponse } from '../../common/interfaces/response.interface';
@@ -43,6 +46,7 @@ export class CustomerController {
     private readonly findCustomerByUuidUseCase: FindCustomerByUuidUseCase,
     private readonly updateCustomerUseCase: UpdateCustomerUseCase,
     private readonly deleteCustomerUseCase: DeleteCustomerUseCase,
+    private readonly searchCustomersUseCase: SearchCustomersUseCase,
   ) {}
 
   @ApiCreateCustomer()
@@ -84,6 +88,24 @@ export class CustomerController {
         ),
         _links: CustomerMapper.toLinksDefault()._links,
       },
+    });
+  }
+
+  @ApiSearchCustomers()
+  @Get('search')
+  async search(
+    @Query('q') query: string,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const customers = await this.searchCustomersUseCase.execute(
+      query,
+      currentUser,
+    );
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: SearchCustomerMapper.toResponse(customers),
     });
   }
 

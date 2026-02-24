@@ -6,6 +6,7 @@ import { FindAllCustomersUseCase } from './use-cases/find-all-customers.use-case
 import { FindCustomerByUuidUseCase } from './use-cases/find-customer-by-id.use-case';
 import { UpdateCustomerUseCase } from './use-cases/update-customer.use-case';
 import { DeleteCustomerUseCase } from './use-cases/delete-customer.use-case';
+import { SearchCustomersUseCase } from './use-cases/search-customers.use-case';
 
 @Module({
   controllers: [CustomerController],
@@ -16,6 +17,7 @@ import { DeleteCustomerUseCase } from './use-cases/delete-customer.use-case';
     FindCustomerByUuidUseCase,
     UpdateCustomerUseCase,
     DeleteCustomerUseCase,
+    SearchCustomersUseCase,
   ],
   exports: [CustomerRepository],
 })
