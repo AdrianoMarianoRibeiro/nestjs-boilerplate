@@ -14,6 +14,7 @@ import { CancelSaleUseCase } from './use-cases/cancel-sale.use-case';
 import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
 import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
 import { FindAllSalesUseCase } from './use-cases/find-all-sales.use-case';
+import { FindPaymentMethodsUseCase } from './use-cases/find-payment-methods.use-case';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
@@ -23,6 +24,7 @@ import {
   ApiCancelSale,
   ApiExecuteSale,
   ApiFindAllSales,
+  ApiFindPaymentMethods,
   ApiFindSaleByUuid,
   ApiGenerateReceipt,
 } from '../../common/decorators/docs/swagger/sales.decorator';
@@ -41,6 +43,7 @@ export class SaleController {
     private readonly generateReceiptUseCase: GenerateReceiptUseCase,
     private readonly findSaleByUuidUseCase: FindSaleByUuidUseCase,
     private readonly findAllSalesUseCase: FindAllSalesUseCase,
+    private readonly findPaymentMethodsUseCase: FindPaymentMethodsUseCase,
   ) {}
 
   @ApiExecuteSale()
@@ -54,6 +57,17 @@ export class SaleController {
       currentUser,
     );
     return SaleMapper.toResponse(sale);
+  }
+
+  @ApiFindPaymentMethods()
+  @Get('payment-methods')
+  async findPaymentMethods(): Promise<IResponse<any>> {
+    const methods = await this.findPaymentMethodsUseCase.execute();
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: methods,
+    });
   }
 
   @ApiCancelSale()

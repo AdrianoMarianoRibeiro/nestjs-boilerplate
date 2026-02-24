@@ -781,6 +781,20 @@
       "name": "08 - Vendas",
       "item": [
         {
+          "name": "Listar Métodos de Pagamento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sales/payment-methods",
+              "host": ["{{base_url}}"],
+              "path": ["sales", "payment-methods"]
+            },
+            "description": "Retorna uma lista estática dos métodos (tipos) de pagamento suportados pelo sistema."
+          },
+          "response": []
+        },
+        {
           "name": "Executar Venda",
           "request": {
             "method": "POST",
