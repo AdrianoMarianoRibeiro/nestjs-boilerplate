@@ -7,6 +7,8 @@ import { UpsertDashboardSummaryUseCase } from './use-cases/upsert-dashboard-summ
 import { RecordDashboardTransactionUseCase } from './use-cases/record-dashboard-transaction.use-case';
 import { GetDashboardSummaryUseCase } from './use-cases/get-dashboard-summary.use-case';
 import { GetDashboardTransactionsUseCase } from './use-cases/get-dashboard-transactions.use-case';
+import { GetDashboardSalesByPeriodUseCase } from './use-cases/get-dashboard-sales-by-period.use-case';
+import { SaleRepository } from '../sales/repositories/sale.repository';
 
 @Module({
   imports: [PrismaModule],
@@ -14,10 +16,12 @@ import { GetDashboardTransactionsUseCase } from './use-cases/get-dashboard-trans
   providers: [
     DashboardSummaryRepository,
     DashboardTransactionRepository,
+    SaleRepository,
     UpsertDashboardSummaryUseCase,
     RecordDashboardTransactionUseCase,
     GetDashboardSummaryUseCase,
     GetDashboardTransactionsUseCase,
+    GetDashboardSalesByPeriodUseCase,
   ],
   exports: [
     UpsertDashboardSummaryUseCase,

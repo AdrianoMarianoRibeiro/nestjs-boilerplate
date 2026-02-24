@@ -4,6 +4,7 @@ import {
   SaleEntity,
   SaleItemEntity,
   SalePaymentEntity,
+  SaleStatus,
 } from '../entities/sale.entity';
 import { CustomerEntity } from '../../customers/entities/customer.entity';
 import { UserEntity } from '../../users/entities/user.entity';
@@ -11,6 +12,8 @@ import { CashierSessionEntity } from '../../cashier/entities/cashier-session.ent
 import { ProductEntity } from '../../products/entities/product.entity';
 import { CustomerDebtEntity } from '../../customer-debt/entities/customer-debt.entity';
 import { CustomerDebtInstallmentEntity } from '../../customer-debt/entities/customer-debt-installment.entity';
+
+type PaymentMethod = 'CASH' | 'CREDIT_CARD' | 'DEBIT_CARD' | 'PIX' | 'TERM';
 
 interface CreateSaleData {
   customerId: bigint | null;
@@ -58,7 +61,7 @@ export class SaleRepository {
 
     return new SaleEntity({
       ...sale,
-      status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
+      status: sale.status as SaleStatus,
       customer: sale.customerId
         ? new CustomerEntity({ id: sale.customerId })
         : undefined,
@@ -76,12 +79,7 @@ export class SaleRepository {
           new SalePaymentEntity({
             ...salePayment,
             installments: salePayment.installments ?? undefined,
-            method: salePayment.method as
-              | 'CASH'
-              | 'CREDIT_CARD'
-              | 'DEBIT_CARD'
-              | 'PIX'
-              | 'TERM',
+            method: salePayment.method as PaymentMethod,
           }),
       ),
     });
@@ -100,7 +98,77 @@ export class SaleRepository {
       (sale) =>
         new SaleEntity({
           ...sale,
-          status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
+          status: sale.status as SaleStatus,
+          customer: sale.customerId
+            ? new CustomerEntity({ id: sale.customerId })
+            : undefined,
+          user: new UserEntity({ id: sale.userId }),
+          cashierSession: new CashierSessionEntity({
+            id: sale.cashierSessionId,
+          }),
+          items: sale.items.map(
+            (saleItem) =>
+              new SaleItemEntity({
+                ...saleItem,
+                product: new ProductEntity({ id: saleItem.productId }),
+              }),
+          ),
+          payments: sale.payments.map(
+            (salePayment) =>
+              new SalePaymentEntity({
+                ...salePayment,
+            installments: salePayment.installments ?? undefined,
+            method: salePayment.method as PaymentMethod,
+              }),
+          ),
+        }),
+    );
+  }
+
+  async findAllPaginated(
+    skip: number,
+    take: number,
+    customerLicenseId: bigint,
+    search?: string,
+  ): Promise<SaleEntity[]> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      const normalizedSearch = search.trim();
+      const upperSearch = normalizedSearch.toUpperCase();
+
+      const orConditions: any[] = [
+        { uuid: { contains: normalizedSearch, mode: 'insensitive' } },
+      ];
+
+      const allowedStatuses: SaleStatus[] = ['OPEN', 'PAID', 'CANCELED'];
+      const matchingStatuses = allowedStatuses.filter((status) =>
+        status.includes(upperSearch),
+      );
+
+      if (matchingStatuses.length > 0) {
+        orConditions.push({ status: { in: matchingStatuses } });
+      }
+
+      whereClause.OR = orConditions;
+    }
+
+    const sales = await this.prisma.sale.findMany({
+      where: whereClause,
+      skip,
+      take,
+      include: { items: true, payments: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return sales.map(
+      (sale) =>
+        new SaleEntity({
+          ...sale,
+          status: sale.status as SaleStatus,
           customer: sale.customerId
             ? new CustomerEntity({ id: sale.customerId })
             : undefined,
@@ -132,10 +200,43 @@ export class SaleRepository {
     );
   }
 
-  async findAllPaginated(
+  async count(customerLicenseId: bigint, search?: string): Promise<number> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      const normalizedSearch = search.trim();
+      const upperSearch = normalizedSearch.toUpperCase();
+
+      const orConditions: any[] = [
+        { uuid: { contains: normalizedSearch, mode: 'insensitive' } },
+      ];
+
+      const allowedStatuses: SaleStatus[] = ['OPEN', 'PAID', 'CANCELED'];
+      const matchingStatuses = allowedStatuses.filter((status) =>
+        status.includes(upperSearch),
+      );
+
+      if (matchingStatuses.length > 0) {
+        orConditions.push({ status: { in: matchingStatuses } });
+      }
+
+      whereClause.OR = orConditions;
+    }
+
+    return await this.prisma.sale.count({
+      where: whereClause,
+    });
+  }
+
+  async findAllByPeriodPaginated(
     skip: number,
     take: number,
     customerLicenseId: bigint,
+    startDate?: Date,
+    endDate?: Date,
     search?: string,
   ): Promise<SaleEntity[]> {
     const whereClause: any = {
@@ -143,11 +244,34 @@ export class SaleRepository {
       deletedAt: null,
     };
 
+    if (startDate || endDate) {
+      whereClause.createdAt = {};
+      if (startDate) {
+        whereClause.createdAt.gte = startDate;
+      }
+      if (endDate) {
+        whereClause.createdAt.lte = endDate;
+      }
+    }
+
     if (search) {
-      whereClause.OR = [
-        { uuid: { contains: search, mode: 'insensitive' } },
-        { status: { contains: search, mode: 'insensitive' } },
+      const normalizedSearch = search.trim();
+      const upperSearch = normalizedSearch.toUpperCase();
+
+      const orConditions: any[] = [
+        { uuid: { contains: normalizedSearch, mode: 'insensitive' } },
       ];
+
+      const allowedStatuses: SaleStatus[] = ['OPEN', 'PAID', 'CANCELED'];
+      const matchingStatuses = allowedStatuses.filter((status) =>
+        status.includes(upperSearch),
+      );
+
+      if (matchingStatuses.length > 0) {
+        orConditions.push({ status: { in: matchingStatuses } });
+      }
+
+      whereClause.OR = orConditions;
     }
 
     const sales = await this.prisma.sale.findMany({
@@ -194,22 +318,48 @@ export class SaleRepository {
     );
   }
 
-  async count(customerLicenseId: bigint, search?: string): Promise<number> {
+  async countByPeriod(
+    customerLicenseId: bigint,
+    startDate?: Date,
+    endDate?: Date,
+    search?: string,
+  ): Promise<number> {
     const whereClause: any = {
       customerLicenseId,
       deletedAt: null,
     };
 
-    if (search) {
-      whereClause.OR = [
-        { uuid: { contains: search, mode: 'insensitive' } },
-        { status: { contains: search, mode: 'insensitive' } },
-      ];
+    if (startDate || endDate) {
+      whereClause.createdAt = {};
+      if (startDate) {
+        whereClause.createdAt.gte = startDate;
+      }
+      if (endDate) {
+        whereClause.createdAt.lte = endDate;
+      }
     }
 
-    return await this.prisma.sale.count({
-      where: whereClause,
-    });
+    if (search) {
+      const normalizedSearch = search.trim();
+      const upperSearch = normalizedSearch.toUpperCase();
+
+      const orConditions: any[] = [
+        { uuid: { contains: normalizedSearch, mode: 'insensitive' } },
+      ];
+
+      const allowedStatuses: SaleStatus[] = ['OPEN', 'PAID', 'CANCELED'];
+      const matchingStatuses = allowedStatuses.filter((status) =>
+        status.includes(upperSearch),
+      );
+
+      if (matchingStatuses.length > 0) {
+        orConditions.push({ status: { in: matchingStatuses } });
+      }
+
+      whereClause.OR = orConditions;
+    }
+
+    return this.prisma.sale.count({ where: whereClause });
   }
 
   async findByUuid(
@@ -241,7 +391,7 @@ export class SaleRepository {
     if (!sale) return null;
     return new SaleEntity({
       ...sale,
-      status: sale.status as 'OPEN' | 'PAID' | 'CANCELED',
+      status: sale.status as SaleStatus,
       customer: sale.customerId
         ? new CustomerEntity({ id: sale.customerId, name: (sale as any).customer?.name })
         : undefined,
@@ -262,12 +412,7 @@ export class SaleRepository {
           new SalePaymentEntity({
             ...payment,
             installments: payment.installments ?? undefined,
-            method: payment.method as
-              | 'CASH'
-              | 'CREDIT_CARD'
-              | 'DEBIT_CARD'
-              | 'PIX'
-              | 'TERM',
+            method: payment.method as PaymentMethod,
           }),
       ),
       debt: sale.debt
