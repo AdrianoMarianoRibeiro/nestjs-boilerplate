@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { Encrypter } from "@/common/cryptography/encrypter";
 import { HashComparer } from "@/common/cryptography/hash-comparer";
-import { UsersRepository } from "@/database/repositories/users.repository";
 import { WrongCredentialsError } from "./errors/wrong-credentials.error";
 import { EnvService } from "@/common/env/env.service";
+import { UsersRepository } from "@/database/repositories/users.repository";
 
 interface AuthenticateUseCaseRequest {
   email: string;
