@@ -6,6 +6,7 @@ import {
 } from "../schemas/authenticate.schema";
 import { AuthenticateUseCase } from "@/use-cases/authenticate.use-case";
 import { EnvService } from "@/common/env/env.service";
+import { Public } from "@/common/auth/public.decorator";
 
 @Controller("/sessions")
 export class AuthenticateController {
@@ -15,6 +16,7 @@ export class AuthenticateController {
   ) {}
 
   @Post()
+  @Public()
   @UsePipes(authenticateValidationPipe)
   async handle(
     @Body() body: AuthenticateBodySchema,

@@ -1,10 +1,11 @@
 import { Module } from "@nestjs/common";
+import { DatabaseModule } from "@/database/database.module";
 import { CaslAbilityFactory } from "./casl-ability.factory";
 import { PoliciesGuard } from "./policies.guard";
-import { PrismaService } from "src/database/prisma.service";
 
 @Module({
-  providers: [CaslAbilityFactory, PoliciesGuard, PrismaService],
+  imports: [DatabaseModule],
+  providers: [CaslAbilityFactory, PoliciesGuard],
   exports: [CaslAbilityFactory, PoliciesGuard],
 })
 export class CaslModule {}

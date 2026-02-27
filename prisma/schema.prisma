@@ -7,14 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Action {
-  create
-  read
-  update
-  delete
-  manage
-}
-
 model User {
   id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
   name      String
@@ -48,7 +40,7 @@ model Role {
 
 model Permission {
   id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  action      Action
+  action      String
   subject     String
   description String?
   createdAt   DateTime @default(now()) @map("created_at")

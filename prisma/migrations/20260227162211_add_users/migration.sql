@@ -1,9 +1,6 @@
--- CreateEnum
-CREATE TYPE "Action" AS ENUM ('create', 'read', 'update', 'delete', 'manage');
-
 -- CreateTable
 CREATE TABLE "users" (
-    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "id" UUID NOT NULL DEFAULT uuidv7(),
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
@@ -18,7 +15,7 @@ CREATE TABLE "users" (
 
 -- CreateTable
 CREATE TABLE "roles" (
-    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "id" UUID NOT NULL DEFAULT uuidv7(),
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
     "description" TEXT,
@@ -31,8 +28,8 @@ CREATE TABLE "roles" (
 
 -- CreateTable
 CREATE TABLE "permissions" (
-    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "action" "Action" NOT NULL,
+    "id" UUID NOT NULL DEFAULT uuidv7(),
+    "action" TEXT NOT NULL,
     "subject" TEXT NOT NULL,
     "description" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

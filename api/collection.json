@@ -1,0 +1,51 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-02-27",
+  "__export_source": "admin-eid",
+  "resources": [
+    {
+      "_id": "wrk_admin_eid",
+      "_type": "workspace",
+      "name": "Admin EID API",
+      "description": "Collection para a API Admin EID"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "name": "Base",
+      "data": {
+        "base_url": "http://localhost:3333"
+      },
+      "parentId": "wrk_admin_eid",
+      "isPrivate": false
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "name": "Auth",
+      "description": "Autenticação",
+      "parentId": "wrk_admin_eid"
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "name": "Login (criar sessão)",
+      "method": "POST",
+      "url": "{{ base_url }}/sessions",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "id": "pair-content-type"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@fabricainfo.com\",\n  \"password\": \"Admin@123456\"\n}"
+      },
+      "parentId": "fld_auth",
+      "description": "Autentica e retorna accessToken. O refreshToken é enviado em cookie HttpOnly."
+    }
+  ]
+}
