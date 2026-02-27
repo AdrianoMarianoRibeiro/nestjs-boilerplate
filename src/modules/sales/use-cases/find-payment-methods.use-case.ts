@@ -7,10 +7,10 @@ export class FindPaymentMethodsUseCase {
   async execute(): Promise<IPaymentMethod[]> {
     return await Promise.resolve([
       { id: PaymentMethod.CASH, name: 'Dinheiro' },
-      { id: PaymentMethod.CREDIT_CARD, name: 'Cartão de Crédito' },
-      { id: PaymentMethod.DEBIT_CARD, name: 'Cartão de Débito' },
+      { id: PaymentMethod.CREDIT_CARD, name: 'Crédito' },
+      { id: PaymentMethod.DEBIT_CARD, name: 'Débito' },
       { id: PaymentMethod.PIX, name: 'PIX' },
-      { id: PaymentMethod.TERM, name: 'A Prazo (Fiado)' },
+      { id: PaymentMethod.TERM, name: 'A Prazo' },
     ]);
   }
 }
