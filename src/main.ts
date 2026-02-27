@@ -1,10 +1,11 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory } from "@nestjs/core";
 import {
   FastifyAdapter,
   NestFastifyApplication,
-} from '@nestjs/platform-fastify';
-import { AppModule } from './app.module';
-import { EnvService } from '@/common/env/env.service';
+} from "@nestjs/platform-fastify";
+import { AppModule } from "./app.module";
+import { EnvService } from "@/common/env/env.service";
+import fastifyCookie from "@fastify/cookie";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -12,9 +13,15 @@ async function bootstrap() {
     new FastifyAdapter(),
   );
 
-  const configService = app.get(EnvService);
-  const port = configService.get('APP_PORT');
+  await app.register(fastifyCookie);
 
-  await app.listen(port, '0.0.0.0');
+  app.enableCors({
+    origin: "*",
+  });
+
+  const configService = app.get(EnvService);
+  const port = configService.get("APP_PORT");
+
+  await app.listen(port, "0.0.0.0");
 }
 bootstrap();

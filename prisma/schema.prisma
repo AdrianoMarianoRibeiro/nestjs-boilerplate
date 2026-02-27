@@ -7,61 +7,66 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  password     String
-  isActive     Boolean   @default(true) @map("is_active")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  deletedAt    DateTime? @map("deleted_at")
+enum Action {
+  create
+  read
+  update
+  delete
+  manage
+}
 
-  roles        UserRole[]
+model User {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String
+  email     String    @unique
+  password  String
+  isActive  Boolean   @default(true) @map("is_active")
+  roleId    String    @map("role_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
 
   @@map("users")
 }
 
 model Role {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  slug        String   @unique
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name        String    @unique
+  slug        String    @unique
   description String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
 
-  users       UserRole[]
   permissions RolePermission[]
+  users       User[]
 
   @@map("roles")
 }
 
 model Permission {
-  id      String   @id @default(cuid())
-  action  String
-  subject String
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  action      Action
+  subject     String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
-  roles   RolePermission[]
+  roles RolePermission[]
 
   @@unique([action, subject])
   @@map("permissions")
 }
 
-model UserRole {
-  userId String @map("user_id")
-  roleId String @map("role_id")
-
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
-
-  @@id([userId, roleId])
-  @@map("user_roles")
-}
-
 model RolePermission {
-  roleId       String @map("role_id")
-  permissionId String @map("permission_id")
+  roleId       String   @map("role_id") @db.Uuid
+  permissionId String   @map("permission_id") @db.Uuid
+  assignedAt   DateTime @default(now()) @map("assigned_at")
 
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([roleId, permissionId])
   @@map("role_permissions")

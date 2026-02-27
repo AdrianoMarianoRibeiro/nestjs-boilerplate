@@ -1,43 +1,36 @@
-import { AbilityBuilder, PureAbility } from '@casl/ability';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/database/prisma.service';
-import type { UserPayload } from '@/common/auth/jwt.strategy';
-import type { AppAbility } from './app-ability';
+import { Injectable } from "@nestjs/common";
+import { AbilityBuilder, createMongoAbility } from "@casl/ability";
+import { PrismaService } from "src/database/prisma.service";
+import { AppAbility } from "./casl.types";
+import { Action } from "./actions.enum";
 
 @Injectable()
 export class CaslAbilityFactory {
   constructor(private prisma: PrismaService) {}
 
-  async createForUser(user: UserPayload): Promise<AppAbility> {
-    const { can, build } = new AbilityBuilder<AppAbility>(PureAbility);
-
-    const dbUser = await this.prisma.user.findUnique({
-      where: { id: user.sub },
+  async createForUser(userId: string): Promise<AppAbility> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId, deletedAt: null },
       include: {
-        roles: {
+        role: {
           include: {
-            role: {
-              include: {
-                permissions: { include: { permission: true } },
-              },
+            permissions: {
+              include: { permission: true },
             },
           },
         },
       },
     });
 
-    if (!dbUser) {
+    const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility);
+
+    if (!user || !user.isActive) {
       return build();
     }
 
-    const seen = new Set<string>();
-    for (const { role } of dbUser.roles) {
-      for (const { permission } of role.permissions) {
-        const key = `${permission.action}:${permission.subject}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        can(permission.action, permission.subject);
-      }
+    for (const rolePermission of user.role.permissions) {
+      const { action, subject } = rolePermission.permission;
+      can(action as Action, subject as any);
     }
 
     return build();
