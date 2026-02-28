@@ -25,9 +25,9 @@ export class GetDashboardTransactionsUseCase {
       });
     }
 
-    const page  = dto.page  ?? 1;
+    const page = dto.page ?? 1;
     const limit = dto.limit ?? 10;
-    const skip  = (page - 1) * limit;
+    const skip = (page - 1) * limit;
 
     const startDate = dto.startDate
       ? new Date(dto.startDate + 'T00:00:00.000Z')

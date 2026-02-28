@@ -11,7 +11,9 @@ export class RecordDashboardTransactionUseCase {
     private readonly dashboardTransactionRepository: DashboardTransactionRepository,
   ) {}
 
-  async execute(data: CreateDashboardTransactionData): Promise<DashboardTransactionEntity> {
+  async execute(
+    data: CreateDashboardTransactionData,
+  ): Promise<DashboardTransactionEntity> {
     return this.dashboardTransactionRepository.create(data);
   }
 }

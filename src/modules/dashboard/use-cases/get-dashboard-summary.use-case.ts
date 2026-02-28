@@ -57,7 +57,15 @@ export class GetDashboardSummaryUseCase {
     const endDate = dto.endDate
       ? new Date(dto.endDate + 'T23:59:59.999Z')
       : new Date(
-          Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59, 999),
+          Date.UTC(
+            now.getUTCFullYear(),
+            now.getUTCMonth() + 1,
+            0,
+            23,
+            59,
+            59,
+            999,
+          ),
         );
 
     const dailyBreakdown = await this.dashboardSummaryRepository.findByPeriod(
@@ -67,47 +75,78 @@ export class GetDashboardSummaryUseCase {
     );
 
     const emptyTotals: DashboardPeriodTotals = {
-      totalSalesCount:       0,
-      totalSalesAmount:      0,
-      canceledSalesCount:    0,
-      canceledSalesAmount:   0,
-      paymentCashAmount:     0,
-      paymentCreditAmount:   0,
-      paymentDebitAmount:    0,
-      paymentPixAmount:      0,
-      paymentTermAmount:     0,
-      totalItemsSold:        0,
-      stockMovementsIn:      0,
-      stockMovementsOut:     0,
-      debtCreatedAmount:     0,
-      debtPaidAmount:        0,
+      totalSalesCount: 0,
+      totalSalesAmount: 0,
+      canceledSalesCount: 0,
+      canceledSalesAmount: 0,
+      paymentCashAmount: 0,
+      paymentCreditAmount: 0,
+      paymentDebitAmount: 0,
+      paymentPixAmount: 0,
+      paymentTermAmount: 0,
+      totalItemsSold: 0,
+      stockMovementsIn: 0,
+      stockMovementsOut: 0,
+      debtCreatedAmount: 0,
+      debtPaidAmount: 0,
       cashierSessionsOpened: 0,
     };
 
     const totals = dailyBreakdown.reduce((accumulator, summary) => {
       return {
-        totalSalesCount:       accumulator.totalSalesCount       + summary.totalSalesCount,
-        totalSalesAmount:      ArithmeticOperationUtil.addition(accumulator.totalSalesAmount,      summary.totalSalesAmount),
-        canceledSalesCount:    accumulator.canceledSalesCount    + summary.canceledSalesCount,
-        canceledSalesAmount:   ArithmeticOperationUtil.addition(accumulator.canceledSalesAmount,   summary.canceledSalesAmount),
-        paymentCashAmount:     ArithmeticOperationUtil.addition(accumulator.paymentCashAmount,     summary.paymentCashAmount),
-        paymentCreditAmount:   ArithmeticOperationUtil.addition(accumulator.paymentCreditAmount,   summary.paymentCreditAmount),
-        paymentDebitAmount:    ArithmeticOperationUtil.addition(accumulator.paymentDebitAmount,    summary.paymentDebitAmount),
-        paymentPixAmount:      ArithmeticOperationUtil.addition(accumulator.paymentPixAmount,      summary.paymentPixAmount),
-        paymentTermAmount:     ArithmeticOperationUtil.addition(accumulator.paymentTermAmount,     summary.paymentTermAmount),
-        totalItemsSold:        accumulator.totalItemsSold        + summary.totalItemsSold,
-        stockMovementsIn:      accumulator.stockMovementsIn      + summary.stockMovementsIn,
-        stockMovementsOut:     accumulator.stockMovementsOut     + summary.stockMovementsOut,
-        debtCreatedAmount:     ArithmeticOperationUtil.addition(accumulator.debtCreatedAmount,     summary.debtCreatedAmount),
-        debtPaidAmount:        ArithmeticOperationUtil.addition(accumulator.debtPaidAmount,        summary.debtPaidAmount),
-        cashierSessionsOpened: accumulator.cashierSessionsOpened + summary.cashierSessionsOpened,
+        totalSalesCount: accumulator.totalSalesCount + summary.totalSalesCount,
+        totalSalesAmount: ArithmeticOperationUtil.addition(
+          accumulator.totalSalesAmount,
+          summary.totalSalesAmount,
+        ),
+        canceledSalesCount:
+          accumulator.canceledSalesCount + summary.canceledSalesCount,
+        canceledSalesAmount: ArithmeticOperationUtil.addition(
+          accumulator.canceledSalesAmount,
+          summary.canceledSalesAmount,
+        ),
+        paymentCashAmount: ArithmeticOperationUtil.addition(
+          accumulator.paymentCashAmount,
+          summary.paymentCashAmount,
+        ),
+        paymentCreditAmount: ArithmeticOperationUtil.addition(
+          accumulator.paymentCreditAmount,
+          summary.paymentCreditAmount,
+        ),
+        paymentDebitAmount: ArithmeticOperationUtil.addition(
+          accumulator.paymentDebitAmount,
+          summary.paymentDebitAmount,
+        ),
+        paymentPixAmount: ArithmeticOperationUtil.addition(
+          accumulator.paymentPixAmount,
+          summary.paymentPixAmount,
+        ),
+        paymentTermAmount: ArithmeticOperationUtil.addition(
+          accumulator.paymentTermAmount,
+          summary.paymentTermAmount,
+        ),
+        totalItemsSold: accumulator.totalItemsSold + summary.totalItemsSold,
+        stockMovementsIn:
+          accumulator.stockMovementsIn + summary.stockMovementsIn,
+        stockMovementsOut:
+          accumulator.stockMovementsOut + summary.stockMovementsOut,
+        debtCreatedAmount: ArithmeticOperationUtil.addition(
+          accumulator.debtCreatedAmount,
+          summary.debtCreatedAmount,
+        ),
+        debtPaidAmount: ArithmeticOperationUtil.addition(
+          accumulator.debtPaidAmount,
+          summary.debtPaidAmount,
+        ),
+        cashierSessionsOpened:
+          accumulator.cashierSessionsOpened + summary.cashierSessionsOpened,
       };
     }, emptyTotals);
 
     return {
       period: {
         startDate: startDate.toISOString().split('T')[0],
-        endDate:   endDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
       },
       totals,
       dailyBreakdown,

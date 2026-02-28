@@ -53,10 +53,10 @@ export class CancelSaleUseCase {
         }),
         this.recordDashboardTransactionUseCase.execute({
           customerLicenseId,
-          type:          'SALE_CANCELED',
+          type: 'SALE_CANCELED',
           referenceUuid: sale.uuid,
-          amount:        sale.totalValue,
-          description:   `Venda cancelada`,
+          amount: sale.totalValue,
+          description: `Venda cancelada`,
           metadata: {
             totalValue: sale.totalValue,
           },

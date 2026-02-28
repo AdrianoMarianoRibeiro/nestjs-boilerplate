@@ -1,6 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 import type { DashboardTransactionType } from '../entities/dashboard-transaction.entity';
 
 const VALID_TRANSACTION_TYPES: DashboardTransactionType[] = [
@@ -14,14 +21,22 @@ const VALID_TRANSACTION_TYPES: DashboardTransactionType[] = [
 ];
 
 export class QueryDashboardTransactionsDto {
-  @ApiPropertyOptional({ description: 'Número da página', default: 1, minimum: 1 })
+  @ApiPropertyOptional({
+    description: 'Número da página',
+    default: 1,
+    minimum: 1,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   page?: number = 1;
 
-  @ApiPropertyOptional({ description: 'Quantidade de itens por página', default: 10, minimum: 1 })
+  @ApiPropertyOptional({
+    description: 'Quantidade de itens por página',
+    default: 10,
+    minimum: 1,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

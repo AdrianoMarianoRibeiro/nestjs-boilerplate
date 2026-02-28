@@ -51,13 +51,15 @@ export class OpenCashierUseCase {
     // Register dashboard metrics (fire-and-forget — falha nunca reverte a abertura do caixa)
     try {
       await Promise.all([
-        this.upsertDashboardSummaryUseCase.onCashierOpened({ customerLicenseId }),
+        this.upsertDashboardSummaryUseCase.onCashierOpened({
+          customerLicenseId,
+        }),
         this.recordDashboardTransactionUseCase.execute({
           customerLicenseId,
-          type:          'CASHIER_OPENED',
+          type: 'CASHIER_OPENED',
           referenceUuid: session.uuid,
-          amount:        dto.openingBalance,
-          description:   `Caixa aberto com saldo inicial de R$ ${dto.openingBalance.toFixed(2)}`,
+          amount: dto.openingBalance,
+          description: `Caixa aberto com saldo inicial de R$ ${dto.openingBalance.toFixed(2)}`,
         }),
       ]);
     } catch {

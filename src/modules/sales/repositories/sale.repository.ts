@@ -117,8 +117,8 @@ export class SaleRepository {
             (salePayment) =>
               new SalePaymentEntity({
                 ...salePayment,
-            installments: salePayment.installments ?? undefined,
-            method: salePayment.method as PaymentMethod,
+                installments: salePayment.installments ?? undefined,
+                method: salePayment.method as PaymentMethod,
               }),
           ),
         }),
@@ -393,7 +393,10 @@ export class SaleRepository {
       ...sale,
       status: sale.status as SaleStatus,
       customer: sale.customerId
-        ? new CustomerEntity({ id: sale.customerId, name: (sale as any).customer?.name })
+        ? new CustomerEntity({
+            id: sale.customerId,
+            name: (sale as any).customer?.name,
+          })
         : undefined,
       user: new UserEntity({ id: sale.userId, name: (sale as any).user?.name }),
       cashierSession: new CashierSessionEntity({ id: sale.cashierSessionId }),

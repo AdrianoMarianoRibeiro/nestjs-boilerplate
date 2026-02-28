@@ -75,15 +75,15 @@ export class PayInstallmentUseCase {
         }),
         this.recordDashboardTransactionUseCase.execute({
           customerLicenseId,
-          type:          'DEBT_PAYMENT',
+          type: 'DEBT_PAYMENT',
           referenceUuid: debt.uuid,
-          amount:        installment.amount,
-          description:   `Parcela ${installment.installmentNumber} paga - fiado ${debt.uuid}`,
+          amount: installment.amount,
+          description: `Parcela ${installment.installmentNumber} paga - fiado ${debt.uuid}`,
           metadata: {
             installmentNumber: installment.installmentNumber,
-            debtStatus:        updatedDebt.status,
-            paidAmount:        updatedDebt.paidAmount,
-            totalAmount:       updatedDebt.totalAmount,
+            debtStatus: updatedDebt.status,
+            paidAmount: updatedDebt.paidAmount,
+            totalAmount: updatedDebt.totalAmount,
           },
         }),
       ]);

@@ -54,4 +54,3 @@ export class GetDashboardSalesByPeriodUseCase {
     return { sales, total };
   }
 }
-

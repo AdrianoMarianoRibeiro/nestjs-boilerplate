@@ -64,10 +64,10 @@ export class CloseCashierUseCase {
     try {
       await this.recordDashboardTransactionUseCase.execute({
         customerLicenseId,
-        type:          'CASHIER_CLOSED',
+        type: 'CASHIER_CLOSED',
         referenceUuid: updatedSession.uuid,
-        amount:        closingBalance,
-        description:   `Caixa fechado com saldo final de R$ ${closingBalance.toFixed(2)}`,
+        amount: closingBalance,
+        description: `Caixa fechado com saldo final de R$ ${closingBalance.toFixed(2)}`,
       });
     } catch {
       // Dashboard recording nunca bloqueia a operação principal
