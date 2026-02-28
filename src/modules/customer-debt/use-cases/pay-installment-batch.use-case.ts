@@ -1,8 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomException } from '../../../common/exceptions/custom.exception';
-import { UserEntity } from '../../users/entities/user.entity';
 import { RecordDashboardTransactionUseCase } from '../../dashboard/use-cases/record-dashboard-transaction.use-case';
 import { UpsertDashboardSummaryUseCase } from '../../dashboard/use-cases/upsert-dashboard-summary.use-case';
+import { UserEntity } from '../../users/entities/user.entity';
 import { PayInstallmentBatchDto } from '../dto/pay-installment-batch.dto';
 import { CustomerDebtEntity } from '../entities/customer-debt.entity';
 import { CustomerDebtRepository } from '../repositories/customer-debt.repository';
