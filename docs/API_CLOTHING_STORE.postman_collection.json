@@ -997,6 +997,23 @@
             },
             "description": "Registra o pagamento de uma parcela da dívida."
           }
+        },
+        {
+          "name": "Pagar parcelas em lote",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debtUuid\": \"{{customer_debt_uuid}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customer-debts/installments/pay-batch",
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "installments", "pay-batch"]
+            },
+            "description": "Paga parcelas em lote. Opção 1 (quitar todas): use debtUuid com o UUID do fiado. Opção 2 (algumas): use installmentUuids com array de UUIDs das parcelas. Exemplo para algumas: {\"installmentUuids\": [\"uuid1\", \"uuid2\"]}."
+          }
         }
       ]
     },

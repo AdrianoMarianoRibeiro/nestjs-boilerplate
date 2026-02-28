@@ -118,3 +118,57 @@ export function ApiPayInstallment() {
     }),
   );
 }
+
+export function ApiPayInstallmentBatch() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Pagar parcelas em lote',
+      description:
+        'Registra o pagamento de várias parcelas de uma vez. Duas opções (informe exatamente uma): (1) installmentUuids: lista de UUIDs das parcelas a pagar; (2) debtUuid: UUID do fiado para quitar todas as parcelas pendentes desse fiado. Retorna a lista de fiados atualizados.',
+    }),
+    ApiBody({
+      schema: {
+        type: 'object',
+        properties: {
+          installmentUuids: {
+            type: 'array',
+            items: { type: 'string', format: 'uuid' },
+            description:
+              'Lista de UUIDs das parcelas a pagar (use este OU debtUuid)',
+            example: [
+              '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
+              '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0c',
+            ],
+          },
+          debtUuid: {
+            type: 'string',
+            format: 'uuid',
+            description:
+              'UUID do fiado para quitar todas as parcelas pendentes (use este OU installmentUuids)',
+            example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Parcelas pagas com sucesso. Retorna a lista de fiados atualizados.',
+    }),
+    ApiResponse({
+      status: HttpStatus.BAD_REQUEST,
+      description:
+        'Validação (ambos os campos ou nenhum), parcela já paga, fiado já quitado ou sem parcelas pendentes.',
+    }),
+    ApiResponse({
+      status: HttpStatus.NOT_FOUND,
+      description: 'Uma ou mais parcelas ou o fiado não encontrado.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
