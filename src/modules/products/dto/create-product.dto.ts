@@ -41,9 +41,15 @@ export class CreateProductDto {
   @IsOptional()
   stockQuantity?: number;
 
-  @ApiPropertyOptional({ description: 'Quantidade mínima em estoque para alerta de estoque baixo', minimum: 0, default: 0 })
+  @ApiPropertyOptional({
+    description: 'Quantidade mínima em estoque para alerta de estoque baixo',
+    minimum: 0,
+    default: 0,
+  })
   @IsOptional()
-  @Transform(({ value }) => (value !== undefined ? parseInt(value, 10) : undefined))
+  @Transform(({ value }) =>
+    value !== undefined ? parseInt(value, 10) : undefined,
+  )
   @IsInt()
   @Min(0)
   minStockQuantity?: number;

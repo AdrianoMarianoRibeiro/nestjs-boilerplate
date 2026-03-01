@@ -8,10 +8,10 @@ export abstract class LicenseMapper {
     return HateoasUtil.format(
       {
         ...licenseResponse,
-        isExpired:       license.isExpired,
-        isValid:         license.isValid,
+        isExpired: license.isExpired,
+        isValid: license.isValid,
         daysUntilExpiry: license.daysUntilExpiry,
-        isExpiringSoon:  license.isExpiringSoon,
+        isExpiringSoon: license.isExpiringSoon,
       },
       [{ rel: 'self', method: 'GET', href: `/license/${license.uuid}` }],
     );

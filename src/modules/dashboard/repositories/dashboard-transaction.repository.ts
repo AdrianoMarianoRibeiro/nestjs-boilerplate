@@ -20,16 +20,18 @@ export interface CreateDashboardTransactionData {
 export class DashboardTransactionRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateDashboardTransactionData): Promise<DashboardTransactionEntity> {
+  async create(
+    data: CreateDashboardTransactionData,
+  ): Promise<DashboardTransactionEntity> {
     const transaction = await this.prisma.dashboardTransaction.create({
       data: {
         customerLicenseId: data.customerLicenseId,
-        type:              data.type,
-        referenceUuid:     data.referenceUuid   ?? undefined,
-        amount:            data.amount          ?? undefined,
-        description:       data.description     ?? undefined,
-        metadata:          (data.metadata as Prisma.InputJsonValue) ?? Prisma.JsonNull,
-        occurredAt:        data.occurredAt      ?? new Date(),
+        type: data.type,
+        referenceUuid: data.referenceUuid ?? undefined,
+        amount: data.amount ?? undefined,
+        description: data.description ?? undefined,
+        metadata: (data.metadata as Prisma.InputJsonValue) ?? Prisma.JsonNull,
+        occurredAt: data.occurredAt ?? new Date(),
       },
     });
 
@@ -95,18 +97,18 @@ export class DashboardTransactionRepository {
 
   private toEntity(raw: Record<string, unknown>): DashboardTransactionEntity {
     return new DashboardTransactionEntity({
-      id:                raw.id as bigint,
-      uuid:              raw.uuid as string,
+      id: raw.id as bigint,
+      uuid: raw.uuid as string,
       customerLicenseId: raw.customerLicenseId as bigint,
-      type:              raw.type as DashboardTransactionType,
-      referenceUuid:     raw.referenceUuid as string | null,
-      amount:            raw.amount as number | null,
-      description:       raw.description as string | null,
-      metadata:          raw.metadata as Record<string, unknown> | null,
-      occurredAt:        raw.occurredAt as Date,
-      createdAt:         raw.createdAt as Date,
-      updatedAt:         raw.updatedAt as Date,
-      deletedAt:         raw.deletedAt as Date | null,
+      type: raw.type as DashboardTransactionType,
+      referenceUuid: raw.referenceUuid as string | null,
+      amount: raw.amount as number | null,
+      description: raw.description as string | null,
+      metadata: raw.metadata as Record<string, unknown> | null,
+      occurredAt: raw.occurredAt as Date,
+      createdAt: raw.createdAt as Date,
+      updatedAt: raw.updatedAt as Date,
+      deletedAt: raw.deletedAt as Date | null,
     });
   }
 }

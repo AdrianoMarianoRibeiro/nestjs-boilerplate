@@ -86,9 +86,9 @@ export class UpsertDashboardSummaryUseCase {
     await this.dashboardSummaryRepository.upsertIncrement({
       customerLicenseId: input.customerLicenseId,
       date,
-      totalSalesCount:  1,
+      totalSalesCount: 1,
       totalSalesAmount: input.totalSalesAmount,
-      totalItemsSold:   input.totalItemsSold,
+      totalItemsSold: input.totalItemsSold,
       ...paymentIncrement,
     });
   }
@@ -97,9 +97,9 @@ export class UpsertDashboardSummaryUseCase {
     const date = toDayStart(input.occurredAt ?? new Date());
 
     await this.dashboardSummaryRepository.upsertIncrement({
-      customerLicenseId:   input.customerLicenseId,
+      customerLicenseId: input.customerLicenseId,
       date,
-      canceledSalesCount:  1,
+      canceledSalesCount: 1,
       canceledSalesAmount: input.canceledSalesAmount,
     });
   }
@@ -111,7 +111,7 @@ export class UpsertDashboardSummaryUseCase {
       customerLicenseId: input.customerLicenseId,
       date,
       ...(input.type === 'IN'
-        ? { stockMovementsIn:  input.quantity }
+        ? { stockMovementsIn: input.quantity }
         : { stockMovementsOut: input.quantity }),
     });
   }
@@ -140,7 +140,7 @@ export class UpsertDashboardSummaryUseCase {
     const date = toDayStart(input.occurredAt ?? new Date());
 
     await this.dashboardSummaryRepository.upsertIncrement({
-      customerLicenseId:    input.customerLicenseId,
+      customerLicenseId: input.customerLicenseId,
       date,
       cashierSessionsOpened: 1,
     });

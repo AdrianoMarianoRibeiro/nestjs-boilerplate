@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { ArithmeticOperationUtil } from '../../../common/utils/arithmetic-operation.util';
+import { CashierSessionEntity } from '../../cashier/entities/cashier-session.entity';
 import { CashierRepository } from '../../cashier/repositories/cashier.repository';
 import { CustomerDebtRepository } from '../../customer-debt/repositories/customer-debt.repository';
 import { CustomerRepository } from '../../customers/repositories/customer.repository';
@@ -12,11 +13,24 @@ import { RegisterStockMovementUseCase } from '../../stock/use-cases/register-sto
 import { UserEntity } from '../../users/entities/user.entity';
 import {
   CreateSaleDto,
+  CreateSaleItemDto,
   CreateSalePaymentDto,
   PaymentMethod,
 } from '../dto/create-sale.dto';
 import { SaleEntity } from '../entities/sale.entity';
 import { SaleRepository } from '../repositories/sale.repository';
+import { PaymentTotalValidator } from '../validators/payment-total.validator';
+import { TermPaymentValidator } from '../validators/term-payment.validator';
+
+interface LicenseContext {
+  customerLicenseUuid: string;
+  customerLicenseId: bigint;
+}
+
+interface SaleItemsAndTotal {
+  saleItems: { productId: bigint; quantity: number; price: number }[];
+  totalValue: number;
+}
 
 @Injectable()
 export class ExecuteSaleUseCase {
@@ -35,6 +49,46 @@ export class ExecuteSaleUseCase {
     dto: CreateSaleDto,
     currentUser: UserEntity,
   ): Promise<SaleEntity> {
+    const { customerLicenseUuid, customerLicenseId } =
+      this.validateLicense(currentUser);
+    const activeSession = await this.ensureActiveCashierSession(
+      currentUser.id,
+      customerLicenseId,
+    );
+    TermPaymentValidator.execute(dto);
+    const customerId = await this.resolveCustomerId(
+      dto.customerId,
+      customerLicenseId,
+    );
+    const { saleItems, totalValue } = await this.resolveSaleItemsAndTotal(
+      dto.items,
+      customerLicenseUuid,
+    );
+    PaymentTotalValidator.execute(dto.payments, totalValue);
+
+    const sale = await this.saleRepository.create({
+      customerId,
+      userId: currentUser.id,
+      cashierSessionId: activeSession.id,
+      totalValue,
+      items: saleItems,
+      payments: dto.payments,
+      customerLicenseId,
+    });
+
+    await this.registerStockMovements(dto.items, sale, currentUser);
+    await this.createCustomerDebtIfTerm(
+      sale,
+      dto,
+      customerId,
+      customerLicenseId,
+    );
+    await this.recordDashboardMetrics(dto, sale, totalValue, customerLicenseId);
+
+    return sale;
+  }
+
+  private validateLicense(currentUser: UserEntity): LicenseContext {
     const customerLicenseUuid = currentUser.customerLicenseUuid;
     const customerLicenseId = currentUser.customerLicenseId;
 
@@ -46,9 +100,15 @@ export class ExecuteSaleUseCase {
       });
     }
 
-    // 1. Check active cashier session
+    return { customerLicenseUuid, customerLicenseId };
+  }
+
+  private async ensureActiveCashierSession(
+    userId: bigint,
+    customerLicenseId: bigint,
+  ): Promise<CashierSessionEntity> {
     const activeSession = await this.cashierRepository.findActiveSession(
-      currentUser.id,
+      userId,
       customerLicenseId,
     );
 
@@ -60,80 +120,52 @@ export class ExecuteSaleUseCase {
       });
     }
 
-    // 3. Validate TERM (fiado) business rules
-    const hasTermPayment = dto.payments.some(
-      (payment: CreateSalePaymentDto) => payment.method === PaymentMethod.TERM,
-    );
+    return activeSession;
+  }
 
-    if (hasTermPayment) {
-      if (!dto.customerId) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.BAD_REQUEST,
-          data: 'Para vendas com pagamento a prazo (fiado), o cliente é obrigatório',
-        });
-      }
-
-      const termPayments = dto.payments.filter(
-        (payment: CreateSalePaymentDto) =>
-          payment.method === PaymentMethod.TERM,
-      );
-
-      if (termPayments.length > 1) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.BAD_REQUEST,
-          data: 'Apenas um pagamento a prazo (fiado) é permitido por venda',
-        });
-      }
-
-      for (const payment of termPayments) {
-        if (!payment.installments || payment.installments < 1) {
-          throw new CustomException({
-            message: 'Atenção!',
-            statusCode: HttpStatus.BAD_REQUEST,
-            data: 'Para pagamento a prazo (fiado), o número de parcelas é obrigatório e deve ser maior que zero',
-          });
-        }
-      }
+  private async resolveCustomerId(
+    customerIdUuid: string | undefined,
+    customerLicenseId: bigint,
+  ): Promise<bigint | null> {
+    if (!customerIdUuid) {
+      return null;
     }
 
-    // 4. Check customer if provided
-    let customerId: bigint | null = null;
-    if (dto.customerId) {
-      const customer = await this.customerRepository.findByUuid(dto.customerId);
-      if (!customer) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.NOT_FOUND,
-          data: `Cliente com UUID ${dto.customerId} não encontrado`,
-        });
-      }
+    const customer = await this.customerRepository.findByUuid(customerIdUuid);
 
-      if (customer.customerLicenseId !== customerLicenseId) {
-        throw new CustomException({
-          message: 'Atenção!',
-          statusCode: HttpStatus.FORBIDDEN,
-          data: 'Cliente não pertence à mesma licença de cliente',
-        });
-      }
-
-      customerId = customer.id;
+    if (!customer) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.NOT_FOUND,
+        data: `Cliente com UUID ${customerIdUuid} não encontrado`,
+      });
     }
 
-    // 5. Validate products and stock
-    const saleItems: {
-      productId: bigint;
-      quantity: number;
-      price: number;
-    }[] = [];
+    if (customer.customerLicenseId !== customerLicenseId) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Cliente não pertence à mesma licença de cliente',
+      });
+    }
+
+    return customer.id;
+  }
+
+  private async resolveSaleItemsAndTotal(
+    items: CreateSaleItemDto[],
+    customerLicenseUuid: string,
+  ): Promise<SaleItemsAndTotal> {
+    const saleItems: { productId: bigint; quantity: number; price: number }[] =
+      [];
     let totalValue = 0;
 
-    for (const item of dto.items) {
+    for (const item of items) {
       const product = await this.productRepository.findByUuid(
         item.productId,
         customerLicenseUuid,
       );
+
       if (!product) {
         throw new CustomException({
           message: 'Atenção!',
@@ -141,6 +173,7 @@ export class ExecuteSaleUseCase {
           data: `Produto com UUID ${item.productId} não encontrado`,
         });
       }
+
       if (product.stockQuantity < item.quantity) {
         throw new CustomException({
           message: 'Atenção!',
@@ -163,34 +196,15 @@ export class ExecuteSaleUseCase {
       );
     }
 
-    // 6. Validate payment total matches items total
-    const totalPayments = dto.payments.reduce(
-      (sum, payment: CreateSalePaymentDto) =>
-        ArithmeticOperationUtil.addition(sum, payment.amount),
-      0,
-    );
+    return { saleItems, totalValue };
+  }
 
-    if (totalPayments !== totalValue) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.BAD_REQUEST,
-        data: `O valor total dos pagamentos (R$ ${totalPayments.toFixed(2)}) não corresponde ao valor total dos itens (R$ ${totalValue.toFixed(2)})`,
-      });
-    }
-
-    // 7. Create Sale
-    const sale = await this.saleRepository.create({
-      customerId,
-      userId: currentUser.id,
-      cashierSessionId: activeSession.id,
-      totalValue,
-      items: saleItems,
-      payments: dto.payments,
-      customerLicenseId,
-    });
-
-    // 8. Update Stock (Register Stock Movement)
-    for (const item of dto.items) {
+  private async registerStockMovements(
+    items: CreateSaleItemDto[],
+    sale: SaleEntity,
+    currentUser: UserEntity,
+  ): Promise<void> {
+    for (const item of items) {
       await this.registerStockMovementUseCase.execute(
         {
           productId: item.productId,
@@ -201,32 +215,53 @@ export class ExecuteSaleUseCase {
         currentUser,
       );
     }
+  }
 
-    // 9. Create CustomerDebt + installments if TERM payment
-    if (hasTermPayment) {
-      const termPayment = dto.payments.find(
-        (payment) => payment.method === PaymentMethod.TERM,
-      )!;
+  private async createCustomerDebtIfTerm(
+    sale: SaleEntity,
+    dto: CreateSaleDto,
+    customerId: bigint | null,
+    customerLicenseId: bigint,
+  ): Promise<void> {
+    const hasTermPayment = dto.payments.some(
+      (payment: CreateSalePaymentDto) => payment.method === PaymentMethod.TERM,
+    );
 
-      const totalTermAmount = termPayment.amount;
-      const installmentsCount = termPayment.installments!;
-
-      await this.customerDebtRepository.create({
-        saleId: sale.id,
-        customerId: customerId!,
-        customerLicenseId,
-        totalAmount: totalTermAmount,
-        installmentsCount,
-        installments: this.generateInstallments(
-          totalTermAmount,
-          installmentsCount,
-          new Date(),
-        ),
-      });
+    if (!hasTermPayment || !customerId) {
+      return;
     }
 
-    // 10. Register dashboard metrics (fire-and-forget — falha nunca reverte a venda)
+    const termPayment = dto.payments.find(
+      (payment) => payment.method === PaymentMethod.TERM,
+    )!;
+    const totalTermAmount = termPayment.amount;
+    const installmentsCount = termPayment.installments!;
+
+    await this.customerDebtRepository.create({
+      saleId: sale.id,
+      customerId,
+      customerLicenseId,
+      totalAmount: totalTermAmount,
+      installmentsCount,
+      installments: this.generateInstallments(
+        totalTermAmount,
+        installmentsCount,
+        new Date(),
+      ),
+    });
+  }
+
+  private async recordDashboardMetrics(
+    dto: CreateSaleDto,
+    sale: SaleEntity,
+    totalValue: number,
+    customerLicenseId: bigint,
+  ): Promise<void> {
     try {
+      const hasTermPayment = dto.payments.some(
+        (payment: CreateSalePaymentDto) =>
+          payment.method === PaymentMethod.TERM,
+      );
       const totalItemsSold = dto.items.reduce(
         (accumulator, item) => accumulator + item.quantity,
         0,
@@ -270,8 +305,6 @@ export class ExecuteSaleUseCase {
     } catch {
       // Dashboard recording nunca bloqueia a operação principal
     }
-
-    return sale;
   }
 
   private generateInstallments(

@@ -64,24 +64,26 @@ export class RegisterStockMovementUseCase {
 
     // Register dashboard metrics (fire-and-forget — falha nunca reverte a movimentação)
     try {
-      const transactionType = dto.type === StockMovementType.IN ? 'STOCK_IN' : 'STOCK_OUT';
+      const transactionType =
+        dto.type === StockMovementType.IN ? 'STOCK_IN' : 'STOCK_OUT';
 
       await Promise.all([
         this.upsertDashboardSummaryUseCase.onStockMovement({
           customerLicenseId: movement.customerLicenseId,
-          type:              dto.type as 'IN' | 'OUT',
-          quantity:          dto.quantity,
+          type: dto.type as 'IN' | 'OUT',
+          quantity: dto.quantity,
         }),
         this.recordDashboardTransactionUseCase.execute({
           customerLicenseId: movement.customerLicenseId,
-          type:              transactionType,
-          referenceUuid:     movement.uuid,
-          description:       dto.reason ?? `Movimentação de estoque: ${transactionType}`,
+          type: transactionType,
+          referenceUuid: movement.uuid,
+          description:
+            dto.reason ?? `Movimentação de estoque: ${transactionType}`,
           metadata: {
             productUuid: product.uuid,
             productName: product.name,
-            quantity:    dto.quantity,
-            reason:      dto.reason,
+            quantity: dto.quantity,
+            reason: dto.reason,
           },
         }),
       ]);

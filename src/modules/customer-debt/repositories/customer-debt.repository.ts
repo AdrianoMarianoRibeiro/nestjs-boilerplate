@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../common/prisma/prisma.service';
-import { CustomerDebtEntity } from '../entities/customer-debt.entity';
-import { CustomerDebtInstallmentEntity } from '../entities/customer-debt-installment.entity';
 import { CustomerEntity } from '../../customers/entities/customer.entity';
+import { CustomerDebtInstallmentEntity } from '../entities/customer-debt-installment.entity';
+import { CustomerDebtEntity } from '../entities/customer-debt.entity';
 
 interface CreateCustomerDebtData {
   saleId: bigint;
@@ -162,6 +162,149 @@ export class CustomerDebtRepository {
       }),
       debt: this.mapToEntity(installment.customerDebt),
     };
+  }
+
+  async findPendingInstallmentsByDebtUuid(
+    debtUuid: string,
+    customerLicenseId: bigint,
+  ): Promise<
+    | {
+        installment: CustomerDebtInstallmentEntity;
+        debt: CustomerDebtEntity;
+      }[]
+    | null
+  > {
+    const debt = await this.prisma.customerDebt.findFirst({
+      where: {
+        uuid: debtUuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+      include: {
+        installments: {
+          where: { deletedAt: null, status: 'PENDING' },
+          orderBy: { installmentNumber: 'asc' },
+        },
+        customer: true,
+      },
+    });
+
+    if (!debt) return null;
+
+    return debt.installments.map((installment) => ({
+      installment: new CustomerDebtInstallmentEntity({
+        ...installment,
+        paidAt: installment.paidAt ?? undefined,
+        status: installment.status as 'PENDING' | 'PAID' | 'OVERDUE',
+      }),
+      debt: this.mapToEntity(debt),
+    }));
+  }
+
+  async findInstallmentsByUuids(
+    uuids: string[],
+    customerLicenseId: bigint,
+  ): Promise<
+    {
+      installment: CustomerDebtInstallmentEntity;
+      debt: CustomerDebtEntity;
+    }[]
+  > {
+    if (uuids.length === 0) return [];
+
+    const installments = await this.prisma.customerDebtInstallment.findMany({
+      where: { uuid: { in: uuids }, deletedAt: null },
+      include: {
+        customerDebt: {
+          include: {
+            customer: true,
+            installments: {
+              where: { deletedAt: null },
+              orderBy: { installmentNumber: 'asc' },
+            },
+          },
+        },
+      },
+    });
+
+    const filtered = installments.filter(
+      (inst) => inst.customerDebt.customerLicenseId === customerLicenseId,
+    );
+
+    return filtered.map((installment) => ({
+      installment: new CustomerDebtInstallmentEntity({
+        ...installment,
+        paidAt: installment.paidAt ?? undefined,
+        status: installment.status as 'PENDING' | 'PAID' | 'OVERDUE',
+      }),
+      debt: this.mapToEntity(installment.customerDebt),
+    }));
+  }
+
+  async payInstallments(
+    items: { id: bigint; debtId: bigint; amount: number }[],
+  ): Promise<CustomerDebtEntity[]> {
+    if (items.length === 0) return [];
+
+    const debtIds = [...new Set(items.map((item) => item.debtId))];
+
+    return this.prisma.$transaction(async (transaction) => {
+      const now = new Date();
+
+      for (const item of items) {
+        await transaction.customerDebtInstallment.update({
+          where: { id: item.id },
+          data: { status: 'PAID', paidAt: now },
+        });
+      }
+
+      const sumByDebt = items.reduce((acc, item) => {
+        acc.set(item.debtId, (acc.get(item.debtId) ?? 0) + item.amount);
+        return acc;
+      }, new Map<bigint, number>());
+
+      for (const [debtId, totalAmount] of sumByDebt) {
+        await transaction.customerDebt.update({
+          where: { id: debtId },
+          data: { paidAmount: { increment: totalAmount } },
+        });
+      }
+
+      const debts = await transaction.customerDebt.findMany({
+        where: { id: { in: debtIds } },
+        include: {
+          installments: {
+            where: { deletedAt: null },
+            orderBy: { installmentNumber: 'asc' },
+          },
+          customer: true,
+        },
+      });
+
+      for (const debt of debts) {
+        const allPaid = debt.installments.every(
+          (inst) => inst.status === 'PAID',
+        );
+        const newStatus = allPaid ? 'PAID' : 'PARTIALLY_PAID';
+        await transaction.customerDebt.update({
+          where: { id: debt.id },
+          data: { status: newStatus },
+        });
+      }
+
+      const updatedDebts = await transaction.customerDebt.findMany({
+        where: { id: { in: debtIds } },
+        include: {
+          installments: {
+            where: { deletedAt: null },
+            orderBy: { installmentNumber: 'asc' },
+          },
+          customer: true,
+        },
+      });
+
+      return updatedDebts.map((debt) => this.mapToEntity(debt));
+    });
   }
 
   async payInstallment(

@@ -1,9 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { CustomerDebtRepository } from '../repositories/customer-debt.repository';
-import { CustomerDebtEntity } from '../entities/customer-debt.entity';
+import { QueryDto } from '../../../common/dtos';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 import { UserEntity } from '../../users/entities/user.entity';
-import { QueryDto } from '../../../common/dtos';
+import { CustomerDebtEntity } from '../entities/customer-debt.entity';
+import { CustomerDebtRepository } from '../repositories/customer-debt.repository';
 
 @Injectable()
 export class FindAllCustomerDebtsUseCase {

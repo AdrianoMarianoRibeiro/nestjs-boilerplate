@@ -110,7 +110,7 @@ export class CreateSaleDto {
     example: [
       {
         method: 'PIX',
-        amount: 100.0,
+        amount: 100,
       },
       {
         method: 'CREDIT_CARD',

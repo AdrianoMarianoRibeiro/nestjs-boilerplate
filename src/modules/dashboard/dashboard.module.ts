@@ -23,9 +23,6 @@ import { SaleRepository } from '../sales/repositories/sale.repository';
     GetDashboardTransactionsUseCase,
     GetDashboardSalesByPeriodUseCase,
   ],
-  exports: [
-    UpsertDashboardSummaryUseCase,
-    RecordDashboardTransactionUseCase,
-  ],
+  exports: [UpsertDashboardSummaryUseCase, RecordDashboardTransactionUseCase],
 })
 export class DashboardModule {}
