@@ -51,19 +51,24 @@ export class ExecuteSaleUseCase {
   ): Promise<SaleEntity> {
     const { customerLicenseUuid, customerLicenseId } =
       this.validateLicense(currentUser);
+
     const activeSession = await this.ensureActiveCashierSession(
       currentUser.id,
       customerLicenseId,
     );
+
     TermPaymentValidator.execute(dto);
+
     const customerId = await this.resolveCustomerId(
       dto.customerId,
       customerLicenseId,
     );
+
     const { saleItems, totalValue } = await this.resolveSaleItemsAndTotal(
       dto.items,
       customerLicenseUuid,
     );
+
     PaymentTotalValidator.execute(dto.payments, totalValue);
 
     const sale = await this.saleRepository.create({
@@ -77,12 +82,14 @@ export class ExecuteSaleUseCase {
     });
 
     await this.registerStockMovements(dto.items, sale, currentUser);
+
     await this.createCustomerDebtIfTerm(
       sale,
       dto,
       customerId,
       customerLicenseId,
     );
+
     await this.recordDashboardMetrics(dto, sale, totalValue, customerLicenseId);
 
     return sale;
