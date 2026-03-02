@@ -6,11 +6,19 @@ import { IPaymentMethod } from '../interfaces';
 export class FindPaymentMethodsUseCase {
   async execute(): Promise<IPaymentMethod[]> {
     return await Promise.resolve([
-      { id: PaymentMethod.CASH, name: 'Dinheiro' },
-      { id: PaymentMethod.CREDIT_CARD, name: 'Crédito' },
-      { id: PaymentMethod.DEBIT_CARD, name: 'Débito' },
-      { id: PaymentMethod.PIX, name: 'PIX' },
-      { id: PaymentMethod.TERM, name: 'A Prazo' },
+      { id: PaymentMethod.CASH, name: 'Dinheiro', canBeInstallmented: false },
+      {
+        id: PaymentMethod.CREDIT_CARD,
+        name: 'Crédito',
+        canBeInstallmented: true,
+      },
+      {
+        id: PaymentMethod.DEBIT_CARD,
+        name: 'Débito',
+        canBeInstallmented: false,
+      },
+      { id: PaymentMethod.PIX, name: 'PIX', canBeInstallmented: false },
+      { id: PaymentMethod.TERM, name: 'A Prazo', canBeInstallmented: true },
     ]);
   }
 }
