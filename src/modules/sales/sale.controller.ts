@@ -1,25 +1,14 @@
 import {
-  Controller,
-  Post,
   Body,
+  Controller,
   Delete,
   Get,
   HttpCode,
   HttpStatus,
   Param,
+  Post,
   Query,
 } from '@nestjs/common';
-import { ExecuteSaleUseCase } from './use-cases/execute-sale.use-case';
-import { CancelSaleUseCase } from './use-cases/cancel-sale.use-case';
-import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
-import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
-import { FindAllSalesUseCase } from './use-cases/find-all-sales.use-case';
-import { FindPaymentMethodsUseCase } from './use-cases/find-payment-methods.use-case';
-import { CreateSaleDto } from './dto/create-sale.dto';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { AuthUser } from '../../common/decorators/user-auth.decorator';
-import { UserEntity } from '../users/entities/user.entity';
-import { SaleMapper } from './mappers/sale.mapper';
 import {
   ApiCancelSale,
   ApiExecuteSale,
@@ -28,11 +17,22 @@ import {
   ApiFindSaleByUuid,
   ApiGenerateReceipt,
 } from '../../common/decorators/docs/swagger/sales.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { QueryDto } from '../../common/dtos/query.dto';
 import { IResponse } from '../../common/interfaces/response.interface';
-import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
 import { PaginationMapper } from '../../common/mappers/pagination.mapper';
+import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
+import { UserEntity } from '../users/entities/user.entity';
+import { CreateSaleDto } from './dto/create-sale.dto';
 import { SaleEntity } from './entities/sale.entity';
+import { SaleMapper } from './mappers/sale.mapper';
+import { CancelSaleUseCase } from './use-cases/cancel-sale.use-case';
+import { ExecuteSaleUseCase } from './use-cases/execute-sale.use-case';
+import { FindAllSalesUseCase } from './use-cases/find-all-sales.use-case';
+import { FindPaymentMethodsUseCase } from './use-cases/find-payment-methods.use-case';
+import { FindSaleByUuidUseCase } from './use-cases/find-sale-by-uuid.use-case';
+import { GenerateReceiptUseCase } from './use-cases/generate-receipt.use-case';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('sales')
