@@ -3,11 +3,21 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class SaleMapper {
   static toResponse(sale: SaleEntity) {
-    const { id, userId, customerId, cashierSessionId, ...saleResponse } = sale;
+    const {
+      id,
+      userId,
+      customerId,
+      cashierSessionId,
+      customerLicenseId,
+      deletedAt,
+      ...saleResponse
+    } = sale;
     void id;
     void userId;
     void customerId;
     void cashierSessionId;
+    void customerLicenseId;
+    void deletedAt;
 
     const links = [
       { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
@@ -27,13 +37,22 @@ export abstract class SaleMapper {
   }
 
   static toCollectionResponse(sales: SaleEntity[]) {
-    const items = sales.map((sale) => {
-      const { id, userId, customerId, cashierSessionId, ...saleResponse } =
-        sale;
+    const items = sales.map((sale: SaleEntity) => {
+      const {
+        id,
+        userId,
+        customerId,
+        cashierSessionId,
+        customerLicenseId,
+        deletedAt,
+        ...saleResponse
+      } = sale;
       void id;
       void userId;
       void customerId;
       void cashierSessionId;
+      void customerLicenseId;
+      void deletedAt;
       return HateoasUtil.format(saleResponse, [
         { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
       ]);

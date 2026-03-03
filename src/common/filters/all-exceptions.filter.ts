@@ -44,17 +44,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ) {
           const errors = responseBody.message as {
             property: string;
-            message: string;
+            message?: string;
           }[];
 
           const errorMap: Record<string, string> = {};
           let hasMissingField = false;
 
           errors.forEach((err) => {
-            errorMap[err.property] = err.message;
+            const errorMessage =
+              typeof err.message === 'string' ? err.message : '';
+
+            errorMap[err.property] = errorMessage;
+
+            if (!errorMessage) {
+              return;
+            }
+
+            const normalizedMessage = errorMessage.toLowerCase();
+
             if (
-              err.message.toLowerCase().includes('obrigatório') ||
-              err.message.toLowerCase().includes('should not be empty')
+              normalizedMessage.includes('obrigatório') ||
+              normalizedMessage.includes('should not be empty')
             ) {
               hasMissingField = true;
             }
