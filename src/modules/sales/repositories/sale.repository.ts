@@ -54,7 +54,11 @@ export class SaleRepository {
         },
       },
       include: {
-        items: true,
+        items: {
+          include: {
+            product: true,
+          },
+        },
         payments: true,
       },
     });
@@ -71,7 +75,10 @@ export class SaleRepository {
         (saleItem) =>
           new SaleItemEntity({
             ...saleItem,
-            product: new ProductEntity({ id: saleItem.productId }),
+            product: new ProductEntity({
+              ...saleItem.product,
+              status: saleItem.product.status as 'ACTIVE' | 'INACTIVE',
+            }),
           }),
       ),
       payments: sale.payments.map(
