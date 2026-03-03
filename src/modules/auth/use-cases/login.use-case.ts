@@ -37,7 +37,7 @@ export class LoginUseCase {
     // Simple menu logic based on roles
     const roles = user.roles?.map((role: RoleEntity) => role.name) || [];
     const isAdmin = roles.includes('ADMIN') || roles.includes('MANAGER');
-    const isCashier = roles.includes('CASHIER') || isAdmin;
+    const isCashier = roles.includes('OPERATOR') || isAdmin;
 
     const activeCashierSession =
       user.id && user.customerLicenseId
