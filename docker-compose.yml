@@ -27,7 +27,7 @@ services:
     container_name: admin-eid-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
@@ -52,7 +52,7 @@ services:
     env_file:
       - .env
     ports:
-      - "3333:3333"
+      - "${APP_PORT:-3333}:3333"
     command: pnpm start:dev
 
 volumes:
