@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { CreateUserPolicyHandler } from "./create-user.policy";
-import { Action } from "../actions.enum";
-import { AppAbility } from "../casl.types";
+import { Action } from "../../actions.enum";
+import { AppAbility } from "../../casl.types";
 
 describe("CreateUserPolicyHandler", () => {
   const sut = new CreateUserPolicyHandler();
