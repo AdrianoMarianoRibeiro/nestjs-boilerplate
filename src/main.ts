@@ -9,6 +9,7 @@ import fastifyCookie from "@fastify/cookie";
 
 function registerContentTypeHook(app: NestFastifyApplication) {
   const fastify = app.getHttpAdapter().getInstance();
+
   fastify.addHook("onRequest", (request, _reply, done) => {
     const contentType = request.headers["content-type"];
 
