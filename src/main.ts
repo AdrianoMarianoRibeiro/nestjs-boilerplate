@@ -111,10 +111,14 @@ async function bootstrap() {
         defaultSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"], // Para Swagger UI
-        imgSrc: ["'self'", 'data:', 'https:'],
+        imgSrc: ["'self'", 'data:', 'https:', 'http:', 'http://localhost:3335'],
       },
     },
     crossOriginEmbedderPolicy: false, // Desabilitar para Swagger funcionar
+    crossOriginResourcePolicy: {
+      policy: 'cross-origin',
+    },
+    crossOriginOpenerPolicy: false,
   });
 
   // 2. CORS - Configuração segura para produção
@@ -124,6 +128,7 @@ async function bootstrap() {
         'http://localhost:3000',
         'http://localhost:3001',
         'http://localhost:5173',
+        'http://localhost:8080',
       ];
   await fastifyAdapter.register(cors as any, {
     origin: isProduction
