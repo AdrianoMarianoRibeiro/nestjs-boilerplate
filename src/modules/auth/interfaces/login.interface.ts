@@ -12,8 +12,17 @@ export interface ILoginResult {
     expiresAt: Date | null;
   };
   menu: {
-    cashier: boolean;
-    administrativeArea: boolean;
+    dashboard: boolean;
+    sales: boolean;
+    products: boolean;
+    categories: boolean;
+    stock: boolean;
+    clients: boolean;
+    users: boolean;
+    reports: boolean;
+    box: boolean;
+    license: boolean;
+    settings: boolean;
   };
   cashier: ILoginCashierResult | null;
   accessToken: string;

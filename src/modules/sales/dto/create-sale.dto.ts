@@ -124,4 +124,14 @@ export class CreateSaleDto {
   @ValidateNested({ each: true })
   @Type(() => CreateSalePaymentDto)
   payments: CreateSalePaymentDto[];
+
+  @ApiProperty({
+    description: 'Desconto total da venda (opcional)',
+    example: 10,
+    nullable: true,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  discount?: number;
 }
