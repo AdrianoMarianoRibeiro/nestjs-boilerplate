@@ -1,11 +1,11 @@
 import { WrongCredentialsError } from "./errors/wrong-credentials.error";
-import { EnvService } from "../common/env/env.service";
+import { EnvService } from "@/common/env/env.service";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { InMemoryUsersRepository } from "../../test/repositories/in-memory-users.repository";
 import { FakeEncrypter } from "test/cryptography/fake-encrypter";
 import { FakeHasher } from "test/cryptography/fake-hasher";
 import { AuthenticateUseCase } from "./authenticate.use-case";
-import { Prisma } from "../database/generated/prisma/client";
+import { Prisma } from "@/database/generated/prisma/client";
 
 type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
 

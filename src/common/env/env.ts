@@ -12,6 +12,12 @@ export const envSchema = z.object({
   JWT_PUBLIC_KEY: z.string(),
   JWT_ACCESS_TOKEN_EXPIRES_IN: z.string().default("1h"),
   JWT_REFRESH_TOKEN_EXPIRES_IN: z.string().default("7d"),
+  REDIS_HOST: z.string(),
+  REDIS_PORT: z.coerce.number(),
+  REDIS_PASSWORD: z.string().optional(),
+  REDIS_DB: z.coerce.number().optional().default(0),
+  POSTMARK_API_KEY: z.string(),
+  POSTMARK_FROM_EMAIL: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;
