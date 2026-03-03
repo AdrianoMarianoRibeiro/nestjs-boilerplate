@@ -12,7 +12,7 @@ export class MailService {
 
   async sendWelcome(email: string, name: string) {
     await this.client.sendEmailWithTemplate({
-      From: this.env.get("POSTMARK_FROM_EMAIL"),
+      From: `${this.env.get("POSTMARK_FROM_NAME")} <${this.env.get("POSTMARK_FROM_EMAIL")}>`,
       To: email,
       TemplateAlias: "welcome-admin-eid",
       TemplateModel: { name, email },

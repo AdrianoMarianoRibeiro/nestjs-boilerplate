@@ -18,6 +18,7 @@ export const envSchema = z.object({
   REDIS_DB: z.coerce.number().optional().default(0),
   POSTMARK_API_KEY: z.string(),
   POSTMARK_FROM_EMAIL: z.string(),
+  POSTMARK_FROM_NAME: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;
