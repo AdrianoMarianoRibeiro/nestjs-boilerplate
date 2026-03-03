@@ -1,11 +1,8 @@
 -- AlterTable
-ALTER TABLE "products" ADD COLUMN     "min_stock_quantity" INTEGER NOT NULL DEFAULT 0;
-
--- AlterTable
-ALTER TABLE "tokens_blacklist" ALTER COLUMN "updated_at" DROP DEFAULT;
+ALTER TABLE IF EXISTS "tokens_blacklist" ALTER COLUMN "updated_at" DROP DEFAULT;
 
 -- CreateTable
-CREATE TABLE "customer_debts" (
+CREATE TABLE IF NOT EXISTS "customer_debts" (
     "id" BIGSERIAL NOT NULL,
     "uuid" UUID NOT NULL DEFAULT uuidv7(),
     "sale_id" BIGINT NOT NULL,
@@ -23,7 +20,7 @@ CREATE TABLE "customer_debts" (
 );
 
 -- CreateTable
-CREATE TABLE "customer_debt_installments" (
+CREATE TABLE IF NOT EXISTS "customer_debt_installments" (
     "id" BIGSERIAL NOT NULL,
     "uuid" UUID NOT NULL DEFAULT uuidv7(),
     "customer_debt_id" BIGINT NOT NULL,
@@ -40,7 +37,7 @@ CREATE TABLE "customer_debt_installments" (
 );
 
 -- CreateTable
-CREATE TABLE "dashboard_summaries" (
+CREATE TABLE IF NOT EXISTS "dashboard_summaries" (
     "id" BIGSERIAL NOT NULL,
     "uuid" UUID NOT NULL DEFAULT uuidv7(),
     "customer_license_id" BIGINT NOT NULL,
@@ -68,7 +65,7 @@ CREATE TABLE "dashboard_summaries" (
 );
 
 -- CreateTable
-CREATE TABLE "dashboard_transactions" (
+CREATE TABLE IF NOT EXISTS "dashboard_transactions" (
     "id" BIGSERIAL NOT NULL,
     "uuid" UUID NOT NULL DEFAULT uuidv7(),
     "customer_license_id" BIGINT NOT NULL,
@@ -86,46 +83,46 @@ CREATE TABLE "dashboard_transactions" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "customer_debts_uuid_key" ON "customer_debts"("uuid");
+CREATE UNIQUE INDEX IF NOT EXISTS "customer_debts_uuid_key" ON "customer_debts"("uuid");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "customer_debts_sale_id_key" ON "customer_debts"("sale_id");
+CREATE UNIQUE INDEX IF NOT EXISTS "customer_debts_sale_id_key" ON "customer_debts"("sale_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "customer_debt_installments_uuid_key" ON "customer_debt_installments"("uuid");
+CREATE UNIQUE INDEX IF NOT EXISTS "customer_debt_installments_uuid_key" ON "customer_debt_installments"("uuid");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "dashboard_summaries_uuid_key" ON "dashboard_summaries"("uuid");
+CREATE UNIQUE INDEX IF NOT EXISTS "dashboard_summaries_uuid_key" ON "dashboard_summaries"("uuid");
 
 -- CreateIndex
-CREATE INDEX "dashboard_summaries_customer_license_id_date_idx" ON "dashboard_summaries"("customer_license_id", "date");
+CREATE INDEX IF NOT EXISTS "dashboard_summaries_customer_license_id_date_idx" ON "dashboard_summaries"("customer_license_id", "date");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "dashboard_summaries_customer_license_id_date_key" ON "dashboard_summaries"("customer_license_id", "date");
+CREATE UNIQUE INDEX IF NOT EXISTS "dashboard_summaries_customer_license_id_date_key" ON "dashboard_summaries"("customer_license_id", "date");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "dashboard_transactions_uuid_key" ON "dashboard_transactions"("uuid");
+CREATE UNIQUE INDEX IF NOT EXISTS "dashboard_transactions_uuid_key" ON "dashboard_transactions"("uuid");
 
 -- CreateIndex
-CREATE INDEX "dashboard_transactions_customer_license_id_type_idx" ON "dashboard_transactions"("customer_license_id", "type");
+CREATE INDEX IF NOT EXISTS "dashboard_transactions_customer_license_id_type_idx" ON "dashboard_transactions"("customer_license_id", "type");
 
 -- CreateIndex
-CREATE INDEX "dashboard_transactions_customer_license_id_occurred_at_idx" ON "dashboard_transactions"("customer_license_id", "occurred_at");
+CREATE INDEX IF NOT EXISTS "dashboard_transactions_customer_license_id_occurred_at_idx" ON "dashboard_transactions"("customer_license_id", "occurred_at");
 
 -- AddForeignKey
-ALTER TABLE "customer_debts" ADD CONSTRAINT "customer_debts_sale_id_fkey" FOREIGN KEY ("sale_id") REFERENCES "sales"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE IF EXISTS "customer_debts" ADD CONSTRAINT "customer_debts_sale_id_fkey" FOREIGN KEY ("sale_id") REFERENCES "sales"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "customer_debts" ADD CONSTRAINT "customer_debts_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "customers"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE IF EXISTS "customer_debts" ADD CONSTRAINT "customer_debts_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "customers"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "customer_debts" ADD CONSTRAINT "customer_debts_customer_license_id_fkey" FOREIGN KEY ("customer_license_id") REFERENCES "customers_licenses"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE IF EXISTS "customer_debts" ADD CONSTRAINT "customer_debts_customer_license_id_fkey" FOREIGN KEY ("customer_license_id") REFERENCES "customers_licenses"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "customer_debt_installments" ADD CONSTRAINT "customer_debt_installments_customer_debt_id_fkey" FOREIGN KEY ("customer_debt_id") REFERENCES "customer_debts"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE IF EXISTS "customer_debt_installments" ADD CONSTRAINT "customer_debt_installments_customer_debt_id_fkey" FOREIGN KEY ("customer_debt_id") REFERENCES "customer_debts"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "dashboard_summaries" ADD CONSTRAINT "dashboard_summaries_customer_license_id_fkey" FOREIGN KEY ("customer_license_id") REFERENCES "customers_licenses"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE IF EXISTS "dashboard_summaries" ADD CONSTRAINT "dashboard_summaries_customer_license_id_fkey" FOREIGN KEY ("customer_license_id") REFERENCES "customers_licenses"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "dashboard_transactions" ADD CONSTRAINT "dashboard_transactions_customer_license_id_fkey" FOREIGN KEY ("customer_license_id") REFERENCES "customers_licenses"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE IF EXISTS "dashboard_transactions" ADD CONSTRAINT "dashboard_transactions_customer_license_id_fkey" FOREIGN KEY ("customer_license_id") REFERENCES "customers_licenses"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

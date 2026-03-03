@@ -51,6 +51,7 @@ export class SaleEntity extends BaseEntity {
   customerLicenseId: bigint;
   customerLicense?: CustomerLicenseEntity;
   totalValue: number;
+  discount: number;
   status: SaleStatus;
   items?: SaleItemEntity[];
   payments?: SalePaymentEntity[];

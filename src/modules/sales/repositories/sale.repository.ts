@@ -22,6 +22,7 @@ interface CreateSaleData {
   items: { productId: bigint; quantity: number; price: number }[];
   payments: { method: string; amount: number; installments?: number }[];
   totalValue: number;
+  discount: number;
   customerLicenseId: bigint;
 }
 
@@ -33,6 +34,7 @@ export class SaleRepository {
     const sale = await this.prisma.sale.create({
       data: {
         totalValue: data.totalValue,
+        discount: data.discount,
         status: 'OPEN',
         customerId: data.customerId,
         userId: data.userId,

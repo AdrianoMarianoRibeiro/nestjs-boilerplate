@@ -38,19 +38,19 @@ import { validateEnvironmentVariables } from './common/config/env.validation';
           {
             name: 'global',
             ttl: config.get<number>('RATE_LIMIT_TTL', 60000), // 1 minuto
-            limit: config.get<number>('RATE_LIMIT_LIMIT', 60), // 60 requisições
+            limit: config.get<number>('RATE_LIMIT_LIMIT', 100), // 60 requisições
             blockDuration: 900000, // Bloquear por 15 minutos
           },
           {
             name: 'auth',
             ttl: config.get<number>('RATE_LIMIT_AUTH_TTL', 900000), // 15 minutos
-            limit: config.get<number>('RATE_LIMIT_AUTH_LIMIT', 20), // 5 tentativas
+            limit: config.get<number>('RATE_LIMIT_AUTH_LIMIT', 10), // 5 tentativas
             blockDuration: 900000, // Bloquear por 15 minutos
           },
           {
             name: 'upload',
             ttl: config.get<number>('RATE_LIMIT_UPLOAD_TTL', 3600000), // 1 hora
-            limit: config.get<number>('RATE_LIMIT_UPLOAD_LIMIT', 20), // 5 uploads
+            limit: config.get<number>('RATE_LIMIT_UPLOAD_LIMIT', 100), // 5 uploads
             blockDuration: 1800000, // Bloquear por 30 minutos
           },
         ],

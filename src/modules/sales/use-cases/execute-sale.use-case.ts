@@ -64,9 +64,30 @@ export class ExecuteSaleUseCase {
       customerLicenseId,
     );
 
-    const { saleItems, totalValue } = await this.resolveSaleItemsAndTotal(
-      dto.items,
-      customerLicenseUuid,
+    const { saleItems, totalValue: itemsTotalValue } =
+      await this.resolveSaleItemsAndTotal(dto.items, customerLicenseUuid);
+
+    const discount = dto.discount ?? 0;
+
+    if (discount < 0) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.BAD_REQUEST,
+        data: 'O desconto não pode ser negativo',
+      });
+    }
+
+    if (discount > itemsTotalValue) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.BAD_REQUEST,
+        data: 'O desconto não pode ser maior que o valor total dos itens',
+      });
+    }
+
+    const totalValue = ArithmeticOperationUtil.subtraction(
+      itemsTotalValue,
+      discount,
     );
 
     PaymentTotalValidator.execute(dto.payments, totalValue);
@@ -76,6 +97,7 @@ export class ExecuteSaleUseCase {
       userId: currentUser.id,
       cashierSessionId: activeSession.id,
       totalValue,
+      discount,
       items: saleItems,
       payments: dto.payments,
       customerLicenseId,

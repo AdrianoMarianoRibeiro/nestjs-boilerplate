@@ -6,6 +6,7 @@ export abstract class SaleMapper {
     const saleResponse = {
       uuid: sale.uuid,
       totalValue: sale.totalValue,
+      discount: sale.discount,
       status: sale.status,
       createdAt: sale.createdAt,
       updatedAt: sale.updatedAt,

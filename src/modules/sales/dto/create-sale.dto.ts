@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsUUID,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -79,8 +80,9 @@ export class CreateSaleDto {
     nullable: true,
     required: false,
   })
-  @IsUUID('all', { message: 'customerId deve ser um UUID válido' })
   @IsOptional()
+  @ValidateIf((o) => o.customerId !== undefined && o.customerId?.trim() !== '')
+  @IsUUID('all', { message: 'customerId deve ser um UUID válido' })
   customerId?: string;
 
   @ApiProperty({
@@ -133,5 +135,6 @@ export class CreateSaleDto {
   })
   @IsNumber()
   @IsOptional()
+  @Min(0)
   discount?: number;
 }

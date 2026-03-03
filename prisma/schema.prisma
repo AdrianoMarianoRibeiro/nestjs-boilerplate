@@ -178,6 +178,7 @@ model Sale {
   cashierSessionId  BigInt          @map("cashier_session_id")
   customerLicenseId BigInt          @map("customer_license_id")
   totalValue        Float           @map("total_value")
+  discount          Float           @default(0)
   status            String          @default("OPEN") @db.VarChar(256)
   createdAt         DateTime        @default(now()) @map("created_at")
   updatedAt         DateTime        @updatedAt @map("updated_at")
