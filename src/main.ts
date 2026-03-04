@@ -10,12 +10,11 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as net from 'node:net';
+import * as net from 'net';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { BigIntInterceptor } from './common/interceptors/bigint.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { NormalizeEmptyStringsPipe } from './common/pipes/normalize-empty-strings.pipe';
 
 /**
  * Verifica se uma porta está disponível
@@ -110,15 +109,17 @@ async function bootstrap() {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"], // Para Swagger UI
-        imgSrc: ["'self'", 'data:', 'https:', 'http:', 'http://localhost:3335'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'http://localhost:3335'],
       },
     },
-    crossOriginEmbedderPolicy: false, // Desabilitar para Swagger funcionar
+
+    // 👇 ESSENCIAL
     crossOriginResourcePolicy: {
       policy: 'cross-origin',
     },
+
+    // 👇 Recomendo também desativar
+    crossOriginEmbedderPolicy: false,
     crossOriginOpenerPolicy: false,
   });
 
@@ -128,7 +129,7 @@ async function bootstrap() {
     : [
         'http://localhost:3000',
         'http://localhost:3001',
-        'http://localhost:8081',
+        'http://localhost:5173',
         'http://localhost:8082',
       ];
 
@@ -225,7 +226,6 @@ async function bootstrap() {
 
   // Global Validation Pipe com configurações otimizadas
   app.useGlobalPipes(
-    new NormalizeEmptyStringsPipe(),
     new ValidationPipe({
       transform: true, // Transformar tipos automaticamente
       whitelist: true, // Remover propriedades não decoradas
@@ -235,47 +235,10 @@ async function bootstrap() {
         enableImplicitConversion: true, // Conversão implícita de tipos
       },
       exceptionFactory: (errors) => {
-        const buildErrorPath = (parentPath: string, property: string) => {
-          if (!parentPath) {
-            return property;
-          }
-
-          if (/^\d+$/.test(property)) {
-            return `${parentPath}[${property}]`;
-          }
-
-          return `${parentPath}.${property}`;
-        };
-
-        const flattenErrors = (
-          validationErrors: any[],
-          parentPath = '',
-        ): { property: string; message: string }[] => {
-          const result: { property: string; message: string }[] = [];
-
-          for (const error of validationErrors) {
-            const propertyPath = buildErrorPath(parentPath, error.property);
-            const constraints = error.constraints
-              ? Object.values(error.constraints)
-              : [];
-
-            if (constraints.length > 0) {
-              result.push({
-                property: propertyPath,
-                message: String(constraints[0]),
-              });
-            }
-
-            if (Array.isArray(error.children) && error.children.length > 0) {
-              result.push(...flattenErrors(error.children, propertyPath));
-            }
-          }
-
-          return result;
-        };
-
-        const result = flattenErrors(errors);
-
+        const result = errors.map((error) => ({
+          property: error.property,
+          message: Object.values(error.constraints || {})[0],
+        }));
         return new HttpException(
           { message: result, error: 'Bad Request' },
           HttpStatus.BAD_REQUEST,
