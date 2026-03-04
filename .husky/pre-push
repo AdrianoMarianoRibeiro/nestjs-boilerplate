@@ -1,0 +1,17 @@
+#!/bin/sh
+
+echo "▶ Rodando testes unitários..."
+pnpm test
+if [ $? -ne 0 ]; then
+  echo "❌ Testes unitários falharam. Push bloqueado."
+  exit 1
+fi
+
+echo "▶ Rodando testes e2e..."
+pnpm test:e2e
+if [ $? -ne 0 ]; then
+  echo "❌ Testes e2e falharam. Push bloqueado."
+  exit 1
+fi
+
+echo "✅ Todos os testes passaram!"

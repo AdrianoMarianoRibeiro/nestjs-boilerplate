@@ -1,0 +1,13 @@
+{
+  "src/**/*.{ts,tsx}": [
+    "eslint --fix",
+    "prettier --write"
+  ],
+  "prisma/**/*.prisma": [
+    "prettier --write"
+  ],
+  "test/**/*.{ts,tsx}": [
+    "eslint --fix",
+    "prettier --write"
+  ]
+}
