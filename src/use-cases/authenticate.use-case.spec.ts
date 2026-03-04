@@ -1,61 +1,34 @@
 import { WrongCredentialsError } from "./errors/wrong-credentials.error";
-import { EnvService } from "@/common/env/env.service";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { InMemoryUsersRepository } from "../../test/repositories/in-memory-users.repository";
 import { FakeEncrypter } from "test/cryptography/fake-encrypter";
 import { FakeHasher } from "test/cryptography/fake-hasher";
 import { AuthenticateUseCase } from "./authenticate.use-case";
-import { Prisma } from "@/database/generated/prisma/client";
-
-type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
-
-function makeUser(overrides: Partial<UserWithRole> = {}): UserWithRole {
-  return {
-    id: "user-1",
-    name: "John Doe",
-    email: "john@example.com",
-    password: "123456-hashed",
-    isActive: true,
-    roleId: "role-1",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    deletedAt: null,
-    role: {
-      id: "role-1",
-      name: "Admin",
-      slug: "admin",
-      description: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      deletedAt: null,
-    },
-    ...overrides,
-  };
-}
+import { makeFakeEnvService } from "test/env/fake-env.service";
+import { makeFakeEventEmitter } from "test/events/fake-event-emitter";
+import { makeUser } from "test/factories/make-user.factiorie";
 
 describe("AuthenticateUseCase", () => {
   let sut: AuthenticateUseCase;
   let usersRepository: InMemoryUsersRepository;
-  let env: EnvService;
+  let encrypter: FakeEncrypter;
+  let hasher: FakeHasher;
 
   beforeEach(() => {
     usersRepository = new InMemoryUsersRepository();
-    env = {
-      get: vi.fn((key: string) => {
-        if (key === "JWT_ACCESS_TOKEN_EXPIRES_IN") return "3600";
-        if (key === "JWT_REFRESH_TOKEN_EXPIRES_IN") return "604800";
-        return undefined;
-      }),
-    } as unknown as EnvService;
+    encrypter = new FakeEncrypter();
+    hasher = new FakeHasher();
+
     sut = new AuthenticateUseCase(
-      env,
+      makeFakeEnvService() as any,
       usersRepository,
-      new FakeEncrypter(),
-      new FakeHasher(),
+      encrypter,
+      hasher,
+      makeFakeEventEmitter() as any,
     );
   });
 
-  it("should authenticate user with valid email and password", async () => {
+  it("should be able to authenticate user with valid email and password", async () => {
     const user = makeUser({
       email: "john@example.com",
       password: "123456-hashed",
@@ -87,7 +60,7 @@ describe("AuthenticateUseCase", () => {
     );
   });
 
-  it("should throw WrongCredentialsError when user is not found", async () => {
+  it("should be able to throw WrongCredentialsError when user is not found", async () => {
     await expect(
       sut.execute({
         email: "not-found@example.com",
@@ -96,7 +69,7 @@ describe("AuthenticateUseCase", () => {
     ).rejects.toThrow(WrongCredentialsError);
   });
 
-  it("should throw WrongCredentialsError when password is invalid", async () => {
+  it("should be able to throw WrongCredentialsError when password is invalid", async () => {
     const user = makeUser({
       email: "john@example.com",
       password: "123456-hashed",

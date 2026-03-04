@@ -9,6 +9,7 @@ import { Reflector } from "@nestjs/core";
 import { CaslAbilityFactory } from "./casl-ability.factory";
 import { CHECK_POLICIES_KEY } from "./check-policies.decorator";
 import { AppAbility, PolicyHandler } from "./casl.types";
+import { IS_PUBLIC_KEY } from "../auth/public.decorator";
 
 @Injectable()
 export class PoliciesGuard implements CanActivate {
@@ -18,6 +19,13 @@ export class PoliciesGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (isPublic) return true;
+
     const handlers = this.reflector.getAllAndOverride<PolicyHandler[]>(
       CHECK_POLICIES_KEY,
       [context.getHandler(), context.getClass()],

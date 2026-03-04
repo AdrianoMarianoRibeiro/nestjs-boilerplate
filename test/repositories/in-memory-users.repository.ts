@@ -1,7 +1,5 @@
-import { Prisma } from "@/database/generated/prisma/client";
+import { UserWithRole } from "@/database/repositories/types/user.type";
 import { UsersRepository } from "@/database/repositories/users.repository";
-
-type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
 
 export class InMemoryUsersRepository implements UsersRepository {
   private items: UserWithRole[] = [];

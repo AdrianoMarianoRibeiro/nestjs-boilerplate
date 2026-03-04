@@ -1,9 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma.service";
-import { Prisma } from "../../generated/prisma/client";
 import { UsersRepository } from "../users.repository";
-
-type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
+import { UserWithRole } from "../types/user.type";
 
 @Injectable()
 export class PrismaUsersRepository implements UsersRepository {
