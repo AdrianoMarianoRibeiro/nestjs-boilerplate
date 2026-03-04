@@ -3,8 +3,8 @@ import type { FastifyReply } from "fastify";
 import {
   type AuthenticateBodySchema,
   authenticateValidationPipe,
-} from "../schemas/authenticate.schema";
-import { AuthenticateUseCase } from "@/use-cases/authenticate.use-case";
+} from "../../../schemas/authenticate.schema";
+import { AuthenticateUseCase } from "@/use-cases/v1/auth/authenticate.use-case";
 import { EnvService } from "@/common/env/env.service";
 import { Public } from "@/common/auth/public.decorator";
 

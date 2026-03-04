@@ -1,12 +1,12 @@
-import { WrongCredentialsError } from "./errors/wrong-credentials.error";
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { InMemoryUsersRepository } from "../../test/repositories/in-memory-users.repository";
+import { WrongCredentialsError } from "../../errors/wrong-credentials.error";
+import { describe, it, expect, beforeEach } from "vitest";
+import { InMemoryUsersRepository } from "../../../../test/repositories/in-memory-users.repository";
 import { FakeEncrypter } from "test/cryptography/fake-encrypter";
 import { FakeHasher } from "test/cryptography/fake-hasher";
 import { AuthenticateUseCase } from "./authenticate.use-case";
 import { makeFakeEnvService } from "test/env/fake-env.service";
-import { makeFakeEventEmitter } from "test/events/fake-event-emitter";
 import { makeUser } from "test/factories/make-user.factiorie";
+import { EnvService } from "@/common/env/env.service";
 
 describe("AuthenticateUseCase", () => {
   let sut: AuthenticateUseCase;
@@ -20,11 +20,10 @@ describe("AuthenticateUseCase", () => {
     hasher = new FakeHasher();
 
     sut = new AuthenticateUseCase(
-      makeFakeEnvService() as any,
+      makeFakeEnvService() as unknown as EnvService,
       usersRepository,
       encrypter,
       hasher,
-      makeFakeEventEmitter() as any,
     );
   });
 

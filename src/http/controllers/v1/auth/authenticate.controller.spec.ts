@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { AuthenticateController } from "./authenticate.controller";
-import { AuthenticateUseCase } from "@/use-cases/authenticate.use-case";
+import { AuthenticateUseCase } from "@/use-cases/v1/auth/authenticate.use-case";
 import { EnvService } from "@/common/env/env.service";
+import { FastifyReply } from "fastify";
 
 describe("AuthenticateController", () => {
   let sut: AuthenticateController;
@@ -28,7 +29,7 @@ describe("AuthenticateController", () => {
     const res = {
       setCookie,
       passthrough: true,
-    } as any;
+    } as unknown as FastifyReply;
 
     const result = await sut.handle(
       { email: "a@b.com", password: "secret" },
