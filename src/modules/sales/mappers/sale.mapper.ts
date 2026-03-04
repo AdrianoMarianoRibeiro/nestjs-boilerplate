@@ -3,11 +3,39 @@ import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
 export abstract class SaleMapper {
   static toResponse(sale: SaleEntity) {
-    const { id, userId, customerId, cashierSessionId, ...saleResponse } = sale;
-    void id;
-    void userId;
-    void customerId;
-    void cashierSessionId;
+    const saleResponse = {
+      uuid: sale.uuid,
+      totalValue: sale.totalValue,
+      discount: sale.discount,
+      status: sale.status,
+      createdAt: sale.createdAt,
+      updatedAt: sale.updatedAt,
+      items:
+        sale.items?.map((item) => ({
+          uuid: item.uuid,
+          saleUuid: sale.uuid,
+          quantity: item.quantity,
+          price: item.price,
+          createdAt: item.createdAt,
+          updatedAt: item.updatedAt,
+          product: item.product
+            ? {
+                uuid: item.product.uuid,
+                name: item.product.name,
+              }
+            : undefined,
+        })) ?? [],
+      payments:
+        sale.payments?.map((payment) => ({
+          uuid: payment.uuid,
+          saleUuid: sale.uuid,
+          method: payment.method,
+          amount: payment.amount,
+          installments: payment.installments,
+          createdAt: payment.createdAt,
+          updatedAt: payment.updatedAt,
+        })) ?? [],
+    };
 
     const links = [
       { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
@@ -27,17 +55,20 @@ export abstract class SaleMapper {
   }
 
   static toCollectionResponse(sales: SaleEntity[]) {
-    const items = sales.map((sale) => {
-      const { id, userId, customerId, cashierSessionId, ...saleResponse } =
-        sale;
-      void id;
-      void userId;
-      void customerId;
-      void cashierSessionId;
+    const items = sales.map((sale: SaleEntity) => {
+      const saleResponse = {
+        uuid: sale.uuid,
+        totalValue: sale.totalValue,
+        status: sale.status,
+        createdAt: sale.createdAt,
+        updatedAt: sale.updatedAt,
+      };
+
       return HateoasUtil.format(saleResponse, [
         { rel: 'self', method: 'GET', href: `/sales/${sale.uuid}` },
       ]);
     });
+
     return HateoasUtil.formatCollection(items, [
       { rel: 'create', method: 'POST', href: '/sales' },
     ]);

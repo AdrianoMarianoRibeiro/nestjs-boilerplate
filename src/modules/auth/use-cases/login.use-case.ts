@@ -37,7 +37,7 @@ export class LoginUseCase {
     // Simple menu logic based on roles
     const roles = user.roles?.map((role: RoleEntity) => role.name) || [];
     const isAdmin = roles.includes('ADMIN') || roles.includes('MANAGER');
-    const isCashier = roles.includes('CASHIER') || isAdmin;
+    const isCashier = roles.includes('OPERATOR') || isAdmin;
 
     const activeCashierSession =
       user.id && user.customerLicenseId
@@ -63,8 +63,17 @@ export class LoginUseCase {
         expiresAt: license?.expiresAt ?? null,
       },
       menu: {
-        cashier: isCashier,
-        administrativeArea: isAdmin,
+        dashboard: isAdmin,
+        sales: isCashier,
+        products: isAdmin,
+        categories: isAdmin,
+        stock: isAdmin,
+        clients: isAdmin,
+        users: isAdmin,
+        reports: isAdmin,
+        box: isCashier,
+        license: isAdmin,
+        settings: isAdmin,
       },
       cashier,
       accessToken: await this.jwtService.signAsync(payload),
