@@ -22,6 +22,20 @@ export class CreateCustomerUseCase {
       });
     }
 
+    const existingCustomerWithSameName =
+      await this.customerRepository.findByName(
+        dto.name,
+        currentUser.customerLicenseId,
+      );
+
+    if (existingCustomerWithSameName) {
+      throw new CustomException({
+        message: 'Atenção!',
+        statusCode: HttpStatus.CONFLICT,
+        data: 'Já existe um cliente com este nome para esta licença',
+      });
+    }
+
     if (dto.cpf) {
       const existingCustomer = await this.customerRepository.findByCpf(
         dto.cpf,

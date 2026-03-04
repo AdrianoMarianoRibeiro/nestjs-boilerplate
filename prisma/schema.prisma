@@ -67,6 +67,7 @@ model Customer {
   debts             CustomerDebt[]
   customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id])
 
+  @@unique([name, customerLicenseId])
   @@map("customers")
 }
 

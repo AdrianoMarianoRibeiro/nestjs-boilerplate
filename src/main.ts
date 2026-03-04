@@ -15,6 +15,7 @@ import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { BigIntInterceptor } from './common/interceptors/bigint.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { NormalizeEmptyStringsPipe } from './common/pipes/normalize-empty-strings.pipe';
 
 /**
  * Verifica se uma porta está disponível
@@ -111,16 +112,25 @@ async function bootstrap() {
         defaultSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"], // Para Swagger UI
-        imgSrc: ["'self'", 'data:', 'https:'],
+        imgSrc: ["'self'", 'data:', 'https:', 'http:', 'http://localhost:3335'],
       },
     },
     crossOriginEmbedderPolicy: false, // Desabilitar para Swagger funcionar
+    crossOriginResourcePolicy: {
+      policy: 'cross-origin',
+    },
+    crossOriginOpenerPolicy: false,
   });
 
   // 2. CORS - Configuração segura para produção
   const allowedOrigins = process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(',')
-    : ['http://localhost:3000', 'http://localhost:3001'];
+    : [
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'http://localhost:8081',
+        'http://localhost:8082',
+      ];
 
   await fastifyAdapter.register(cors as any, {
     origin: isProduction
@@ -215,6 +225,7 @@ async function bootstrap() {
 
   // Global Validation Pipe com configurações otimizadas
   app.useGlobalPipes(
+    new NormalizeEmptyStringsPipe(),
     new ValidationPipe({
       transform: true, // Transformar tipos automaticamente
       whitelist: true, // Remover propriedades não decoradas
