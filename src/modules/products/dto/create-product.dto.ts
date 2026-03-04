@@ -18,12 +18,12 @@ export class CreateProductDto {
   @Transform(({ value }) => value?.trim())
   name: string = '';
 
-  @Transform(({ value }) => parseFloat(value))
+  @Transform(({ value }) => Number.parseFloat(value))
   @IsNumber()
   @Min(0)
   salePrice: number = 0;
 
-  @Transform(({ value }) => parseFloat(value))
+  @Transform(({ value }) => Number.parseFloat(value))
   @IsNumber()
   @Min(0)
   costPrice: number = 0;
@@ -35,7 +35,7 @@ export class CreateProductDto {
   @Transform(({ value }) => value?.trim())
   categoryId: string = '';
 
-  @Transform(({ value }) => (value ? parseInt(value, 10) : undefined))
+  @Transform(({ value }) => (value ? Number.parseInt(value, 10) : undefined))
   @IsNumber()
   @Min(0)
   @IsOptional()
@@ -48,7 +48,7 @@ export class CreateProductDto {
   })
   @IsOptional()
   @Transform(({ value }) =>
-    value !== undefined ? parseInt(value, 10) : undefined,
+    value !== undefined ? Number.parseInt(value, 10) : undefined,
   )
   @IsInt()
   @Min(0)
