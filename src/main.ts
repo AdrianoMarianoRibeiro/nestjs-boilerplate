@@ -15,6 +15,7 @@ import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { BigIntInterceptor } from './common/interceptors/bigint.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { NormalizeEmptyStringsPipe } from './common/pipes/normalize-empty-strings.pipe';
 
 /**
  * Verifica se uma porta está disponível
@@ -129,7 +130,10 @@ async function bootstrap() {
         'http://localhost:3001',
         'http://localhost:5173',
         'http://localhost:8080',
+        'http://localhost:8081',
+        'http://localhost:8082',
       ];
+
   await fastifyAdapter.register(cors as any, {
     origin: isProduction
       ? allowedOrigins // Produção: apenas origens permitidas
@@ -223,6 +227,7 @@ async function bootstrap() {
 
   // Global Validation Pipe com configurações otimizadas
   app.useGlobalPipes(
+    new NormalizeEmptyStringsPipe(),
     new ValidationPipe({
       transform: true, // Transformar tipos automaticamente
       whitelist: true, // Remover propriedades não decoradas

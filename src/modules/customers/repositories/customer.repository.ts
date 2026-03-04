@@ -9,6 +9,31 @@ import { CustomException } from '../../../common/exceptions/custom.exception';
 export class CustomerRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async findByName(
+    name: string,
+    customerLicenseId: bigint,
+  ): Promise<CustomerEntity | null> {
+    const customer = await this.prisma.customer.findFirst({
+      where: {
+        name: {
+          equals: name,
+          mode: 'insensitive',
+        },
+        customerLicenseId,
+        deletedAt: null,
+      },
+    });
+
+    return customer
+      ? new CustomerEntity({
+          ...customer,
+          phone: customer.phone ?? undefined,
+          cpf: customer.cpf ?? undefined,
+          address: customer.address ?? undefined,
+        })
+      : null;
+  }
+
   async create(
     data: CreateCustomerDto,
     customerLicenseId: bigint,
