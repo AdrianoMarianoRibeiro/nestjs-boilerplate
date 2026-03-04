@@ -11,24 +11,11 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { seedPermissions } from "../../prisma/seeds/permissions.seed";
 import { seedRoles } from "../../prisma/seeds/roles.seed";
 import { seedUsers } from "../../prisma/seeds/users.seed";
-
-function registerContentTypeHook(app: NestFastifyApplication) {
-  const fastify = app.getHttpAdapter().getInstance();
-  fastify.addHook(
-    "onRequest",
-    (request: any, _reply: any, done: () => void) => {
-      const contentType = request.headers["content-type"];
-      if (
-        !contentType &&
-        request.method !== "GET" &&
-        request.method !== "HEAD"
-      ) {
-        request.headers["content-type"] = "application/json";
-      }
-      done();
-    },
-  );
-}
+import {
+  registerContentTypeHook,
+  getJsonBody,
+  type SessionResponse,
+} from "../helpers/e2e-app.helper";
 
 describe("POST /sessions (e2e)", () => {
   let app: NestFastifyApplication;
@@ -94,7 +81,7 @@ describe("POST /sessions (e2e)", () => {
       headers: { "content-type": "application/json" },
     });
     expect(res.statusCode).toBe(201);
-    const body = res.json();
+    const body = getJsonBody<SessionResponse>(res);
     expect(body).toHaveProperty("accessToken");
     expect(typeof body.accessToken).toBe("string");
     const setCookie = res.headers["set-cookie"];

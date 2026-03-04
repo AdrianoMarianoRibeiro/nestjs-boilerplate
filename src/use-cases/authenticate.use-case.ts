@@ -4,8 +4,6 @@ import { HashComparer } from "@/common/cryptography/hash-comparer";
 import { WrongCredentialsError } from "./errors/wrong-credentials.error";
 import { EnvService } from "@/common/env/env.service";
 import { UsersRepository } from "@/database/repositories/users.repository";
-import { EventEmitter2 } from "@nestjs/event-emitter";
-import { UserLoggedInEvent } from "@/common/events/classes/user.events";
 
 interface AuthenticateUseCaseRequest {
   email: string;
@@ -24,7 +22,6 @@ export class AuthenticateUseCase {
     private readonly usersRepository: UsersRepository,
     private readonly encrypter: Encrypter,
     private readonly hashComparer: HashComparer,
-    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async execute({
@@ -62,8 +59,6 @@ export class AuthenticateUseCase {
         expiresIn: parseInt(this.env.get("JWT_REFRESH_TOKEN_EXPIRES_IN")),
       },
     );
-
-    this.eventEmitter.emit("user.logged-in", new UserLoggedInEvent(user.id));
 
     return {
       accessToken,

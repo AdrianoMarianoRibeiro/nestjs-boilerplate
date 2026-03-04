@@ -11,27 +11,18 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { seedPermissions } from "../../prisma/seeds/permissions.seed";
 import { seedRoles } from "../../prisma/seeds/roles.seed";
 import { seedUsers } from "../../prisma/seeds/users.seed";
+import {
+  registerContentTypeHook,
+  getJsonBody,
+  type SessionResponse,
+} from "../helpers/e2e-app.helper";
 
-function registerContentTypeHook(app: NestFastifyApplication) {
-  const fastify = app.getHttpAdapter().getInstance();
-  fastify.addHook(
-    "onRequest",
-    (request: any, _reply: any, done: () => void) => {
-      const contentType = request.headers["content-type"];
-      if (
-        !contentType &&
-        request.method !== "GET" &&
-        request.method !== "HEAD"
-      ) {
-        request.headers["content-type"] = "application/json";
-      }
-      done();
-    },
-  );
-}
+type FastifyInstance = ReturnType<
+  ReturnType<NestFastifyApplication["getHttpAdapter"]>["getInstance"]
+>;
 
 async function login(
-  fastify: any,
+  fastify: FastifyInstance,
   email: string,
   password: string,
 ): Promise<string> {
@@ -41,8 +32,8 @@ async function login(
     payload: { email, password },
     headers: { "content-type": "application/json" },
   });
-  const body = res.json();
-  return body.accessToken as string;
+  const body = getJsonBody<SessionResponse>(res);
+  return body.accessToken;
 }
 
 describe("Protected routes (e2e)", () => {

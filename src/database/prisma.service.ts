@@ -11,7 +11,7 @@ export class PrismaService
   constructor(env: EnvService) {
     const connectionString = env.get("DATABASE_URL");
     const adapter = new PrismaPg({ connectionString });
-    
+
     super({
       adapter,
       log: ["warn", "error"],

@@ -1,4 +1,4 @@
-import { JwtSignOptions } from '@nestjs/jwt';
+import { JwtSignOptions } from "@nestjs/jwt";
 
 export abstract class Encrypter {
   abstract encrypt(
