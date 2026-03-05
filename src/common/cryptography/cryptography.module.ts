@@ -28,6 +28,6 @@ import { JwtEncrypter } from "./jwt/jwt-encrypter";
     { provide: HashComparer, useClass: BcryptHasher },
     { provide: HashGenerator, useClass: BcryptHasher },
   ],
-  exports: [Encrypter, HashComparer, HashGenerator],
+  exports: [Encrypter, HashComparer, HashGenerator, JwtModule],
 })
 export class CryptographyModule {}

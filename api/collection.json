@@ -1,7 +1,7 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2025-02-27",
+  "__export_date": "2026-03-05",
   "__export_source": "admin-eid",
   "resources": [
     {
@@ -48,6 +48,48 @@
       "afterResponseScript": "const body = JSON.parse(insomnia.response.body);\nif (body && body.accessToken) {\n  insomnia.environment.set('access_token', body.accessToken);\n}",
       "parentId": "fld_auth",
       "description": "Autentica e retorna accessToken. O refreshToken é enviado em cookie HttpOnly."
+    },
+    {
+      "_id": "req_refresh",
+      "_type": "request",
+      "name": "Renovar tokens (refresh)",
+      "method": "POST",
+      "url": "{{ base_url }}/sessions/refresh",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "id": "pair-content-type-refresh"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": ""
+      },
+      "afterResponseScript": "const body = JSON.parse(insomnia.response.body);\nif (body && body.accessToken) {\n  insomnia.environment.set('access_token', body.accessToken);\n}",
+      "parentId": "fld_auth",
+      "description": "Usa o refreshToken do cookie HttpOnly para emitir um novo accessToken e um novo refreshToken (rotação). O token antigo é invalidado."
+    },
+    {
+      "_id": "req_logout",
+      "_type": "request",
+      "name": "Logout (encerrar sessão)",
+      "method": "POST",
+      "url": "{{ base_url }}/sessions/logout",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ access_token }}",
+          "id": "pair-authorization-logout"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": ""
+      },
+      "afterResponseScript": "insomnia.environment.set('access_token', '');",
+      "parentId": "fld_auth",
+      "description": "Invalida o accessToken atual e o refreshToken (blacklist no Redis). Limpa o cookie refreshToken."
     },
     {
       "_id": "fld_users",
