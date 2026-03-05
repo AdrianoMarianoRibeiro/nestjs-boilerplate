@@ -63,3 +63,24 @@ model RolePermission {
   @@id([roleId, permissionId])
   @@map("role_permissions")
 }
+
+model AuditLog {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  model     String
+  action    String
+  recordId  String? @map("record_id")
+  before    Json?
+  after     Json?
+  userId    String? @map("user_id")
+  userIp    String? @map("user_ip")
+  userAgent String? @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([model])
+  @@index([action])
+  @@index([recordId])
+  @@index([userId])
+  @@index([createdAt])
+
+  @@map("audit_logs")
+}

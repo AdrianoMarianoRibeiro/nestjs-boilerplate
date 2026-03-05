@@ -42,7 +42,7 @@ export class RedisService implements OnModuleDestroy {
 
   async getJson<T>(key: string): Promise<T | null> {
     const value = await this.redis.get(key);
-    return value ? JSON.parse(value) : null;
+    return value ? (JSON.parse(value) as T) : null;
   }
 
   async setJson<T>(key: string, value: T, ttlSeconds?: number): Promise<void> {

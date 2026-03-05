@@ -89,7 +89,7 @@ describe("PoliciesGuard", () => {
       key === IS_PUBLIC_KEY
         ? false
         : key === CHECK_POLICIES_KEY
-          ? [(ability: AppAbility) => true]
+          ? [() => true]
           : undefined,
     );
     const context = createMockContext({});

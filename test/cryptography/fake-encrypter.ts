@@ -10,6 +10,6 @@ export class FakeEncrypter implements Encrypter {
   }
 
   async verify(token: string): Promise<Record<string, unknown>> {
-    return JSON.parse(token);
+    return JSON.parse(token) as Record<string, unknown>;
   }
 }

@@ -2,6 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { EnvService } from "@/common/env/env.service";
 import { PrismaClient } from "./generated/prisma/client";
+import { createAuditExtension } from "./audit/audit.extension";
 
 @Injectable()
 export class PrismaService
@@ -16,6 +17,10 @@ export class PrismaService
       adapter,
       log: ["warn", "error"],
     });
+
+    return this.$extends(
+      createAuditExtension(this),
+    ) as unknown as PrismaService;
   }
 
   async onModuleInit() {
