@@ -1,9 +1,9 @@
 import { UserWithRole } from "@/database/repositories/types/user.type";
-
-let userCount = 1;
+import { randomUUID } from "crypto";
 
 export function makeUser(overrides: Partial<UserWithRole> = {}): UserWithRole {
-  const id = `user-${userCount++}`;
+  const id = randomUUID();
+  const roleId = randomUUID();
 
   return {
     id,
@@ -11,12 +11,12 @@ export function makeUser(overrides: Partial<UserWithRole> = {}): UserWithRole {
     email: `john-${id}@example.com`,
     password: "123456-hashed",
     isActive: true,
-    roleId: "role-1",
+    roleId,
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,
     role: {
-      id: "role-1",
+      id: roleId,
       name: "Admin",
       slug: "admin",
       description: null,

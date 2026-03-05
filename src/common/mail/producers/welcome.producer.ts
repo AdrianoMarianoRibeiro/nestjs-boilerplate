@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
 
 @Injectable()
-export class MailProducer {
+export class WelcomeProducer {
   constructor(@InjectQueue(QUEUE_NAMES.MAILS) private readonly queue: Queue) {}
 
   async sendWelcome(email: string, name: string) {

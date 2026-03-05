@@ -1,16 +1,16 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { MailProducer } from "./mail.producer";
+import { WelcomeProducer } from "./welcome.producer";
 import { Queue } from "bullmq";
 
 describe("MailProducer", () => {
-  let sut: MailProducer;
+  let sut: WelcomeProducer;
   let queue: Queue;
 
   beforeEach(() => {
     queue = {
       add: vi.fn().mockResolvedValue(undefined),
     } as unknown as Queue;
-    sut = new MailProducer(queue);
+    sut = new WelcomeProducer(queue);
   });
 
   it("should add welcome job to queue with email and name", async () => {
