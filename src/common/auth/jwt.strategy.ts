@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { EnvService } from "@/common/env/env.service";
@@ -13,6 +13,8 @@ export type UserPayload = z.infer<typeof tokenPayloadSchema>;
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
+  private readonly logger = new Logger(JwtStrategy.name);
+
   constructor(env: EnvService) {
     const publicKey = env.get("JWT_PUBLIC_KEY");
 
@@ -24,6 +26,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: UserPayload) {
-    return tokenPayloadSchema.parse(payload);
+    this.logger.debug(`Token payload received: ${JSON.stringify(payload)}`);
+    try {
+      const result = tokenPayloadSchema.parse(payload);
+      this.logger.debug(`Token validated successfully for sub: ${result.sub}`);
+      return result;
+    } catch (err) {
+      this.logger.error(
+        `Token payload validation failed: ${JSON.stringify(err)}`,
+      );
+      throw err;
+    }
   }
 }

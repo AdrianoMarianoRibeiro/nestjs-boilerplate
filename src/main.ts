@@ -3,11 +3,12 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from "@nestjs/platform-fastify";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
 import { EnvService } from "@/common/env/env.service";
 import fastifyCookie from "@fastify/cookie";
 
-function registerContentTypeHook(app: NestFastifyApplication) {
+function registerFastifyHooks(app: NestFastifyApplication) {
   const fastify = app.getHttpAdapter().getInstance();
 
   fastify.addHook("onRequest", (request, _reply, done) => {
@@ -16,6 +17,8 @@ function registerContentTypeHook(app: NestFastifyApplication) {
     if (!contentType && request.method !== "GET" && request.method !== "HEAD") {
       request.headers["content-type"] = "application/json";
     }
+
+    (request as unknown as Record<string, unknown>)["__startTime"] = Date.now();
 
     done();
   });
@@ -26,17 +29,27 @@ async function bootstrap() {
     AppModule,
     new FastifyAdapter(),
     {
-      logger: ["error", "warn", "log"],
+      logger: ["error", "warn", "log", "debug"],
     },
   );
 
   await app.register(fastifyCookie);
 
-  registerContentTypeHook(app);
+  registerFastifyHooks(app);
 
   app.enableCors({
     origin: "*",
   });
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle("Admin EID")
+    .setDescription("API de administração do sistema E-Identidade")
+    .setVersion("1.0")
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup("api/docs", app, document);
 
   const configService = app.get(EnvService);
   const port = configService.get("APP_PORT");

@@ -49,14 +49,18 @@ export class AuthenticateUseCase {
     const accessToken = await this.encrypter.encrypt(
       { ...payload, type: "access" },
       {
-        expiresIn: parseInt(this.env.get("JWT_ACCESS_TOKEN_EXPIRES_IN")),
+        expiresIn: this.env.get(
+          "JWT_ACCESS_TOKEN_EXPIRES_IN",
+        ) as `${number}${"s" | "m" | "h" | "d"}`,
       },
     );
 
     const refreshToken = await this.encrypter.encrypt(
       { ...payload, type: "refresh" },
       {
-        expiresIn: parseInt(this.env.get("JWT_REFRESH_TOKEN_EXPIRES_IN")),
+        expiresIn: this.env.get(
+          "JWT_REFRESH_TOKEN_EXPIRES_IN",
+        ) as `${number}${"s" | "m" | "h" | "d"}`,
       },
     );
 

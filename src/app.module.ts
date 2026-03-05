@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { APP_INTERCEPTOR } from "@nestjs/core";
+import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { EnvModule } from "@/common/env/env.module";
 import { HttpModule } from "@/http/http.module";
 import { AuthModule } from "@/common/auth/auth.module";
@@ -8,6 +8,7 @@ import { MailModule } from "@/common/mail/mail.module";
 import { SchedulerModule } from "./common/schedule/schedule.module";
 import { EventsModule } from "./common/events/events.module";
 import { AuditInterceptor } from "./database/audit/audit.interceptor";
+import { HttpExceptionFilter } from "@/http/filters/http-exception.filter";
 
 @Module({
   imports: [
@@ -19,6 +20,9 @@ import { AuditInterceptor } from "./database/audit/audit.interceptor";
     SchedulerModule,
     EventsModule,
   ],
-  providers: [{ provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],
+  providers: [
+    { provide: APP_FILTER, useClass: HttpExceptionFilter },
+    { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
+  ],
 })
 export class AppModule {}

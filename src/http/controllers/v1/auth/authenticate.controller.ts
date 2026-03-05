@@ -7,7 +7,12 @@ import {
 import { AuthenticateUseCase } from "@/use-cases/v1/auth/authenticate.use-case";
 import { EnvService } from "@/common/env/env.service";
 import { Public } from "@/common/auth/public.decorator";
+import {
+  AuthenticateControllerDocs,
+  AuthenticateDocs,
+} from "./authenticate.docs";
 
+@AuthenticateControllerDocs()
 @Controller("/sessions")
 export class AuthenticateController {
   constructor(
@@ -18,6 +23,7 @@ export class AuthenticateController {
   @Post()
   @Public()
   @UsePipes(authenticateValidationPipe)
+  @AuthenticateDocs()
   async handle(
     @Body() body: AuthenticateBodySchema,
     @Res({ passthrough: true }) res: FastifyReply,
