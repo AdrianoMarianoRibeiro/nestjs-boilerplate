@@ -5,16 +5,18 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
 import {
   ApiCreateCustomerDebtWithoutSale,
+  ApiFindAccountsReceivable,
   ApiFindAllCustomerDebts,
   ApiFindCustomerDebtByUuid,
-  ApiFindAccountsReceivable,
   ApiPayInstallment,
   ApiPayInstallmentBatch,
+  ApiRegisterDebtPayment,
 } from '../../common/decorators/docs/swagger/customer-debt.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
@@ -23,24 +25,27 @@ import { IResponse } from '../../common/interfaces/response.interface';
 import { PaginationMapper } from '../../common/mappers/pagination.mapper';
 import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
 import { UserEntity } from '../users/entities/user.entity';
+import { AccountsReceivableQueryDto } from './dto/accounts-receivable-query.dto';
 import { CreateCustomerDebtWithoutSaleDto } from './dto/create-customer-debt-without-sale.dto';
 import { PayInstallmentBatchDto } from './dto/pay-installment-batch.dto';
 import { PayInstallmentDto } from './dto/pay-installment.dto';
-import { AccountsReceivableQueryDto } from './dto/accounts-receivable-query.dto';
+import { RegisterDebtPaymentDto } from './dto/register-debt-payment.dto';
 import { CustomerDebtEntity } from './entities/customer-debt.entity';
 import { CustomerDebtMapper } from './mappers/customer-debt.mapper';
 import { CreateCustomerDebtWithoutSaleUseCase } from './use-cases/create-customer-debt-without-sale.use-case';
-import { FindAllCustomerDebtsUseCase } from './use-cases/find-all-customer-debts.use-case';
 import { FindAccountsReceivableUseCase } from './use-cases/find-accounts-receivable.use-case';
+import { FindAllCustomerDebtsUseCase } from './use-cases/find-all-customer-debts.use-case';
 import { FindCustomerDebtByUuidUseCase } from './use-cases/find-customer-debt-by-uuid.use-case';
 import { PayInstallmentBatchUseCase } from './use-cases/pay-installment-batch.use-case';
 import { PayInstallmentUseCase } from './use-cases/pay-installment.use-case';
+import { RegisterDebtPaymentUseCase } from './use-cases/register-debt-payment.use-case';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('customer-debts')
 export class CustomerDebtController {
   constructor(
     private readonly createCustomerDebtWithoutSaleUseCase: CreateCustomerDebtWithoutSaleUseCase,
+    private readonly registerDebtPaymentUseCase: RegisterDebtPaymentUseCase,
     private readonly findAllCustomerDebtsUseCase: FindAllCustomerDebtsUseCase,
     private readonly findAccountsReceivableUseCase: FindAccountsReceivableUseCase,
     private readonly findCustomerDebtByUuidUseCase: FindCustomerDebtByUuidUseCase,
@@ -85,6 +90,22 @@ export class CustomerDebtController {
     @AuthUser() currentUser: UserEntity,
   ) {
     const debt = await this.createCustomerDebtWithoutSaleUseCase.execute(
+      dto,
+      currentUser,
+    );
+    return CustomerDebtMapper.toResponse(debt);
+  }
+
+  @ApiRegisterDebtPayment()
+  @Patch(':uuid/payments')
+  @HttpCode(HttpStatus.OK)
+  async registerPayment(
+    @Param('uuid') uuid: string,
+    @Body() dto: RegisterDebtPaymentDto,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const debt = await this.registerDebtPaymentUseCase.execute(
+      uuid,
       dto,
       currentUser,
     );

@@ -9,6 +9,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateCustomerDebtWithoutSaleDto } from '../../../../modules/customer-debt/dto/create-customer-debt-without-sale.dto';
+import { RegisterDebtPaymentDto } from '../../../../modules/customer-debt/dto/register-debt-payment.dto';
 
 export function ApiCreateCustomerDebtWithoutSale() {
   return applyDecorators(
@@ -201,6 +202,60 @@ export function ApiPayInstallment() {
     ApiResponse({
       status: HttpStatus.NOT_FOUND,
       description: 'Parcela não encontrada.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+export function ApiRegisterDebtPayment() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Registrar pagamento de dívida (total ou parcial)',
+      description:
+        'Registra um pagamento para a dívida informada. O valor pode ser total (igual ao restante) ou parcial (menor que o restante). Atualiza o paidAmount e o status da dívida (PENDING, PARTIALLY_PAID, PAID).',
+    }),
+    ApiParam({
+      name: 'uuid',
+      description: 'UUID da dívida de cliente',
+      type: 'string',
+      example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
+    }),
+    ApiBody({
+      type: RegisterDebtPaymentDto,
+      description: 'Dados do pagamento',
+      examples: {
+        quitar: {
+          summary: 'Quitar dívida',
+          value: {
+            amount: 800,
+          },
+        },
+        parcial: {
+          summary: 'Pagamento parcial',
+          value: {
+            amount: 200,
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Pagamento registrado com sucesso. Retorna a dívida atualizada com os valores total, pago e restante.',
+    }),
+    ApiResponse({
+      status: HttpStatus.BAD_REQUEST,
+      description:
+        'Valor inválido (menor ou igual a zero, ou maior que o valor restante da dívida).',
+    }),
+    ApiResponse({
+      status: HttpStatus.NOT_FOUND,
+      description: 'Dívida não encontrada.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,

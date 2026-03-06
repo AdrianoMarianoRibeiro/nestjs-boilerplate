@@ -165,6 +165,61 @@ export class CustomerDebtRepository {
     return this.mapToEntity(debt);
   }
 
+  async registerCustomPayment(
+    debtUuid: string,
+    customerLicenseId: bigint,
+    amount: number,
+  ): Promise<CustomerDebtEntity | null> {
+    const debt = await this.prisma.customerDebt.findFirst({
+      where: {
+        uuid: debtUuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+      include: {
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
+        customer: true,
+      },
+    });
+
+    if (!debt) return null;
+
+    const remaining = debt.totalAmount - debt.paidAmount;
+    if (amount > remaining) {
+      throw new Error('PAYMENT_AMOUNT_GREATER_THAN_REMAINING');
+    }
+
+    const newPaidAmount = debt.paidAmount + amount;
+    let newStatus: 'PENDING' | 'PARTIALLY_PAID' | 'PAID';
+    if (newPaidAmount <= 0) {
+      newStatus = 'PENDING';
+    } else if (newPaidAmount < debt.totalAmount) {
+      newStatus = 'PARTIALLY_PAID';
+    } else {
+      newStatus = 'PAID';
+    }
+
+    const updatedDebt = await this.prisma.customerDebt.update({
+      where: { id: debt.id },
+      data: {
+        paidAmount: newPaidAmount,
+        status: newStatus,
+      },
+      include: {
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
+        customer: true,
+      },
+    });
+
+    return this.mapToEntity(updatedDebt);
+  }
+
   async findInstallmentByUuid(
     installmentUuid: string,
     customerLicenseId: bigint,
