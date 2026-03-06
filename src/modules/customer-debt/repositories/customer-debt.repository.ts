@@ -202,6 +202,7 @@ export class CustomerDebtRepository {
       newStatus = 'PAID';
     }
 
+    const now = new Date();
     const updatedDebt = await this.prisma.$transaction(async (tx) => {
       await tx.customerDebt.update({
         where: { id: debt.id },
@@ -211,10 +212,17 @@ export class CustomerDebtRepository {
         },
       });
 
+      await tx.customerDebtPayment.create({
+        data: {
+          customerDebtId: debt.id,
+          amount,
+          paidAt: now,
+        },
+      });
+
       // Dar baixa nas parcelas cobertas pelo valor pago (por ordem de número).
       // Cada parcela é marcada PAID quando o total pago cobre seu valor acumulado.
       let allocated = 0;
-      const now = new Date();
       for (const inst of debt.installments) {
         if (inst.status === 'PAID') {
           allocated += inst.amount;
@@ -389,6 +397,13 @@ export class CustomerDebtRepository {
           where: { id: debtId },
           data: { paidAmount: { increment: totalAmount } },
         });
+        await transaction.customerDebtPayment.create({
+          data: {
+            customerDebtId: debtId,
+            amount: totalAmount,
+            paidAt: now,
+          },
+        });
       }
 
       const debts = await transaction.customerDebt.findMany({
@@ -433,10 +448,19 @@ export class CustomerDebtRepository {
     debtId: bigint,
     installmentAmount: number,
   ): Promise<CustomerDebtEntity> {
+    const now = new Date();
     return this.prisma.$transaction(async (transaction) => {
       await transaction.customerDebtInstallment.update({
         where: { id: installmentId },
-        data: { status: 'PAID', paidAt: new Date() },
+        data: { status: 'PAID', paidAt: now },
+      });
+
+      await transaction.customerDebtPayment.create({
+        data: {
+          customerDebtId: debtId,
+          amount: installmentAmount,
+          paidAt: now,
+        },
       });
 
       await transaction.customerDebt.update({
@@ -480,6 +504,31 @@ export class CustomerDebtRepository {
 
       return this.mapToEntity(updatedDebt!);
     });
+  }
+
+  async findPaymentHistoryByDebtUuid(
+    debtUuid: string,
+    customerLicenseId: bigint,
+  ): Promise<{ date: string; amount: number }[] | null> {
+    const debt = await this.prisma.customerDebt.findFirst({
+      where: {
+        uuid: debtUuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+    });
+
+    if (!debt) return null;
+
+    const payments = await this.prisma.customerDebtPayment.findMany({
+      where: { customerDebtId: debt.id },
+      orderBy: { paidAt: 'desc' },
+    });
+
+    return payments.map((payment) => ({
+      date: payment.paidAt.toISOString().split('T')[0],
+      amount: payment.amount,
+    }));
   }
 
   private mapToEntity(debt: any): CustomerDebtEntity {

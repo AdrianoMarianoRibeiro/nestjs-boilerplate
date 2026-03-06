@@ -139,6 +139,37 @@ export function ApiFindAccountsReceivable() {
   );
 }
 
+export function ApiFindPaymentHistory() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Histórico de pagamentos',
+      description:
+        'Retorna o histórico de pagamentos da dívida informada, ordenado por data (mais recente primeiro). Cada item contém a data e o valor pago.',
+    }),
+    ApiParam({
+      name: 'uuid',
+      description: 'UUID da dívida de cliente',
+      type: 'string',
+      example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Histórico de pagamentos retornado com sucesso. Lista de itens com date (YYYY-MM-DD) e amount.',
+    }),
+    ApiResponse({
+      status: HttpStatus.NOT_FOUND,
+      description: 'Dívida não encontrada.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
 export function ApiFindCustomerDebtByUuid() {
   return applyDecorators(
     ApiTags('CustomerDebt'),
@@ -146,7 +177,7 @@ export function ApiFindCustomerDebtByUuid() {
     ApiOperation({
       summary: 'Buscar fiado por UUID',
       description:
-        'Retorna os detalhes de um registro de fiado específico com todas as suas parcelas.',
+        'Retorna os detalhes de um registro de fiado específico com todas as suas parcelas e histórico de pagamentos.',
     }),
     ApiParam({
       name: 'uuid',

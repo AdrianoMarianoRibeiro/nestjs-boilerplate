@@ -44,13 +44,8 @@
             },
             "url": {
               "raw": "{{base_url}}/auth/login",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
             },
             "description": "Realiza o login do usuário e retorna os tokens de acesso e refresh."
           },
@@ -90,13 +85,8 @@
             },
             "url": {
               "raw": "{{base_url}}/auth/refresh",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "auth",
-                "refresh"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
             },
             "description": "Renova o token de acesso usando o refresh token."
           },
@@ -118,13 +108,8 @@
             },
             "url": {
               "raw": "{{base_url}}/auth/logout",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "auth",
-                "logout"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
             },
             "description": "Realiza o logout do usuário autenticado."
           },
@@ -152,12 +137,8 @@
             },
             "url": {
               "raw": "{{base_url}}/users",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["users"]
             },
             "description": "Cria um novo usuário no sistema."
           },
@@ -170,12 +151,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["users"],
               "query": [
                 {
                   "key": "page",
@@ -205,13 +182,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_uuid}}"]
             },
             "description": "Busca um usuário específico pelo UUID."
           },
@@ -233,13 +205,8 @@
             },
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_uuid}}"]
             },
             "description": "Atualiza os dados de um usuário existente."
           },
@@ -252,13 +219,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_uuid}}"]
             },
             "description": "Remove um usuário (soft delete)."
           },
@@ -271,14 +233,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/users/{{user_uuid}}/toggle-active",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_uuid}}",
-                "toggle-active"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_uuid}}", "toggle-active"]
             },
             "description": "Alterna o status ativo/inativo do usuário."
           },
@@ -306,12 +262,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-licenses",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-licenses"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses"]
             },
             "description": "Cria uma nova licença de cliente (tenant)."
           },
@@ -324,13 +276,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-licenses",
-                "{{customer_license_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses", "{{customer_license_uuid}}"]
             },
             "description": "Busca uma licença de cliente específica pelo UUID."
           },
@@ -352,13 +299,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-licenses",
-                "{{customer_license_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses", "{{customer_license_uuid}}"]
             },
             "description": "Atualiza os dados de uma licença de cliente."
           },
@@ -371,13 +313,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customer-licenses/{{customer_license_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-licenses",
-                "{{customer_license_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-licenses", "{{customer_license_uuid}}"]
             },
             "description": "Remove uma licença de cliente (soft delete)."
           },
@@ -405,12 +342,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customers",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customers"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customers"]
             },
             "description": "Cria um novo cliente."
           },
@@ -423,12 +356,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customers?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customers"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["customers"],
               "query": [
                 {
                   "key": "page",
@@ -458,13 +387,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customers/search?q=Cli",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customers",
-                "search"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["customers", "search"],
               "query": [
                 {
                   "key": "q",
@@ -484,13 +408,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customers/{{customer_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customers",
-                "{{customer_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customers", "{{customer_uuid}}"]
             },
             "description": "Busca um cliente específico pelo UUID."
           },
@@ -512,13 +431,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customers/{{customer_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customers",
-                "{{customer_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customers", "{{customer_uuid}}"]
             },
             "description": "Atualiza os dados de um cliente."
           },
@@ -531,13 +445,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customers/{{customer_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customers",
-                "{{customer_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customers", "{{customer_uuid}}"]
             },
             "description": "Remove um cliente (soft delete)."
           },
@@ -565,12 +474,8 @@
             },
             "url": {
               "raw": "{{base_url}}/categories",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "categories"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["categories"]
             },
             "description": "Cria uma nova categoria de produtos."
           },
@@ -583,12 +488,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/categories?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "categories"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["categories"],
               "query": [
                 {
                   "key": "page",
@@ -615,13 +516,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/categories/all",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "categories",
-                "all"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["categories", "all"]
             },
             "description": "Retorna todas as categorias sem paginação (para selects/autocomplete)."
           },
@@ -634,13 +530,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/categories/{{category_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "categories",
-                "{{category_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["categories", "{{category_uuid}}"]
             },
             "description": "Busca uma categoria específica pelo UUID."
           },
@@ -662,13 +553,8 @@
             },
             "url": {
               "raw": "{{base_url}}/categories/{{category_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "categories",
-                "{{category_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["categories", "{{category_uuid}}"]
             },
             "description": "Atualiza os dados de uma categoria."
           },
@@ -681,13 +567,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/categories/{{category_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "categories",
-                "{{category_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["categories", "{{category_uuid}}"]
             },
             "description": "Remove uma categoria (soft delete)."
           },
@@ -776,12 +657,8 @@
             },
             "url": {
               "raw": "{{base_url}}/products",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["products"]
             },
             "description": "Cria um novo produto. Para envio de imagens, use form-data com campo 'images'."
           },
@@ -794,12 +671,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["products"],
               "query": [
                 {
                   "key": "page",
@@ -826,13 +699,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products/for-sale?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products",
-                "for-sale"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["products", "for-sale"],
               "query": [
                 {
                   "key": "page",
@@ -859,13 +727,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products/low-stock",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products",
-                "low-stock"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["products", "low-stock"]
             },
             "description": "Lista produtos com quantidade abaixo do mínimo configurado (minStockQuantity)."
           },
@@ -878,13 +741,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products/{{product_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products",
-                "{{product_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_uuid}}"]
             },
             "description": "Busca um produto específico pelo UUID."
           },
@@ -906,13 +764,8 @@
             },
             "url": {
               "raw": "{{base_url}}/products/{{product_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products",
-                "{{product_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_uuid}}"]
             },
             "description": "Atualiza os dados de um produto. Para imagens, use form-data."
           },
@@ -935,14 +788,8 @@
             },
             "url": {
               "raw": "{{base_url}}/products/{{product_uuid}}/images",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products",
-                "{{product_uuid}}",
-                "images"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_uuid}}", "images"]
             },
             "description": "Substitui todas as imagens do produto pelas novas (obrigatório enviar pelo menos 1 imagem)."
           },
@@ -955,13 +802,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/products/{{product_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "products",
-                "{{product_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_uuid}}"]
             },
             "description": "Remove um produto (soft delete)."
           },
@@ -989,13 +831,8 @@
             },
             "url": {
               "raw": "{{base_url}}/stock/movements",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "stock",
-                "movements"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["stock", "movements"]
             },
             "description": "Registra movimentação de estoque. Tipos: IN (entrada), OUT (saída)."
           },
@@ -1008,13 +845,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/stock/movements?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "stock",
-                "movements"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["stock", "movements"],
               "query": [
                 {
                   "key": "page",
@@ -1041,14 +873,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/stock/movements/{{stock_movement_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "stock",
-                "movements",
-                "{{stock_movement_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["stock", "movements", "{{stock_movement_uuid}}"]
             },
             "description": "Busca uma movimentação de estoque específica pelo UUID."
           },
@@ -1061,15 +887,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/stock/movements/product/{{product_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "stock",
-                "movements",
-                "product",
-                "{{product_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["stock", "movements", "product", "{{product_uuid}}"]
             },
             "description": "Lista todas as movimentações de estoque de um produto específico."
           },
@@ -1088,13 +907,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales/payment-methods",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "sales",
-                "payment-methods"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["sales", "payment-methods"]
             },
             "description": "Retorna a lista dos métodos de pagamento suportados (CASH, CREDIT_CARD, DEBIT_CARD, PIX, TERM)."
           },
@@ -1116,12 +930,8 @@
             },
             "url": {
               "raw": "{{base_url}}/sales",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "sales"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["sales"]
             },
             "description": "Executa uma nova venda. Métodos: CASH, CREDIT_CARD, DEBIT_CARD, PIX, TERM. customerId obrigatório para TERM. Soma dos payments deve igualar total dos itens."
           },
@@ -1134,12 +944,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "sales"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["sales"],
               "query": [
                 {
                   "key": "page",
@@ -1166,13 +972,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales/{{sale_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "sales",
-                "{{sale_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["sales", "{{sale_uuid}}"]
             },
             "description": "Busca uma venda específica pelo UUID."
           },
@@ -1185,14 +986,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales/{{sale_uuid}}/receipt",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "sales",
-                "{{sale_uuid}}",
-                "receipt"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["sales", "{{sale_uuid}}", "receipt"]
             },
             "description": "Gera o recibo de uma venda específica."
           },
@@ -1205,13 +1000,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/sales/{{sale_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "sales",
-                "{{sale_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["sales", "{{sale_uuid}}"]
             },
             "description": "Cancela uma venda existente."
           },
@@ -1239,13 +1029,8 @@
             },
             "url": {
               "raw": "{{base_url}}/cashier/open",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "cashier",
-                "open"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["cashier", "open"]
             },
             "description": "Abre uma nova sessão de caixa com saldo inicial."
           },
@@ -1258,14 +1043,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/cashier/{{cashier_session_uuid}}/close",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "cashier",
-                "{{cashier_session_uuid}}",
-                "close"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["cashier", "{{cashier_session_uuid}}", "close"]
             },
             "description": "Encerra a sessão de caixa. O valor final é calculado automaticamente."
           },
@@ -1278,13 +1057,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/cashier/sessions?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "cashier",
-                "sessions"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["cashier", "sessions"],
               "query": [
                 {
                   "key": "page",
@@ -1311,14 +1085,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/cashier/session/{{cashier_session_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "cashier",
-                "session",
-                "{{cashier_session_uuid}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["cashier", "session", "{{cashier_session_uuid}}"]
             },
             "description": "Busca uma sessão de caixa específica pelo UUID."
           },
@@ -1331,9 +1099,7 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/cashier/session/{{cashier_session_uuid}}/summary",
-              "host": [
-                "{{base_url}}"
-              ],
+              "host": ["{{base_url}}"],
               "path": [
                 "cashier",
                 "session",
@@ -1367,12 +1133,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-debts",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-debts"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts"]
             },
             "description": "Cria uma nova dívida para um cliente sem vínculo com venda. As parcelas vencem no dia informado (chargeDay) em cada mês consecutivo."
           },
@@ -1385,13 +1147,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customer-debts/accounts-receivable?page=1&limit=10&status=PENDING&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-debts",
-                "accounts-receivable"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "accounts-receivable"],
               "query": [
                 {
                   "key": "page",
@@ -1426,12 +1183,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customer-debts?page=1&limit=10&search=",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-debts"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts"],
               "query": [
                 {
                   "key": "page",
@@ -1458,15 +1211,28 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/customer-debts/{{customer_debt_uuid}}",
-              "host": [
-                "{{base_url}}"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "{{customer_debt_uuid}}"]
+            },
+            "description": "Busca uma dívida específica pelo UUID. Retorna a dívida com histórico de pagamentos (paymentHistory)."
+          },
+          "response": []
+        },
+        {
+          "name": "Histórico de Pagamentos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customer-debts/{{customer_debt_uuid}}/payment-history",
+              "host": ["{{base_url}}"],
               "path": [
                 "customer-debts",
-                "{{customer_debt_uuid}}"
+                "{{customer_debt_uuid}}",
+                "payment-history"
               ]
             },
-            "description": "Busca uma dívida específica pelo UUID."
+            "description": "Retorna o histórico de pagamentos da dívida informada (data e valor de cada pagamento). Útil para o modal de Histórico de pagamentos."
           },
           "response": []
         },
@@ -1486,14 +1252,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-debts/{{customer_debt_uuid}}/payments",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-debts",
-                "{{customer_debt_uuid}}",
-                "payments"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "{{customer_debt_uuid}}", "payments"]
             },
             "description": "Registra um pagamento para a dívida informada. O valor pode ser total (igual ao restante) ou parcial (menor que o restante). Atualiza paidAmount e o status (PENDING, PARTIALLY_PAID, PAID)."
           },
@@ -1515,14 +1275,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-debts/installments/pay",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-debts",
-                "installments",
-                "pay"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "installments", "pay"]
             },
             "description": "Registra o pagamento de uma parcela da dívida."
           },
@@ -1544,14 +1298,8 @@
             },
             "url": {
               "raw": "{{base_url}}/customer-debts/installments/pay-batch",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "customer-debts",
-                "installments",
-                "pay-batch"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "installments", "pay-batch"]
             },
             "description": "Paga parcelas em lote. Opção 1 (quitar todas): use debtUuid com o UUID do fiado. Opção 2 (algumas): use installmentUuids com array de UUIDs das parcelas. Exemplo para algumas: {\"installmentUuids\": [\"uuid1\", \"uuid2\"]}."
           },
@@ -1570,13 +1318,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/dashboard/summary?startDate=2026-01-01&endDate=2026-01-31",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "dashboard",
-                "summary"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "summary"],
               "query": [
                 {
                   "key": "startDate",
@@ -1601,13 +1344,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/dashboard/transactions?page=1&limit=10&type=SALE_CREATED&startDate=2026-01-01&endDate=2026-01-31",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "dashboard",
-                "transactions"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "transactions"],
               "query": [
                 {
                   "key": "page",
@@ -1643,13 +1381,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/dashboard/sales?page=1&limit=10&startDate=2026-01-01&endDate=2026-01-31",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "dashboard",
-                "sales"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "sales"],
               "query": [
                 {
                   "key": "page",
@@ -1695,13 +1428,8 @@
             },
             "url": {
               "raw": "{{base_url}}/license/activate",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "license",
-                "activate"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["license", "activate"]
             },
             "description": "Ativa uma licença do sistema (requer role ADMIN)."
           },
@@ -1714,13 +1442,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/license/status",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "license",
-                "status"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["license", "status"]
             },
             "description": "Retorna o status da licença ativa. Requer role ADMIN."
           },
@@ -1742,13 +1465,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/files/list?folderPath=products",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "files",
-                "list"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["files", "list"],
               "query": [
                 {
                   "key": "folderPath",
@@ -1771,14 +1489,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/files/products/exemplo.png",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "files",
-                "products",
-                "exemplo.png"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["files", "products", "exemplo.png"]
             },
             "description": "Faz download de um arquivo. Ex: /files/products/uuid.png. Rota pública."
           },
@@ -1800,12 +1512,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/health",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["health"]
             },
             "description": "Verifica se a API está online."
           },
@@ -1821,13 +1529,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/health/ready",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "health",
-                "ready"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["health", "ready"]
             },
             "description": "Verifica prontidão (inclui checagem de banco de dados)."
           },
@@ -1843,13 +1546,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/health/live",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "health",
-                "live"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["health", "live"]
             },
             "description": "Verifica se a aplicação está viva (liveness probe)."
           },
@@ -1871,12 +1569,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                ""
-              ]
+              "host": ["{{base_url}}"],
+              "path": [""]
             },
             "description": "Endpoint raiz da API (bootstrap)."
           },
@@ -1901,18 +1595,14 @@
       "listen": "prerequest",
       "script": {
         "type": "text/javascript",
-        "exec": [
-          "// Script executado antes de cada requisição"
-        ]
+        "exec": ["// Script executado antes de cada requisição"]
       }
     },
     {
       "listen": "test",
       "script": {
         "type": "text/javascript",
-        "exec": [
-          "// Script executado após cada requisição"
-        ]
+        "exec": ["// Script executado após cada requisição"]
       }
     }
   ],

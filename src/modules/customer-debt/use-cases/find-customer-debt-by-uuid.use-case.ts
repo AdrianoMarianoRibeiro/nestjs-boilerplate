@@ -13,7 +13,10 @@ export class FindCustomerDebtByUuidUseCase {
   async execute(
     uuid: string,
     currentUser: UserEntity,
-  ): Promise<CustomerDebtEntity> {
+  ): Promise<{
+    debt: CustomerDebtEntity;
+    paymentHistory: { date: string; amount: number }[];
+  }> {
     const customerLicenseId = currentUser.customerLicenseId;
 
     if (!customerLicenseId) {
@@ -37,6 +40,12 @@ export class FindCustomerDebtByUuidUseCase {
       });
     }
 
-    return debt;
+    const paymentHistory =
+      (await this.customerDebtRepository.findPaymentHistoryByDebtUuid(
+        uuid,
+        customerLicenseId,
+      )) ?? [];
+
+    return { debt, paymentHistory };
   }
 }

@@ -15,7 +15,10 @@ export class RegisterDebtPaymentUseCase {
     debtUuid: string,
     dto: RegisterDebtPaymentDto,
     currentUser: UserEntity,
-  ): Promise<CustomerDebtEntity> {
+  ): Promise<{
+    debt: CustomerDebtEntity;
+    paymentHistory: { date: string; amount: number }[];
+  }> {
     const customerLicenseId = currentUser.customerLicenseId;
     if (!customerLicenseId) {
       throw new CustomException({
@@ -50,7 +53,13 @@ export class RegisterDebtPaymentUseCase {
         });
       }
 
-      return updatedDebt;
+      const paymentHistory =
+        (await this.customerDebtRepository.findPaymentHistoryByDebtUuid(
+          debtUuid,
+          customerLicenseId,
+        )) ?? [];
+
+      return { debt: updatedDebt, paymentHistory };
     } catch (error: any) {
       if (
         typeof error?.message === 'string' &&

@@ -14,6 +14,7 @@ import {
   ApiFindAccountsReceivable,
   ApiFindAllCustomerDebts,
   ApiFindCustomerDebtByUuid,
+  ApiFindPaymentHistory,
   ApiPayInstallment,
   ApiPayInstallmentBatch,
   ApiRegisterDebtPayment,
@@ -36,6 +37,7 @@ import { CreateCustomerDebtWithoutSaleUseCase } from './use-cases/create-custome
 import { FindAccountsReceivableUseCase } from './use-cases/find-accounts-receivable.use-case';
 import { FindAllCustomerDebtsUseCase } from './use-cases/find-all-customer-debts.use-case';
 import { FindCustomerDebtByUuidUseCase } from './use-cases/find-customer-debt-by-uuid.use-case';
+import { GetPaymentHistoryUseCase } from './use-cases/get-payment-history.use-case';
 import { PayInstallmentBatchUseCase } from './use-cases/pay-installment-batch.use-case';
 import { PayInstallmentUseCase } from './use-cases/pay-installment.use-case';
 import { RegisterDebtPaymentUseCase } from './use-cases/register-debt-payment.use-case';
@@ -49,6 +51,7 @@ export class CustomerDebtController {
     private readonly findAllCustomerDebtsUseCase: FindAllCustomerDebtsUseCase,
     private readonly findAccountsReceivableUseCase: FindAccountsReceivableUseCase,
     private readonly findCustomerDebtByUuidUseCase: FindCustomerDebtByUuidUseCase,
+    private readonly getPaymentHistoryUseCase: GetPaymentHistoryUseCase,
     private readonly payInstallmentUseCase: PayInstallmentUseCase,
     private readonly payInstallmentBatchUseCase: PayInstallmentBatchUseCase,
   ) {}
@@ -104,12 +107,9 @@ export class CustomerDebtController {
     @Body() dto: RegisterDebtPaymentDto,
     @AuthUser() currentUser: UserEntity,
   ) {
-    const debt = await this.registerDebtPaymentUseCase.execute(
-      uuid,
-      dto,
-      currentUser,
-    );
-    return CustomerDebtMapper.toResponse(debt);
+    const { debt, paymentHistory } =
+      await this.registerDebtPaymentUseCase.execute(uuid, dto, currentUser);
+    return CustomerDebtMapper.toResponse(debt, paymentHistory);
   }
 
   @ApiFindAllCustomerDebts()
@@ -141,17 +141,35 @@ export class CustomerDebtController {
     });
   }
 
+  @ApiFindPaymentHistory()
+  @Get(':uuid/payment-history')
+  async getPaymentHistory(
+    @Param('uuid') uuid: string,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const paymentHistory = await this.getPaymentHistoryUseCase.execute(
+      uuid,
+      currentUser,
+    );
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: paymentHistory,
+        _links: CustomerDebtMapper.toLinksDefault()._links,
+      },
+    });
+  }
+
   @ApiFindCustomerDebtByUuid()
   @Get(':uuid')
   async findOne(
     @Param('uuid') uuid: string,
     @AuthUser() currentUser: UserEntity,
   ) {
-    const debt = await this.findCustomerDebtByUuidUseCase.execute(
-      uuid,
-      currentUser,
-    );
-    return CustomerDebtMapper.toResponse(debt);
+    const { debt, paymentHistory } =
+      await this.findCustomerDebtByUuidUseCase.execute(uuid, currentUser);
+    return CustomerDebtMapper.toResponse(debt, paymentHistory);
   }
 
   @ApiPayInstallment()

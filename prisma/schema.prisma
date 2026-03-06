@@ -305,8 +305,23 @@ model CustomerDebt {
   customer          Customer                  @relation(fields: [customerId], references: [id])
   customerLicense   CustomerLicense           @relation(fields: [customerLicenseId], references: [id])
   installments      CustomerDebtInstallment[]
+  payments          CustomerDebtPayment[]
 
   @@map("customer_debts")
+}
+
+model CustomerDebtPayment {
+  id             BigInt       @id @default(autoincrement())
+  uuid           String       @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerDebtId BigInt       @map("customer_debt_id")
+  amount         Float
+  paidAt         DateTime     @map("paid_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+  customerDebt   CustomerDebt @relation(fields: [customerDebtId], references: [id], onDelete: Cascade)
+
+  @@map("customer_debt_payments")
 }
 
 model CustomerDebtInstallment {

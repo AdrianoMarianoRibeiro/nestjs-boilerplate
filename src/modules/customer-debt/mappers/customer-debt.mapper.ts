@@ -1,8 +1,16 @@
 import { CustomerDebtEntity } from '../entities/customer-debt.entity';
 import { HateoasUtil } from '../../../common/utils/hateoas.util';
 
+export interface PaymentHistoryItem {
+  date: string;
+  amount: number;
+}
+
 export abstract class CustomerDebtMapper {
-  static toResponse(debt: CustomerDebtEntity) {
+  static toResponse(
+    debt: CustomerDebtEntity,
+    paymentHistory?: PaymentHistoryItem[],
+  ) {
     const { id, saleId, customerId, customerLicenseId, ...debtResponse } = debt;
     void id;
     void saleId;
@@ -40,6 +48,10 @@ export abstract class CustomerDebtMapper {
         method: 'POST',
         href: '/customer-debts/installments/pay',
       });
+    }
+
+    if (paymentHistory !== undefined) {
+      (debtResponse as Record<string, unknown>).paymentHistory = paymentHistory;
     }
 
     return HateoasUtil.format(debtResponse, links);
