@@ -20,6 +20,7 @@ export interface ILoginResult {
     users: boolean;
     reports: boolean;
     box: boolean;
+    accountsReceivable: boolean;
     license: boolean;
     settings: boolean;
   };

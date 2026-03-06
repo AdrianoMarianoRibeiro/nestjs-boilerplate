@@ -114,6 +114,7 @@ export class LoginUseCase {
         users: isAdmin,
         reports: isAdmin,
         box: isCashier,
+        accountsReceivable: isCashier,
         license: isAdmin,
         settings: isAdmin,
       },
