@@ -19,6 +19,7 @@ export const envSchema = z.object({
   POSTMARK_API_KEY: z.string(),
   POSTMARK_FROM_EMAIL: z.string(),
   POSTMARK_FROM_NAME: z.string(),
+  CORS_ORIGIN: z.string().default("*"),
 });
 
 export type Env = z.infer<typeof envSchema>;

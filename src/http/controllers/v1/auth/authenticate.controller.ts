@@ -1,4 +1,5 @@
 import { Body, Controller, Post, Res, UsePipes } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import type { FastifyReply } from "fastify";
 import {
   type AuthenticateBodySchema,
@@ -22,6 +23,7 @@ export class AuthenticateController {
 
   @Post()
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @UsePipes(authenticateValidationPipe)
   @AuthenticateDocs()
   async handle(

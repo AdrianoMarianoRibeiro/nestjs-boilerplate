@@ -37,8 +37,14 @@ async function bootstrap() {
 
   registerFastifyHooks(app);
 
+  const configService = app.get(EnvService);
+  const port = configService.get("APP_PORT");
+  const corsOrigin = configService.get("CORS_ORIGIN");
+
   app.enableCors({
-    origin: "*",
+    origin:
+      corsOrigin === "*" ? "*" : corsOrigin.split(",").map((o) => o.trim()),
+    credentials: corsOrigin !== "*",
   });
 
   const swaggerConfig = new DocumentBuilder()
@@ -50,9 +56,6 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup("api/docs", app, document);
-
-  const configService = app.get(EnvService);
-  const port = configService.get("APP_PORT");
 
   await app.listen(port, "0.0.0.0");
 

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
-import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
+import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
 import { EnvModule } from "@/common/env/env.module";
 import { HttpModule } from "@/http/http.module";
 import { AuthModule } from "@/common/auth/auth.module";
@@ -12,6 +13,12 @@ import { HttpExceptionFilter } from "@/http/filters/http-exception.filter";
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 60,
+      },
+    ]),
     EnvModule,
     AuthModule,
     HttpModule,
@@ -21,6 +28,7 @@ import { HttpExceptionFilter } from "@/http/filters/http-exception.filter";
     EventsModule,
   ],
   providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],

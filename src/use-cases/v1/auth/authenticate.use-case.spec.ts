@@ -5,7 +5,7 @@ import { FakeEncrypter } from "test/cryptography/fake-encrypter";
 import { FakeHasher } from "test/cryptography/fake-hasher";
 import { AuthenticateUseCase } from "./authenticate.use-case";
 import { makeFakeEnvService } from "test/env/fake-env.service";
-import { makeUser } from "test/factories/make-user.factiory";
+import { makeUser } from "test/factories/make-user.factory";
 import { EnvService } from "@/common/env/env.service";
 
 describe("AuthenticateUseCase", () => {

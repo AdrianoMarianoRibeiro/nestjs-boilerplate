@@ -69,4 +69,8 @@ export class RedisService implements OnModuleDestroy {
     const keys = await this.keys(pattern);
     if (keys.length) await this.redis.del(...keys);
   }
+
+  async ping(): Promise<string> {
+    return this.redis.ping();
+  }
 }
