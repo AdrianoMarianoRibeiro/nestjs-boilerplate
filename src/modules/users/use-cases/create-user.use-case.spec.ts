@@ -3,14 +3,30 @@ import { HttpStatus } from '@nestjs/common';
 import { CreateUserUseCase } from './create-user.use-case';
 import { UserRepository } from '../repositories/user.repository';
 import { BcryptService } from '../../auth/service/bcrypt.service';
+import { CustomerLicenseRepository } from '../../customer-license/repositories/customer-license.repository';
 import { CreateUserDto, UserRole } from '../dto/create-user.dto';
 import { UserEntity } from '../entities/user.entity';
 import { CustomException } from '../../../common/exceptions/custom.exception';
+import { CustomerLicenseEntity } from '../../customer-license/entities/customer-license.entity';
+
+const MOCK_LICENSE_UUID = '123e4567-e89b-12d3-a456-426614174002';
+const MOCK_LICENSE_ID = BigInt(1);
 
 describe('CreateUserUseCase', () => {
   let useCase: CreateUserUseCase;
   let userRepository: jest.Mocked<UserRepository>;
   let bcryptService: jest.Mocked<BcryptService>;
+  let customerLicenseRepository: jest.Mocked<CustomerLicenseRepository>;
+
+  const mockLicenseEntity = new CustomerLicenseEntity({
+    id: MOCK_LICENSE_ID,
+    uuid: MOCK_LICENSE_UUID,
+    name: 'Licença Teste',
+    document: '00.000.000/0001-00',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    deletedAt: null,
+  });
 
   const mockUserEntity = new UserEntity({
     id: BigInt(1),
@@ -50,6 +66,10 @@ describe('CreateUserUseCase', () => {
       hash: jest.fn(),
     };
 
+    const mockCustomerLicenseRepository = {
+      findManyByUserUuid: jest.fn().mockResolvedValue([mockLicenseEntity]),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CreateUserUseCase,
@@ -61,12 +81,17 @@ describe('CreateUserUseCase', () => {
           provide: BcryptService,
           useValue: mockBcryptService,
         },
+        {
+          provide: CustomerLicenseRepository,
+          useValue: mockCustomerLicenseRepository,
+        },
       ],
     }).compile();
 
     useCase = module.get<CreateUserUseCase>(CreateUserUseCase);
     userRepository = module.get(UserRepository);
     bcryptService = module.get(BcryptService);
+    customerLicenseRepository = module.get(CustomerLicenseRepository);
   });
 
   afterEach(() => {
@@ -75,22 +100,23 @@ describe('CreateUserUseCase', () => {
 
   describe('execute', () => {
     it('deve criar um novo usuário com sucesso', async () => {
-      // Arrange
       const createUserDto: CreateUserDto = {
         name: 'João Silva',
         login: 'joao.silva',
         password: 'password123',
         role: UserRole.OPERATOR,
+        customerLicenseUuids: [MOCK_LICENSE_UUID],
       };
 
       userRepository.findByLogin.mockResolvedValue(null);
       bcryptService.hash.mockResolvedValue('hashedPassword');
       userRepository.create.mockResolvedValue(mockUserEntity);
 
-      // Act
       const result = await useCase.execute(createUserDto, mockCurrentUser);
 
-      // Assert
+      expect(customerLicenseRepository.findManyByUserUuid).toHaveBeenCalledWith(
+        mockCurrentUser.uuid,
+      );
       expect(userRepository.findByLogin).toHaveBeenCalledWith(
         createUserDto.login,
       );
@@ -98,47 +124,41 @@ describe('CreateUserUseCase', () => {
       expect(userRepository.create).toHaveBeenCalledWith({
         ...createUserDto,
         password: 'hashedPassword',
-        customerLicenseId: mockCurrentUser.customerLicenseId,
+        customerLicenseIds: [MOCK_LICENSE_ID],
       });
       expect(result).toEqual(mockUserEntity);
     });
 
-    it('deve criar um novo usuário sem currentUser (customerLicenseId undefined)', async () => {
-      // Arrange
+    it('deve lançar quando o usuário não tem licenças', async () => {
       const createUserDto: CreateUserDto = {
         name: 'João Silva',
         login: 'joao.silva',
         password: 'password123',
         role: UserRole.ADMIN,
+        customerLicenseUuids: [MOCK_LICENSE_UUID],
       };
 
+      customerLicenseRepository.findManyByUserUuid.mockResolvedValue([]);
       userRepository.findByLogin.mockResolvedValue(null);
-      bcryptService.hash.mockResolvedValue('hashedPassword');
-      userRepository.create.mockResolvedValue(mockUserEntity);
 
-      // Act
-      const result = await useCase.execute(createUserDto);
-
-      // Assert
-      expect(userRepository.findByLogin).toHaveBeenCalledWith(
-        createUserDto.login,
-      );
-      expect(bcryptService.hash).toHaveBeenCalledWith(createUserDto.password);
-      expect(userRepository.create).toHaveBeenCalledWith({
-        ...createUserDto,
-        password: 'hashedPassword',
-        customerLicenseId: undefined,
+      await expect(
+        useCase.execute(createUserDto, mockCurrentUser),
+      ).rejects.toMatchObject({
+        message: 'Atenção!',
+        statusCode: HttpStatus.FORBIDDEN,
+        data: 'Usuário não está associado a nenhuma licença de cliente',
       });
-      expect(result).toEqual(mockUserEntity);
+
+      expect(userRepository.create).not.toHaveBeenCalled();
     });
 
     it('deve lançar CustomException quando o login já existe', async () => {
-      // Arrange
       const createUserDto: CreateUserDto = {
         name: 'João Silva',
         login: 'joao.silva',
         password: 'password123',
         role: UserRole.OPERATOR,
+        customerLicenseUuids: [MOCK_LICENSE_UUID],
       };
 
       userRepository.findByLogin.mockResolvedValue(mockUserEntity);
@@ -164,12 +184,12 @@ describe('CreateUserUseCase', () => {
     });
 
     it('deve propagar erros do repository', async () => {
-      // Arrange
       const createUserDto: CreateUserDto = {
         name: 'João Silva',
         login: 'joao.silva',
         password: 'password123',
         role: UserRole.OPERATOR,
+        customerLicenseUuids: [MOCK_LICENSE_UUID],
       };
 
       const error = new Error('Database error');
@@ -184,12 +204,12 @@ describe('CreateUserUseCase', () => {
     });
 
     it('deve propagar erros do bcrypt service', async () => {
-      // Arrange
       const createUserDto: CreateUserDto = {
         name: 'João Silva',
         login: 'joao.silva',
         password: 'password123',
         role: UserRole.OPERATOR,
+        customerLicenseUuids: [MOCK_LICENSE_UUID],
       };
 
       const error = new Error('Hashing error');

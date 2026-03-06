@@ -13,6 +13,7 @@ import {
   ApiCreateCustomerLicense,
   ApiDeleteCustomerLicense,
   ApiFindCustomerLicenseByUuid,
+  ApiFindMyLicenses,
   ApiUpdateCustomerLicense,
 } from '../../common/decorators/docs/swagger/customer-license.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -21,9 +22,11 @@ import { UserEntity } from '../users/entities/user.entity';
 import { CreateCustomerLicenseDto } from './dto/create-customer-license.dto';
 import { UpdateCustomerLicenseDto } from './dto/update-customer-license.dto';
 import { CustomerLicenseMapper } from './mappers/customer-license.mapper';
+import { ResponseApiMapper } from '../../common/mappers';
 import { CreateCustomerLicenseUseCase } from './use-cases/create-customer-license.use-case';
 import { DeleteCustomerLicenseUseCase } from './use-cases/delete-customer-license.use-case';
 import { FindCustomerLicenseByUuidUseCase } from './use-cases/find-customer-license-by-uuid.use-case';
+import { FindMyLicensesUseCase } from './use-cases/find-my-licenses.use-case';
 import { UpdateCustomerLicenseUseCase } from './use-cases/update-customer-license.use-case';
 
 @Roles('ADMIN')
@@ -32,9 +35,26 @@ export class CustomerLicenseController {
   constructor(
     private readonly createCustomerLicenseUseCase: CreateCustomerLicenseUseCase,
     private readonly findCustomerLicenseByUuidUseCase: FindCustomerLicenseByUuidUseCase,
+    private readonly findMyLicensesUseCase: FindMyLicensesUseCase,
     private readonly updateCustomerLicenseUseCase: UpdateCustomerLicenseUseCase,
     private readonly deleteCustomerLicenseUseCase: DeleteCustomerLicenseUseCase,
   ) {}
+
+  @ApiFindMyLicenses()
+  @Get('me')
+  async findMyLicenses(@AuthUser() currentUser: UserEntity) {
+    const licenses = await this.findMyLicensesUseCase.execute(currentUser);
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: licenses.map((license) =>
+          CustomerLicenseMapper.toResponse(license),
+        ),
+        _links: CustomerLicenseMapper.toLinksDefault()._links,
+      },
+    });
+  }
 
   @ApiCreateCustomerLicense()
   @Post()

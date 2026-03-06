@@ -216,6 +216,53 @@ export function ApiUpdateCustomerLicense() {
   );
 }
 
+export function ApiFindMyLicenses() {
+  return applyDecorators(
+    ApiTags('CustomerLicense'),
+    ApiBearerAuth('bearer'),
+    ApiBearerAuth(),
+    ApiOperation({
+      summary: 'Listar minhas licenças de cliente',
+      description:
+        'Retorna as licenças de cliente às quais o usuário autenticado está vinculado. Útil para preencher o dropdown ao cadastrar um novo usuário (escolher em quais licenças incluí-lo).',
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: '## Lista de licenças do usuário.',
+      examples: {
+        body: {
+          summary: 'Licenças retornadas',
+          value: {
+            statusCode: HttpStatus.OK,
+            message: 'Operação realizada com sucesso!',
+            data: {
+              items: [
+                {
+                  uuid: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
+                  name: 'Empresa XYZ Ltda',
+                  document: '12.345.678/0001-90',
+                  createdAt: '2025-01-20T18:40:46.000Z',
+                  updatedAt: '2025-01-20T18:40:46.000Z',
+                  deletedAt: null,
+                },
+              ],
+              _links: {},
+            },
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: '## Token de autenticação inválido ou expirado.',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: '## Usuário sem permissão.',
+    }),
+  );
+}
+
 export function ApiFindCustomerLicenseByUuid() {
   return applyDecorators(
     ApiTags('CustomerLicense'),

@@ -29,15 +29,24 @@ export class CustomerLicenseRepository {
     return customerLicense ? new CustomerLicenseEntity(customerLicense) : null;
   }
 
+  /** Retorna a primeira licença do usuário (compatibilidade) */
   async findByUserUuid(
     userUuid: string,
   ): Promise<CustomerLicenseEntity | null> {
-    const customerLicense = await this.prisma.customerLicense.findFirst({
+    const first = await this.findManyByUserUuid(userUuid);
+    return first.length > 0 ? first[0] : null;
+  }
+
+  /** Retorna todas as licenças do usuário (N licenças) */
+  async findManyByUserUuid(userUuid: string): Promise<CustomerLicenseEntity[]> {
+    const customerLicenses = await this.prisma.customerLicense.findMany({
       where: {
-        users: {
+        userCustomerLicenses: {
           some: {
-            uuid: userUuid,
-            deletedAt: null,
+            user: {
+              uuid: userUuid,
+              deletedAt: null,
+            },
           },
         },
         deletedAt: null,
@@ -49,7 +58,7 @@ export class CustomerLicenseRepository {
         },
       },
     });
-    return customerLicense ? new CustomerLicenseEntity(customerLicense) : null;
+    return customerLicenses.map((cl) => new CustomerLicenseEntity(cl));
   }
 
   async update(

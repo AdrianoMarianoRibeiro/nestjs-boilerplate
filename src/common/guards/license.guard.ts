@@ -40,11 +40,12 @@ export class LicenseGuard implements CanActivate {
 
     if (!request.user) return true;
 
-    const customerLicense = await this.customerLicenseRepository.findByUserUuid(
-      request.user.uuid,
-    );
+    const customerLicenses =
+      await this.customerLicenseRepository.findManyByUserUuid(
+        request.user.uuid,
+      );
 
-    if (!customerLicense) {
+    if (customerLicenses.length === 0) {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.FORBIDDEN,
@@ -52,7 +53,10 @@ export class LicenseGuard implements CanActivate {
       });
     }
 
-    if (!customerLicense.hasValidLicense) {
+    const hasAtLeastOneValid = customerLicenses.some(
+      (license) => license.hasValidLicense,
+    );
+    if (!hasAtLeastOneValid) {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.FORBIDDEN,

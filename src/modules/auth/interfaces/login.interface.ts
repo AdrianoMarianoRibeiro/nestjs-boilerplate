@@ -9,7 +9,6 @@ export interface ILoginResult {
   user: {
     id: string;
     name: string;
-    expiresAt: Date | null;
   };
   menu: {
     dashboard: boolean;
@@ -24,6 +23,11 @@ export interface ILoginResult {
     license: boolean;
     settings: boolean;
   };
+  licenses: {
+    id: string;
+    name: string;
+    expiresAt: Date | null;
+  }[];
   cashier: ILoginCashierResult | null;
   accessToken: string;
   refreshToken: string;

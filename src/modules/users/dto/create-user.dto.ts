@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, MinLength } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsUUID,
+  MinLength,
+} from 'class-validator';
 
 export enum UserRole {
   ADMIN = 'ADMIN',
@@ -49,4 +56,21 @@ export class CreateUserDto {
     message: 'O tipo de usuário deve ser ADMIN ou OPERATOR',
   })
   role: UserRole;
+
+  @ApiProperty({
+    description:
+      'UUIDs das licenças de cliente em que o usuário será incluído (ao menos uma)',
+    example: ['01234567-89ab-7def-0123-456789abcdef'],
+    type: [String],
+    nullable: false,
+  })
+  @IsArray({ message: 'Informe ao menos uma licença' })
+  @ArrayMinSize(1, {
+    message: 'O usuário deve ser vinculado a ao menos uma licença',
+  })
+  @IsUUID('all', {
+    each: true,
+    message: 'Cada licença deve ser um UUID válido',
+  })
+  customerLicenseUuids: string[];
 }

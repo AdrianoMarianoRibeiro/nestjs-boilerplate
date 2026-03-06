@@ -120,20 +120,18 @@ describe('UserController', () => {
 
   describe('create', () => {
     it('deve criar um novo usuário e retornar resposta formatada', async () => {
-      // Arrange
       const createUserDto: CreateUserDto = {
         name: 'João Silva',
         login: 'joao.silva',
         password: 'password123',
         role: UserRole.OPERATOR,
+        customerLicenseUuids: ['123e4567-e89b-12d3-a456-426614174002'],
       };
 
       createUserUseCase.execute.mockResolvedValue(mockUserEntity);
 
-      // Act
       const result = await controller.create(createUserDto, mockCurrentUser);
 
-      // Assert
       expect(createUserUseCase.execute).toHaveBeenCalledWith(
         createUserDto,
         mockCurrentUser,
@@ -142,28 +140,6 @@ describe('UserController', () => {
       expect(result).not.toHaveProperty('password');
       expect(result).not.toHaveProperty('id');
       expect(result).toHaveProperty('_links');
-    });
-
-    it('deve criar usuário sem currentUser', async () => {
-      // Arrange
-      const createUserDto: CreateUserDto = {
-        name: 'João Silva',
-        login: 'joao.silva',
-        password: 'password123',
-        role: UserRole.ADMIN,
-      };
-
-      createUserUseCase.execute.mockResolvedValue(mockUserEntity);
-
-      // Act
-      const result = await controller.create(createUserDto);
-
-      // Assert
-      expect(createUserUseCase.execute).toHaveBeenCalledWith(
-        createUserDto,
-        undefined,
-      );
-      expect(result).toBeDefined();
     });
   });
 

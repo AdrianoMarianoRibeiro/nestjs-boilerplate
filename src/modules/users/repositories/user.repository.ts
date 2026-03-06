@@ -5,8 +5,41 @@ import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserEntity } from '../entities/user.entity';
 import { CustomException } from '../../../common/exceptions/custom.exception';
 
+const userIncludeBase = {
+  roles: { include: { role: true } },
+} as const;
+
+const userIncludeWithLicenses = {
+  ...userIncludeBase,
+  userCustomerLicenses: {
+    include: {
+      customerLicense: {
+        include: {
+          licenses: {
+            where: { deletedAt: null },
+            orderBy: { createdAt: 'desc' as const },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+/** Filtro: usuário compartilha ao menos uma licença com o current user */
+function whereSharedLicenses(currentUser: UserEntity): {
+  userCustomerLicenses?: { some: { customerLicenseId: { in: bigint[] } } };
+} {
+  const ids = currentUser.customerLicenseIds;
+  if (ids.length === 0) return {};
+  return {
+    userCustomerLicenses: {
+      some: { customerLicenseId: { in: ids } },
+    },
+  };
+}
+
 interface CreateUserData extends CreateUserDto {
-  customerLicenseId?: bigint | null;
+  customerLicenseIds: bigint[];
 }
 
 @Injectable()
@@ -14,7 +47,7 @@ export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CreateUserData): Promise<UserEntity> {
-    const { role, ...userData } = data;
+    const { role, customerLicenseIds, ...userData } = data;
     const user = await this.prisma.user.create({
       data: {
         ...userData,
@@ -25,14 +58,13 @@ export class UserRepository {
             },
           },
         },
-      },
-      include: {
-        roles: {
-          include: {
-            role: true,
-          },
+        userCustomerLicenses: {
+          create: customerLicenseIds.map((customerLicenseId) => ({
+            customerLicenseId,
+          })),
         },
       },
+      include: userIncludeWithLicenses,
     });
     return new UserEntity(user as unknown as UserEntity);
   }
@@ -58,42 +90,26 @@ export class UserRepository {
     search?: string,
   ): Promise<{ users: UserEntity[]; total: number }> {
     const skip = (page - 1) * limit;
+    const where = {
+      deletedAt: null,
+      ...whereSharedLicenses(currentUser),
+      OR: search
+        ? [
+            { name: { contains: search, mode: 'insensitive' as const } },
+            { login: { contains: search, mode: 'insensitive' as const } },
+          ]
+        : undefined,
+    };
 
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
-        where: {
-          deletedAt: null,
-          customerLicenseId: currentUser.customerLicenseId,
-          OR: search
-            ? [
-                { name: { contains: search, mode: 'insensitive' } },
-                { login: { contains: search, mode: 'insensitive' } },
-              ]
-            : undefined,
-        },
+        where,
         skip,
         take: limit,
-        include: {
-          roles: {
-            include: {
-              role: true,
-            },
-          },
-        },
+        include: userIncludeBase,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.user.count({
-        where: {
-          deletedAt: null,
-          customerLicenseId: currentUser.customerLicenseId,
-          OR: search
-            ? [
-                { name: { contains: search, mode: 'insensitive' } },
-                { login: { contains: search, mode: 'insensitive' } },
-              ]
-            : undefined,
-        },
-      }),
+      this.prisma.user.count({ where }),
     ]);
 
     return {
@@ -128,11 +144,11 @@ export class UserRepository {
     uuid: string,
     currentUser?: UserEntity,
   ): Promise<UserEntity | null> {
-    const where: any = { uuid, deletedAt: null };
-
-    if (currentUser?.customerLicenseId) {
-      where.customerLicenseId = currentUser.customerLicenseId;
-    }
+    const where = {
+      uuid,
+      deletedAt: null,
+      ...(currentUser && whereSharedLicenses(currentUser)),
+    };
 
     const user = await this.prisma.user.findFirst({
       where,
@@ -142,9 +158,7 @@ export class UserRepository {
             role: {
               include: {
                 permissions: {
-                  include: {
-                    permission: true,
-                  },
+                  include: { permission: true },
                 },
               },
             },
@@ -163,20 +177,20 @@ export class UserRepository {
           include: {
             role: {
               include: {
-                permissions: {
-                  include: {
-                    permission: true,
-                  },
-                },
+                permissions: { include: { permission: true } },
               },
             },
           },
         },
-        customerLicense: {
+        userCustomerLicenses: {
           include: {
-            licenses: {
-              where: { deletedAt: null },
-              orderBy: { createdAt: 'desc' },
+            customerLicense: {
+              include: {
+                licenses: {
+                  where: { deletedAt: null },
+                  orderBy: { createdAt: 'desc' },
+                },
+              },
             },
           },
         },
@@ -193,16 +207,23 @@ export class UserRepository {
           include: {
             role: {
               include: {
-                permissions: {
-                  include: {
-                    permission: true,
-                  },
+                permissions: { include: { permission: true } },
+              },
+            },
+          },
+        },
+        userCustomerLicenses: {
+          include: {
+            customerLicense: {
+              include: {
+                licenses: {
+                  where: { deletedAt: null },
+                  orderBy: { createdAt: 'desc' },
                 },
               },
             },
           },
         },
-        customerLicense: true, // Incluir customerLicense para obter o UUID
       },
     });
     return user ? new UserEntity(user as unknown as UserEntity) : null;
@@ -213,14 +234,13 @@ export class UserRepository {
     data: UpdateUserDto,
     currentUser?: UserEntity,
   ): Promise<UserEntity> {
-    const where: any = { uuid, deletedAt: null };
+    const where = {
+      uuid,
+      deletedAt: null,
+      ...(currentUser && whereSharedLicenses(currentUser)),
+    };
 
-    if (currentUser?.customerLicenseId) {
-      where.customerLicenseId = currentUser.customerLicenseId;
-    }
-
-    // Verify existence if filtering by customerLicenseId
-    if (currentUser?.customerLicenseId) {
+    if (currentUser) {
       const exists = await this.prisma.user.findFirst({ where });
       if (!exists) {
         throw new CustomException({
@@ -231,7 +251,6 @@ export class UserRepository {
       }
     }
 
-    // Separar o campo role dos demais dados
     const { role, ...userData } = data;
 
     // Construir o objeto de atualização
@@ -277,13 +296,13 @@ export class UserRepository {
   }
 
   async delete(uuid: string, currentUser?: UserEntity): Promise<boolean> {
-    const where: any = { uuid, deletedAt: null };
+    const where = {
+      uuid,
+      deletedAt: null,
+      ...(currentUser && whereSharedLicenses(currentUser)),
+    };
 
-    if (currentUser?.customerLicenseId) {
-      where.customerLicenseId = currentUser.customerLicenseId;
-    }
-
-    if (currentUser?.customerLicenseId) {
+    if (currentUser) {
       const exists = await this.prisma.user.findFirst({ where });
       if (!exists) {
         throw new CustomException({

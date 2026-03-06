@@ -52,7 +52,8 @@ export class NormalizeEmptyStringsPipe implements PipeTransform {
       normalizedKey.includes('documento') ||
       normalizedKey.includes('cep') ||
       normalizedKey.includes('zipcode') ||
-      normalizedKey.includes('postalcode')
+      normalizedKey.includes('postalcode') ||
+      normalizedKey.includes('whatsapp')
     );
   }
 }

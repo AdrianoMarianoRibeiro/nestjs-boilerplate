@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { CustomException } from '../../../common/exceptions/custom.exception';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { LicenseEntity } from '../entities/license.entity';
-import { CustomException } from '../../../common/exceptions/custom.exception';
 
 @Injectable()
 export class LicenseRepository {
@@ -61,10 +61,12 @@ export class LicenseRepository {
     const license = await this.prisma.license.findFirst({
       where: {
         customerLicense: {
-          users: {
+          userCustomerLicenses: {
             some: {
-              uuid: userUuid,
-              deletedAt: null,
+              user: {
+                uuid: userUuid,
+                deletedAt: null,
+              },
             },
           },
           deletedAt: null,
@@ -76,5 +78,28 @@ export class LicenseRepository {
       include: { customerLicense: true },
     });
     return license ? new LicenseEntity(license) : null;
+  }
+
+  async getLicensesByUserUuid(userUuid: string): Promise<LicenseEntity[]> {
+    const licenses = await this.prisma.license.findMany({
+      where: {
+        customerLicense: {
+          userCustomerLicenses: {
+            some: {
+              user: {
+                uuid: userUuid,
+                deletedAt: null,
+              },
+            },
+          },
+          deletedAt: null,
+        },
+        expiresAt: { gt: new Date() },
+        deletedAt: null,
+      },
+      orderBy: { expiresAt: 'desc' },
+      include: { customerLicense: true },
+    });
+    return licenses.map((license) => new LicenseEntity(license));
   }
 }

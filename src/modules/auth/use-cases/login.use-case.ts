@@ -18,9 +18,11 @@ export class LoginUseCase {
   ) {}
 
   async execute(user: UserEntity): Promise<ILoginResult> {
-    const license = await this.licenseRepository.findValidByUserUuid(user.uuid);
+    const licenses = await this.licenseRepository.getLicensesByUserUuid(
+      user.uuid,
+    );
 
-    if (!license) {
+    if (licenses.length === 0) {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.FORBIDDEN,
@@ -56,11 +58,51 @@ export class LoginUseCase {
         }
       : null;
 
+    // Agrupar licenças por CustomerLicense para retornar uma entrada por cliente
+    const licenseByCustomer = new Map<
+      string,
+      { id: string; name: string; expiresAt: Date | null }
+    >();
+
+    for (const license of licenses as any[]) {
+      const customerLicense = license.customerLicense as {
+        uuid: string;
+        name: string;
+      } | null;
+      if (!customerLicense) {
+        continue;
+      }
+
+      const key = customerLicense.uuid;
+      const current = licenseByCustomer.get(key);
+      const expiresAt: Date | null = license.expiresAt ?? null;
+
+      if (
+        !current ||
+        (expiresAt &&
+          (!current.expiresAt ||
+            expiresAt.getTime() > current.expiresAt.getTime()))
+      ) {
+        licenseByCustomer.set(key, {
+          id: customerLicense.uuid,
+          name: customerLicense.name,
+          expiresAt,
+        });
+      }
+    }
+
+    const [accessToken, refreshToken] = await Promise.all([
+      this.jwtService.signAsync(payload),
+      this.jwtService.signAsync(payload, {
+        expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
+          '30d') as any,
+      }),
+    ]);
+
     return {
       user: {
         id: user.uuid,
         name: user.name,
-        expiresAt: license?.expiresAt ?? null,
       },
       menu: {
         dashboard: isAdmin,
@@ -75,12 +117,10 @@ export class LoginUseCase {
         license: isAdmin,
         settings: isAdmin,
       },
+      licenses: Array.from(licenseByCustomer.values()),
       cashier,
-      accessToken: await this.jwtService.signAsync(payload),
-      refreshToken: await this.jwtService.signAsync(payload, {
-        expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ||
-          '30d') as any,
-      }),
+      accessToken,
+      refreshToken,
     };
   }
 }
