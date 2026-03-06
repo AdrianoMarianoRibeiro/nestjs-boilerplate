@@ -951,6 +951,58 @@
       "description": "Gerenciamento de dívidas a prazo (fiado) - requer role ADMIN ou OPERATOR.",
       "item": [
         {
+          "name": "Criar Dívida (Sem Venda)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerUuid\": \"{{customer_uuid}}\",\n  \"description\": \"Compra no fiado\",\n  \"totalAmount\": 500,\n  \"installmentsCount\": 3,\n  \"chargeDay\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customer-debts",
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts"]
+            },
+            "description": "Cria uma nova dívida para um cliente sem vínculo com venda. As parcelas vencem no dia informado (chargeDay) em cada mês consecutivo."
+          }
+        },
+        {
+          "name": "Listar Contas a Receber (Paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customer-debts/accounts-receivable?page=1&limit=10&status=PENDING&search=",
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "accounts-receivable"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número da página"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Quantidade de itens por página"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Filtro de status: PENDING, PARTIALLY_PAID ou PAID. Se vazio, retorna todos."
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Termo de busca por nome do cliente, UUID ou status"
+                }
+              ]
+            },
+            "description": "Lista dívidas para o painel de Contas a Receber, priorizando status PENDING e PARTIALLY_PAID em relação às dívidas já pagas."
+          }
+        },
+        {
           "name": "Listar Dívidas (Paginado)",
           "request": {
             "method": "GET",

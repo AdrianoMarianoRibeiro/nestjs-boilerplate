@@ -5,7 +5,8 @@ import { CustomerDebtInstallmentEntity } from '../entities/customer-debt-install
 import { CustomerDebtEntity } from '../entities/customer-debt.entity';
 
 interface CreateCustomerDebtData {
-  saleId: bigint;
+  saleId?: bigint | null;
+  description?: string | null;
   customerId: bigint;
   customerLicenseId: bigint;
   totalAmount: number;
@@ -22,24 +23,27 @@ export class CustomerDebtRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CreateCustomerDebtData): Promise<CustomerDebtEntity> {
-    const debt = await this.prisma.customerDebt.create({
-      data: {
-        saleId: data.saleId,
-        customerId: data.customerId,
-        customerLicenseId: data.customerLicenseId,
-        totalAmount: data.totalAmount,
-        paidAmount: 0,
-        installmentsCount: data.installmentsCount,
-        status: 'PENDING',
-        installments: {
-          create: data.installments.map((installment) => ({
-            installmentNumber: installment.installmentNumber,
-            amount: installment.amount,
-            dueDate: installment.dueDate,
-            status: 'PENDING',
-          })),
-        },
+    const createData: Record<string, unknown> = {
+      customerId: data.customerId,
+      customerLicenseId: data.customerLicenseId,
+      totalAmount: data.totalAmount,
+      paidAmount: 0,
+      installmentsCount: data.installmentsCount,
+      status: 'PENDING',
+      installments: {
+        create: data.installments.map((installment) => ({
+          installmentNumber: installment.installmentNumber,
+          amount: installment.amount,
+          dueDate: installment.dueDate,
+          status: 'PENDING',
+        })),
       },
+    };
+    if (data.saleId != null) createData.saleId = data.saleId;
+    if (data.description != null) createData.description = data.description;
+
+    const debt = await this.prisma.customerDebt.create({
+      data: createData as any,
       include: {
         installments: { where: { deletedAt: null } },
         customer: true,
@@ -72,6 +76,42 @@ export class CustomerDebtRepository {
       where: whereClause,
       skip,
       take,
+      include: {
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
+        customer: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return debts.map((debt) => this.mapToEntity(debt));
+  }
+
+  /**
+   * Retorna todas as dívidas de um license (sem paginação) para cenários de
+   * listagens customizadas, como o painel de Contas a Receber.
+   */
+  async findAllByCustomerLicense(
+    customerLicenseId: bigint,
+    search?: string,
+  ): Promise<CustomerDebtEntity[]> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { uuid: { contains: search, mode: 'insensitive' } },
+        { status: { contains: search, mode: 'insensitive' } },
+        { customer: { name: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    const debts = await this.prisma.customerDebt.findMany({
+      where: whereClause,
       include: {
         installments: {
           where: { deletedAt: null },

@@ -290,7 +290,8 @@ model CustomerLicense {
 model CustomerDebt {
   id                BigInt                    @id @default(autoincrement())
   uuid              String                    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  saleId            BigInt                    @unique @map("sale_id")
+  saleId            BigInt?                   @unique @map("sale_id")
+  description       String?                   @db.VarChar(512)
   customerId        BigInt                    @map("customer_id")
   customerLicenseId BigInt                    @map("customer_license_id")
   totalAmount       Float                     @map("total_amount")
@@ -300,7 +301,7 @@ model CustomerDebt {
   createdAt         DateTime                  @default(now()) @map("created_at")
   updatedAt         DateTime                  @updatedAt @map("updated_at")
   deletedAt         DateTime?                 @map("deleted_at")
-  sale              Sale                      @relation(fields: [saleId], references: [id])
+  sale              Sale?                     @relation(fields: [saleId], references: [id])
   customer          Customer                  @relation(fields: [customerId], references: [id])
   customerLicense   CustomerLicense           @relation(fields: [customerLicenseId], references: [id])
   installments      CustomerDebtInstallment[]

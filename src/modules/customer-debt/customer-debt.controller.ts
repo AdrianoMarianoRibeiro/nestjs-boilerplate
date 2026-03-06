@@ -2,14 +2,17 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   HttpStatus,
   Param,
   Post,
   Query,
 } from '@nestjs/common';
 import {
+  ApiCreateCustomerDebtWithoutSale,
   ApiFindAllCustomerDebts,
   ApiFindCustomerDebtByUuid,
+  ApiFindAccountsReceivable,
   ApiPayInstallment,
   ApiPayInstallmentBatch,
 } from '../../common/decorators/docs/swagger/customer-debt.decorator';
@@ -20,11 +23,15 @@ import { IResponse } from '../../common/interfaces/response.interface';
 import { PaginationMapper } from '../../common/mappers/pagination.mapper';
 import { ResponseApiMapper } from '../../common/mappers/response-api.mapper';
 import { UserEntity } from '../users/entities/user.entity';
+import { CreateCustomerDebtWithoutSaleDto } from './dto/create-customer-debt-without-sale.dto';
 import { PayInstallmentBatchDto } from './dto/pay-installment-batch.dto';
 import { PayInstallmentDto } from './dto/pay-installment.dto';
+import { AccountsReceivableQueryDto } from './dto/accounts-receivable-query.dto';
 import { CustomerDebtEntity } from './entities/customer-debt.entity';
 import { CustomerDebtMapper } from './mappers/customer-debt.mapper';
+import { CreateCustomerDebtWithoutSaleUseCase } from './use-cases/create-customer-debt-without-sale.use-case';
 import { FindAllCustomerDebtsUseCase } from './use-cases/find-all-customer-debts.use-case';
+import { FindAccountsReceivableUseCase } from './use-cases/find-accounts-receivable.use-case';
 import { FindCustomerDebtByUuidUseCase } from './use-cases/find-customer-debt-by-uuid.use-case';
 import { PayInstallmentBatchUseCase } from './use-cases/pay-installment-batch.use-case';
 import { PayInstallmentUseCase } from './use-cases/pay-installment.use-case';
@@ -33,11 +40,56 @@ import { PayInstallmentUseCase } from './use-cases/pay-installment.use-case';
 @Controller('customer-debts')
 export class CustomerDebtController {
   constructor(
+    private readonly createCustomerDebtWithoutSaleUseCase: CreateCustomerDebtWithoutSaleUseCase,
     private readonly findAllCustomerDebtsUseCase: FindAllCustomerDebtsUseCase,
+    private readonly findAccountsReceivableUseCase: FindAccountsReceivableUseCase,
     private readonly findCustomerDebtByUuidUseCase: FindCustomerDebtByUuidUseCase,
     private readonly payInstallmentUseCase: PayInstallmentUseCase,
     private readonly payInstallmentBatchUseCase: PayInstallmentBatchUseCase,
   ) {}
+
+  @ApiFindAccountsReceivable()
+  @Get('accounts-receivable')
+  async findAccountsReceivable(
+    @Query() queryDto: AccountsReceivableQueryDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<any>> {
+    const { debts, total } =
+      await this.findAccountsReceivableUseCase.executePaginated(
+        queryDto,
+        currentUser,
+      );
+
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        items: debts.map((debt: CustomerDebtEntity) =>
+          CustomerDebtMapper.toResponse(debt),
+        ),
+        meta: PaginationMapper.calculateMeta(
+          total,
+          queryDto.page || 1,
+          queryDto.limit || 10,
+        ),
+        _links: CustomerDebtMapper.toLinksDefault()._links,
+      },
+    });
+  }
+
+  @ApiCreateCustomerDebtWithoutSale()
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async create(
+    @Body() dto: CreateCustomerDebtWithoutSaleDto,
+    @AuthUser() currentUser: UserEntity,
+  ) {
+    const debt = await this.createCustomerDebtWithoutSaleUseCase.execute(
+      dto,
+      currentUser,
+    );
+    return CustomerDebtMapper.toResponse(debt);
+  }
 
   @ApiFindAllCustomerDebts()
   @Get()

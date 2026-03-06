@@ -4,8 +4,9 @@ import { SaleEntity } from '../../sales/entities/sale.entity';
 import { CustomerDebtInstallmentEntity } from './customer-debt-installment.entity';
 
 export class CustomerDebtEntity extends BaseEntity {
-  saleId: bigint;
+  saleId?: bigint | null;
   sale?: SaleEntity;
+  description?: string | null;
   customerId: bigint;
   customer?: CustomerEntity;
   customerLicenseId: bigint;

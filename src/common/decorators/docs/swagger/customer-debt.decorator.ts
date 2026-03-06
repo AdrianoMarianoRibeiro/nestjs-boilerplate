@@ -8,6 +8,50 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { CreateCustomerDebtWithoutSaleDto } from '../../../../modules/customer-debt/dto/create-customer-debt-without-sale.dto';
+
+export function ApiCreateCustomerDebtWithoutSale() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Nova dívida (sem venda)',
+      description:
+        'Cria uma dívida para um cliente sem vínculo com venda. Informe cliente, descrição (opcional), valor total, número de parcelas e dia de cobrança (1-31). As parcelas vencem nesse dia em cada mês consecutivo.',
+    }),
+    ApiBody({
+      type: CreateCustomerDebtWithoutSaleDto,
+      description: 'Dados da nova dívida',
+      examples: {
+        body: {
+          value: {
+            customerUuid: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
+            description: 'Compra no fiado',
+            totalAmount: 500,
+            installmentsCount: 3,
+            chargeDay: 5,
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.CREATED,
+      description: 'Dívida criada com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.BAD_REQUEST,
+      description: 'Dados inválidos.',
+    }),
+    ApiResponse({
+      status: HttpStatus.NOT_FOUND,
+      description: 'Cliente não encontrado.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
 
 export function ApiFindAllCustomerDebts() {
   return applyDecorators(
@@ -40,6 +84,52 @@ export function ApiFindAllCustomerDebts() {
     ApiResponse({
       status: HttpStatus.OK,
       description: 'Lista de fiados retornada com sucesso.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+export function ApiFindAccountsReceivable() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Listar contas a receber (cards)',
+      description:
+        'Retorna uma lista paginada de fiados para o painel de Contas a Receber, priorizando dívidas PENDING e PARTIALLY_PAID em relação às PAID.',
+    }),
+    ApiQuery({
+      name: 'page',
+      required: false,
+      description: 'Número da página (padrão: 1)',
+      type: Number,
+    }),
+    ApiQuery({
+      name: 'limit',
+      required: false,
+      description: 'Quantidade de itens por página (padrão: 10)',
+      type: Number,
+    }),
+    ApiQuery({
+      name: 'search',
+      required: false,
+      description: 'Busca por nome do cliente, UUID da dívida ou status',
+      type: String,
+    }),
+    ApiQuery({
+      name: 'status',
+      required: false,
+      description:
+        'Filtrar por status: PENDING, PARTIALLY_PAID ou PAID. Se não informado, retorna todos.',
+      enum: ['PENDING', 'PARTIALLY_PAID', 'PAID'],
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Lista de dívidas retornada com sucesso, ordenada por prioridade de status.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
