@@ -5,7 +5,8 @@ import { CustomerDebtInstallmentEntity } from '../entities/customer-debt-install
 import { CustomerDebtEntity } from '../entities/customer-debt.entity';
 
 interface CreateCustomerDebtData {
-  saleId: bigint;
+  saleId?: bigint | null;
+  description?: string | null;
   customerId: bigint;
   customerLicenseId: bigint;
   totalAmount: number;
@@ -22,24 +23,27 @@ export class CustomerDebtRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CreateCustomerDebtData): Promise<CustomerDebtEntity> {
-    const debt = await this.prisma.customerDebt.create({
-      data: {
-        saleId: data.saleId,
-        customerId: data.customerId,
-        customerLicenseId: data.customerLicenseId,
-        totalAmount: data.totalAmount,
-        paidAmount: 0,
-        installmentsCount: data.installmentsCount,
-        status: 'PENDING',
-        installments: {
-          create: data.installments.map((installment) => ({
-            installmentNumber: installment.installmentNumber,
-            amount: installment.amount,
-            dueDate: installment.dueDate,
-            status: 'PENDING',
-          })),
-        },
+    const createData: Record<string, unknown> = {
+      customerId: data.customerId,
+      customerLicenseId: data.customerLicenseId,
+      totalAmount: data.totalAmount,
+      paidAmount: 0,
+      installmentsCount: data.installmentsCount,
+      status: 'PENDING',
+      installments: {
+        create: data.installments.map((installment) => ({
+          installmentNumber: installment.installmentNumber,
+          amount: installment.amount,
+          dueDate: installment.dueDate,
+          status: 'PENDING',
+        })),
       },
+    };
+    if (data.saleId != null) createData.saleId = data.saleId;
+    if (data.description != null) createData.description = data.description;
+
+    const debt = await this.prisma.customerDebt.create({
+      data: createData as any,
       include: {
         installments: { where: { deletedAt: null } },
         customer: true,
@@ -72,6 +76,42 @@ export class CustomerDebtRepository {
       where: whereClause,
       skip,
       take,
+      include: {
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
+        customer: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return debts.map((debt) => this.mapToEntity(debt));
+  }
+
+  /**
+   * Retorna todas as dívidas de um license (sem paginação) para cenários de
+   * listagens customizadas, como o painel de Contas a Receber.
+   */
+  async findAllByCustomerLicense(
+    customerLicenseId: bigint,
+    search?: string,
+  ): Promise<CustomerDebtEntity[]> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+    };
+
+    if (search) {
+      whereClause.OR = [
+        { uuid: { contains: search, mode: 'insensitive' } },
+        { status: { contains: search, mode: 'insensitive' } },
+        { customer: { name: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    const debts = await this.prisma.customerDebt.findMany({
+      where: whereClause,
       include: {
         installments: {
           where: { deletedAt: null },
@@ -123,6 +163,95 @@ export class CustomerDebtRepository {
 
     if (!debt) return null;
     return this.mapToEntity(debt);
+  }
+
+  async registerCustomPayment(
+    debtUuid: string,
+    customerLicenseId: bigint,
+    amount: number,
+  ): Promise<CustomerDebtEntity | null> {
+    const debt = await this.prisma.customerDebt.findFirst({
+      where: {
+        uuid: debtUuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+      include: {
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
+        customer: true,
+      },
+    });
+
+    if (!debt) return null;
+
+    const remaining = debt.totalAmount - debt.paidAmount;
+    if (amount > remaining) {
+      throw new Error('PAYMENT_AMOUNT_GREATER_THAN_REMAINING');
+    }
+
+    const newPaidAmount = debt.paidAmount + amount;
+    let newStatus: 'PENDING' | 'PARTIALLY_PAID' | 'PAID';
+    if (newPaidAmount <= 0) {
+      newStatus = 'PENDING';
+    } else if (newPaidAmount < debt.totalAmount) {
+      newStatus = 'PARTIALLY_PAID';
+    } else {
+      newStatus = 'PAID';
+    }
+
+    const now = new Date();
+    const updatedDebt = await this.prisma.$transaction(async (tx) => {
+      await tx.customerDebt.update({
+        where: { id: debt.id },
+        data: {
+          paidAmount: newPaidAmount,
+          status: newStatus,
+        },
+      });
+
+      await tx.customerDebtPayment.create({
+        data: {
+          customerDebtId: debt.id,
+          amount,
+          paidAt: now,
+        },
+      });
+
+      // Dar baixa nas parcelas cobertas pelo valor pago (por ordem de número).
+      // Cada parcela é marcada PAID quando o total pago cobre seu valor acumulado.
+      let allocated = 0;
+      for (const inst of debt.installments) {
+        if (inst.status === 'PAID') {
+          allocated += inst.amount;
+          continue;
+        }
+        if (allocated + inst.amount <= newPaidAmount) {
+          await tx.customerDebtInstallment.update({
+            where: { id: inst.id },
+            data: { status: 'PAID', paidAt: now },
+          });
+          allocated += inst.amount;
+        } else {
+          break;
+        }
+      }
+
+      return tx.customerDebt.findUnique({
+        where: { id: debt.id },
+        include: {
+          installments: {
+            where: { deletedAt: null },
+            orderBy: { installmentNumber: 'asc' },
+          },
+          customer: true,
+        },
+      });
+    });
+
+    return updatedDebt ? this.mapToEntity(updatedDebt) : null;
   }
 
   async findInstallmentByUuid(
@@ -268,6 +397,13 @@ export class CustomerDebtRepository {
           where: { id: debtId },
           data: { paidAmount: { increment: totalAmount } },
         });
+        await transaction.customerDebtPayment.create({
+          data: {
+            customerDebtId: debtId,
+            amount: totalAmount,
+            paidAt: now,
+          },
+        });
       }
 
       const debts = await transaction.customerDebt.findMany({
@@ -312,10 +448,19 @@ export class CustomerDebtRepository {
     debtId: bigint,
     installmentAmount: number,
   ): Promise<CustomerDebtEntity> {
+    const now = new Date();
     return this.prisma.$transaction(async (transaction) => {
       await transaction.customerDebtInstallment.update({
         where: { id: installmentId },
-        data: { status: 'PAID', paidAt: new Date() },
+        data: { status: 'PAID', paidAt: now },
+      });
+
+      await transaction.customerDebtPayment.create({
+        data: {
+          customerDebtId: debtId,
+          amount: installmentAmount,
+          paidAt: now,
+        },
       });
 
       await transaction.customerDebt.update({
@@ -359,6 +504,31 @@ export class CustomerDebtRepository {
 
       return this.mapToEntity(updatedDebt!);
     });
+  }
+
+  async findPaymentHistoryByDebtUuid(
+    debtUuid: string,
+    customerLicenseId: bigint,
+  ): Promise<{ date: string; amount: number }[] | null> {
+    const debt = await this.prisma.customerDebt.findFirst({
+      where: {
+        uuid: debtUuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+    });
+
+    if (!debt) return null;
+
+    const payments = await this.prisma.customerDebtPayment.findMany({
+      where: { customerDebtId: debt.id },
+      orderBy: { paidAt: 'desc' },
+    });
+
+    return payments.map((payment) => ({
+      date: payment.paidAt.toISOString().split('T')[0],
+      amount: payment.amount,
+    }));
   }
 
   private mapToEntity(debt: any): CustomerDebtEntity {

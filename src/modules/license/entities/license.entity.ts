@@ -5,16 +5,6 @@ export class LicenseEntity extends BaseEntity {
   validityInDays: number;
   expiresAt: Date;
   customerLicenseId: bigint;
-  customerLicense?: {
-    uuid: string;
-    name: string;
-    document: string;
-  };
-
-  constructor(partial: Partial<LicenseEntity>) {
-    super(partial);
-    Object.assign(this, partial);
-  }
 
   get isExpired(): boolean {
     return new Date() > this.expiresAt;
@@ -32,4 +22,6 @@ export class LicenseEntity extends BaseEntity {
   get isExpiringSoon(): boolean {
     return !this.isExpired && this.daysUntilExpiry <= 30;
   }
+
+  // customerLicense é resolvido diretamente nos repositórios via Prisma (include)
 }

@@ -8,23 +8,32 @@ datasource db {
 }
 
 model User {
-  id                BigInt           @id @default(autoincrement())
-  uuid              String           @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  name              String
-  login             String           @unique @db.VarChar(256)
-  password          String
-  isActive          Boolean          @default(true) @map("is_active")
-  customerLicenseId BigInt?          @map("customer_license_id")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-  deletedAt         DateTime?        @map("deleted_at")
-  sessions          CashierSession[]
-  roles             UserRole[]
-  sales             Sale[]
-  tokenBlacklist    TokenBlacklist[]
-  customerLicense   CustomerLicense? @relation(fields: [customerLicenseId], references: [id])
+  id                   BigInt                 @id @default(autoincrement())
+  uuid                 String                 @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  name                 String
+  login                String                 @unique @db.VarChar(256)
+  password             String
+  isActive             Boolean                @default(true) @map("is_active")
+  createdAt            DateTime               @default(now()) @map("created_at")
+  updatedAt            DateTime               @updatedAt @map("updated_at")
+  deletedAt            DateTime?              @map("deleted_at")
+  sessions             CashierSession[]
+  roles                UserRole[]
+  sales                Sale[]
+  tokenBlacklist       TokenBlacklist[]
+  userCustomerLicenses UserCustomerLicense[]
 
   @@map("users")
+}
+
+model UserCustomerLicense {
+  userId            BigInt          @map("user_id")
+  customerLicenseId BigInt          @map("customer_license_id")
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerLicense   CustomerLicense @relation(fields: [customerLicenseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, customerLicenseId])
+  @@map("users_customer_licenses")
 }
 
 model Role {
@@ -262,7 +271,7 @@ model CustomerLicense {
   createdAt             DateTime               @default(now()) @map("created_at")
   updatedAt             DateTime               @updatedAt @map("updated_at")
   deletedAt             DateTime?              @map("deleted_at")
-  users                 User[]
+  userCustomerLicenses  UserCustomerLicense[]
   licenses              License[]
   customers             Customer[]
   categories            Category[]
@@ -281,7 +290,8 @@ model CustomerLicense {
 model CustomerDebt {
   id                BigInt                    @id @default(autoincrement())
   uuid              String                    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
-  saleId            BigInt                    @unique @map("sale_id")
+  saleId            BigInt?                   @unique @map("sale_id")
+  description       String?                   @db.VarChar(512)
   customerId        BigInt                    @map("customer_id")
   customerLicenseId BigInt                    @map("customer_license_id")
   totalAmount       Float                     @map("total_amount")
@@ -291,12 +301,27 @@ model CustomerDebt {
   createdAt         DateTime                  @default(now()) @map("created_at")
   updatedAt         DateTime                  @updatedAt @map("updated_at")
   deletedAt         DateTime?                 @map("deleted_at")
-  sale              Sale                      @relation(fields: [saleId], references: [id])
+  sale              Sale?                     @relation(fields: [saleId], references: [id])
   customer          Customer                  @relation(fields: [customerId], references: [id])
   customerLicense   CustomerLicense           @relation(fields: [customerLicenseId], references: [id])
   installments      CustomerDebtInstallment[]
+  payments          CustomerDebtPayment[]
 
   @@map("customer_debts")
+}
+
+model CustomerDebtPayment {
+  id             BigInt       @id @default(autoincrement())
+  uuid           String       @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerDebtId BigInt       @map("customer_debt_id")
+  amount         Float
+  paidAt         DateTime     @map("paid_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+  customerDebt   CustomerDebt @relation(fields: [customerDebtId], references: [id], onDelete: Cascade)
+
+  @@map("customer_debt_payments")
 }
 
 model CustomerDebtInstallment {

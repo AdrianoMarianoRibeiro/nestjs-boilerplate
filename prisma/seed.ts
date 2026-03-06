@@ -204,7 +204,10 @@ async function main() {
       where: { login: `admin${i}` },
       update: {
         password: hashedPassword,
-        customerLicenseId: customerLicense.id,
+        userCustomerLicenses: {
+          deleteMany: {},
+          create: [{ customerLicenseId: customerLicense.id }],
+        },
         roles: {
           deleteMany: {},
           create: [{ roleId: adminRole.id }],
@@ -215,7 +218,9 @@ async function main() {
         name: `Global Administrator ${i}`,
         login: `admin${i}`,
         password: hashedPassword,
-        customerLicenseId: customerLicense.id,
+        userCustomerLicenses: {
+          create: [{ customerLicenseId: customerLicense.id }],
+        },
         roles: {
           create: [{ roleId: adminRole.id }],
         },
@@ -232,7 +237,10 @@ async function main() {
         where: { login },
         update: {
           password: hashedPassword,
-          customerLicenseId: customerLicense.id,
+          userCustomerLicenses: {
+            deleteMany: {},
+            create: [{ customerLicenseId: customerLicense.id }],
+          },
           roles: {
             deleteMany: {},
             create: [{ roleId: operatorRole.id }],
@@ -243,7 +251,9 @@ async function main() {
           name: `Operator ${j} for Admin ${i}`,
           login,
           password: hashedPassword,
-          customerLicenseId: customerLicense.id,
+          userCustomerLicenses: {
+            create: [{ customerLicenseId: customerLicense.id }],
+          },
           roles: {
             create: [{ roleId: operatorRole.id }],
           },

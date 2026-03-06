@@ -10,10 +10,7 @@ export abstract class AuthMapper {
       user: {
         uuid: authResult.user.id,
         name: authResult.user.name,
-        expiresAt:
-          authResult.user.expiresAt instanceof Date
-            ? authResult.user.expiresAt.toISOString()
-            : authResult.user.expiresAt,
+        expiresAt: undefined,
       },
       menu: {
         dashboard: authResult.menu.dashboard,
@@ -25,9 +22,18 @@ export abstract class AuthMapper {
         users: authResult.menu.users,
         reports: authResult.menu.reports,
         box: authResult.menu.box,
+        accountsReceivable: authResult.menu.accountsReceivable,
         license: authResult.menu.license,
         settings: authResult.menu.settings,
       },
+      licenses: authResult.licenses.map((license) => ({
+        id: license.id,
+        name: license.name,
+        expiresAt:
+          license.expiresAt instanceof Date
+            ? license.expiresAt.toISOString()
+            : license.expiresAt,
+      })),
       cashier: authResult.cashier,
       accessToken: authResult.accessToken,
       refreshToken: authResult.refreshToken,

@@ -22,10 +22,7 @@ import {
   ApiUpdateUser,
 } from '../../common/decorators/docs/swagger/users.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
-import {
-  AuthUser,
-  OptionalAuthUser,
-} from '../../common/decorators/user-auth.decorator';
+import { AuthUser } from '../../common/decorators/user-auth.decorator';
 import { PaginationMapper, ResponseApiMapper } from '../../common/mappers';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -55,7 +52,7 @@ export class UserController {
   @HttpCode(HttpStatus.CREATED)
   async create(
     @Body() createUserDto: CreateUserDto,
-    @OptionalAuthUser() currentUser?: UserEntity,
+    @AuthUser() currentUser: UserEntity,
   ) {
     const user = await this.createUserUseCase.execute(
       createUserDto,
