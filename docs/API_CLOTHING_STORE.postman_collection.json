@@ -1034,6 +1034,23 @@
           }
         },
         {
+          "name": "Registrar Pagamento da Dívida (Total ou Parcial)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 800\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customer-debts/{{customer_debt_uuid}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "{{customer_debt_uuid}}", "payments"]
+            },
+            "description": "Registra um pagamento para a dívida informada. O valor pode ser total (igual ao restante) ou parcial (menor que o restante). Atualiza paidAmount e o status (PENDING, PARTIALLY_PAID, PAID)."
+          }
+        },
+        {
           "name": "Pagar Parcela",
           "request": {
             "method": "POST",
