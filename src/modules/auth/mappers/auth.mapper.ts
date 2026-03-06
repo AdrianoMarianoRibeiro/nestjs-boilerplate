@@ -22,6 +22,7 @@ export abstract class AuthMapper {
         users: authResult.menu.users,
         reports: authResult.menu.reports,
         box: authResult.menu.box,
+        accountsReceivable: authResult.menu.accountsReceivable,
         license: authResult.menu.license,
         settings: authResult.menu.settings,
       },
