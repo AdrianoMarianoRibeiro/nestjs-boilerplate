@@ -202,22 +202,48 @@ export class CustomerDebtRepository {
       newStatus = 'PAID';
     }
 
-    const updatedDebt = await this.prisma.customerDebt.update({
-      where: { id: debt.id },
-      data: {
-        paidAmount: newPaidAmount,
-        status: newStatus,
-      },
-      include: {
-        installments: {
-          where: { deletedAt: null },
-          orderBy: { installmentNumber: 'asc' },
+    const updatedDebt = await this.prisma.$transaction(async (tx) => {
+      await tx.customerDebt.update({
+        where: { id: debt.id },
+        data: {
+          paidAmount: newPaidAmount,
+          status: newStatus,
         },
-        customer: true,
-      },
+      });
+
+      // Dar baixa nas parcelas cobertas pelo valor pago (por ordem de número).
+      // Cada parcela é marcada PAID quando o total pago cobre seu valor acumulado.
+      let allocated = 0;
+      const now = new Date();
+      for (const inst of debt.installments) {
+        if (inst.status === 'PAID') {
+          allocated += inst.amount;
+          continue;
+        }
+        if (allocated + inst.amount <= newPaidAmount) {
+          await tx.customerDebtInstallment.update({
+            where: { id: inst.id },
+            data: { status: 'PAID', paidAt: now },
+          });
+          allocated += inst.amount;
+        } else {
+          break;
+        }
+      }
+
+      return tx.customerDebt.findUnique({
+        where: { id: debt.id },
+        include: {
+          installments: {
+            where: { deletedAt: null },
+            orderBy: { installmentNumber: 'asc' },
+          },
+          customer: true,
+        },
+      });
     });
 
-    return this.mapToEntity(updatedDebt);
+    return updatedDebt ? this.mapToEntity(updatedDebt) : null;
   }
 
   async findInstallmentByUuid(
