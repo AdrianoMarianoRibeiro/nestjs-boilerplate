@@ -100,7 +100,7 @@ export function ApiFindAccountsReceivable() {
     ApiOperation({
       summary: 'Listar contas a receber (cards)',
       description:
-        'Retorna uma lista paginada de fiados para o painel de Contas a Receber, priorizando dívidas PENDING e PARTIALLY_PAID em relação às PAID.',
+        'Retorna uma lista paginada em que cada item é um cliente com todas as suas dívidas (um único item por cliente). Prioriza clientes com dívidas PENDING e PARTIALLY_PAID. Estrutura: data.items[] = { customer, debts[] }.',
     }),
     ApiQuery({
       name: 'page',
@@ -130,7 +130,7 @@ export function ApiFindAccountsReceivable() {
     ApiResponse({
       status: HttpStatus.OK,
       description:
-        'Lista de dívidas retornada com sucesso, ordenada por prioridade de status.',
+        'Lista de itens retornada com sucesso. Cada item contém customer (dados do cliente) e debts (array de dívidas desse cliente). Paginação por quantidade de clientes.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,

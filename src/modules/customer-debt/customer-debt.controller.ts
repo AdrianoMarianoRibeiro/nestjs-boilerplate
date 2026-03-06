@@ -62,7 +62,7 @@ export class CustomerDebtController {
     @Query() queryDto: AccountsReceivableQueryDto,
     @AuthUser() currentUser: UserEntity,
   ): Promise<IResponse<any>> {
-    const { debts, total } =
+    const { items, total } =
       await this.findAccountsReceivableUseCase.executePaginated(
         queryDto,
         currentUser,
@@ -72,9 +72,12 @@ export class CustomerDebtController {
       statusCode: HttpStatus.OK,
       message: 'Operação realizada com sucesso!',
       data: {
-        items: debts.map((debt: CustomerDebtEntity) =>
-          CustomerDebtMapper.toResponse(debt),
-        ),
+        items: items.map((item) => ({
+          customer: CustomerDebtMapper.toCustomerResponse(item.customer),
+          debts: item.debts.map((debt: CustomerDebtEntity) =>
+            CustomerDebtMapper.toResponse(debt),
+          ),
+        })),
         meta: PaginationMapper.calculateMeta(
           total,
           queryDto.page || 1,

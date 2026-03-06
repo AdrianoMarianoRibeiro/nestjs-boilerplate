@@ -6,8 +6,14 @@ import { CustomerDebtEntity } from '../entities/customer-debt.entity';
 import { CustomerDebtRepository } from '../repositories/customer-debt.repository';
 import { CustomerDebtStatus } from '../dto/accounts-receivable-query.dto';
 
-interface AccountsReceivableResult {
+/** Um item da listagem: um cliente com todas as suas dívidas */
+export interface AccountsReceivableItem {
+  customer: CustomerDebtEntity['customer'];
   debts: CustomerDebtEntity[];
+}
+
+interface AccountsReceivableResult {
+  items: AccountsReceivableItem[];
   total: number;
 }
 
@@ -45,38 +51,74 @@ export class FindAccountsReceivableUseCase {
       ? allDebts.filter((debt) => debt.status === queryDto.status)
       : allDebts;
 
-    // Priorizar PENDING e PARTIALLY_PAID em relação a PAID
+    // Agrupar por cliente (customerId): um único item da listagem por cliente
+    const byCustomer = new Map<string, CustomerDebtEntity[]>();
+    for (const debt of filteredByStatus) {
+      const key = String(debt.customerId);
+      if (!byCustomer.has(key)) byCustomer.set(key, []);
+      byCustomer.get(key)!.push(debt);
+    }
+
+    // Ordenar dívidas dentro de cada cliente (PENDING/PARTIAL primeiro, depois por vencimento)
     const statusPriority: Record<CustomerDebtStatus, number> = {
       PENDING: 0,
       PARTIALLY_PAID: 0,
       PAID: 1,
     };
+    const sortDebts = (debts: CustomerDebtEntity[]) =>
+      debts.sort((a, b) => {
+        const pa = statusPriority[a.status];
+        const pb = statusPriority[b.status];
+        if (pa !== pb) return pa - pb;
+        const aFirstDue =
+          a.installments && a.installments.length > 0
+            ? a.installments[0].dueDate
+            : a.createdAt;
+        const bFirstDue =
+          b.installments && b.installments.length > 0
+            ? b.installments[0].dueDate
+            : b.createdAt;
+        return aFirstDue.getTime() - bFirstDue.getTime();
+      });
 
-    const sorted = filteredByStatus.sort((a, b) => {
-      const pa = statusPriority[a.status];
-      const pb = statusPriority[b.status];
-      if (pa !== pb) return pa - pb;
+    // Montar itens: um por cliente, com suas dívidas já ordenadas
+    const allItems: AccountsReceivableItem[] = [];
+    for (const [_, debts] of byCustomer) {
+      sortDebts(debts);
+      const first = debts[0];
+      allItems.push({
+        customer: first.customer!,
+        debts,
+      });
+    }
 
-      // Dentro do mesmo grupo, ordenar pelo próximo vencimento (ou createdAt)
+    // Ordenar itens (clientes): priorizar quem tem PENDING/PARTIAL, depois por próximo vencimento
+    allItems.sort((a, b) => {
+      const aMinPriority = Math.min(
+        ...a.debts.map((d) => statusPriority[d.status]),
+      );
+      const bMinPriority = Math.min(
+        ...b.debts.map((d) => statusPriority[d.status]),
+      );
+      if (aMinPriority !== bMinPriority) return aMinPriority - bMinPriority;
       const aFirstDue =
-        a.installments && a.installments.length > 0
-          ? a.installments[0].dueDate
-          : a.createdAt;
+        a.debts[0].installments && a.debts[0].installments.length > 0
+          ? a.debts[0].installments[0].dueDate
+          : a.debts[0].createdAt;
       const bFirstDue =
-        b.installments && b.installments.length > 0
-          ? b.installments[0].dueDate
-          : b.createdAt;
-
+        b.debts[0].installments && b.debts[0].installments.length > 0
+          ? b.debts[0].installments[0].dueDate
+          : b.debts[0].createdAt;
       return aFirstDue.getTime() - bFirstDue.getTime();
     });
 
-    const total = sorted.length;
+    const total = allItems.length;
     const start = (page - 1) * limit;
     const end = start + limit;
-    const paginated = sorted.slice(start, end);
+    const paginated = allItems.slice(start, end);
 
     return {
-      debts: paginated,
+      items: paginated,
       total,
     };
   }
