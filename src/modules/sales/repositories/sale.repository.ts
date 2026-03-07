@@ -430,7 +430,7 @@ export class SaleRepository {
       debt: sale.debt
         ? new CustomerDebtEntity({
             ...sale.debt,
-            status: sale.debt.status as 'PENDING' | 'PARTIALLY_PAID' | 'PAID',
+            status: sale.debt.status as 'PENDING' | 'PARTIAL' | 'PAID',
             customer: sale.debt.customer
               ? new CustomerEntity({
                   ...sale.debt.customer,

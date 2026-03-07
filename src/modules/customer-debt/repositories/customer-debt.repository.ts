@@ -193,11 +193,11 @@ export class CustomerDebtRepository {
     }
 
     const newPaidAmount = debt.paidAmount + amount;
-    let newStatus: 'PENDING' | 'PARTIALLY_PAID' | 'PAID';
+    let newStatus: 'PENDING' | 'PARTIAL' | 'PAID';
     if (newPaidAmount <= 0) {
       newStatus = 'PENDING';
     } else if (newPaidAmount < debt.totalAmount) {
-      newStatus = 'PARTIALLY_PAID';
+      newStatus = 'PARTIAL';
     } else {
       newStatus = 'PAID';
     }
@@ -421,7 +421,7 @@ export class CustomerDebtRepository {
         const allPaid = debt.installments.every(
           (inst) => inst.status === 'PAID',
         );
-        const newStatus = allPaid ? 'PAID' : 'PARTIALLY_PAID';
+        const newStatus = allPaid ? 'PAID' : 'PARTIAL';
         await transaction.customerDebt.update({
           where: { id: debt.id },
           data: { status: newStatus },
@@ -484,7 +484,7 @@ export class CustomerDebtRepository {
       const allPaid = debt!.installments.every(
         (installment) => installment.status === 'PAID',
       );
-      const newStatus = allPaid ? 'PAID' : 'PARTIALLY_PAID';
+      const newStatus = allPaid ? 'PAID' : 'PARTIAL';
 
       await transaction.customerDebt.update({
         where: { id: debtId },
@@ -534,7 +534,7 @@ export class CustomerDebtRepository {
   private mapToEntity(debt: any): CustomerDebtEntity {
     return new CustomerDebtEntity({
       ...debt,
-      status: debt.status as 'PENDING' | 'PARTIALLY_PAID' | 'PAID',
+      status: debt.status as 'PENDING' | 'PARTIAL' | 'PAID',
       customer: debt.customer ? new CustomerEntity(debt.customer) : undefined,
       installments: debt.installments?.map(
         (installment: any) =>

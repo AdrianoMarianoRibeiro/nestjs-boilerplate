@@ -62,7 +62,7 @@ export class FindAccountsReceivableUseCase {
     // Ordenar dívidas dentro de cada cliente (PENDING/PARTIAL primeiro, depois por vencimento)
     const statusPriority: Record<CustomerDebtStatus, number> = {
       PENDING: 0,
-      PARTIALLY_PAID: 0,
+      PARTIAL: 0,
       PAID: 1,
     };
     const sortDebts = (debts: CustomerDebtEntity[]) =>
