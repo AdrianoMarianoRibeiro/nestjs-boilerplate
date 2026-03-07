@@ -83,7 +83,7 @@ export class CustomerDebtController {
         items: items.map((item) => ({
           customer: CustomerDebtMapper.toCustomerResponse(item.customer),
           debts: item.debts.map((debt: CustomerDebtEntity) =>
-            CustomerDebtMapper.toResponse(debt),
+            CustomerDebtMapper.toResponseWithoutCustomer(debt),
           ),
         })),
         meta: PaginationMapper.calculateMeta(
