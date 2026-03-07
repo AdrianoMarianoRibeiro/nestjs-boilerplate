@@ -52,6 +52,7 @@ export class PoliciesGuard implements CanActivate {
     if (typeof handler === "function") {
       return handler(ability);
     }
+
     return handler.handle(ability);
   }
 }

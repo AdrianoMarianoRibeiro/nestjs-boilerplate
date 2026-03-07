@@ -7,4 +7,8 @@ export abstract class UsersRepository {
   abstract findByEmail(
     email: string,
   ): Promise<Prisma.UserGetPayload<{ include: { role: true } }> | null>;
+  abstract updatePassword(
+    userId: string,
+    hashedPassword: string,
+  ): Promise<void>;
 }

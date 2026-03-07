@@ -18,4 +18,13 @@ export class MailService {
       TemplateModel: { name, email },
     });
   }
+
+  async sendResetPassword(email: string, name: string, resetLink: string) {
+    await this.client.sendEmailWithTemplate({
+      From: `${this.env.get("POSTMARK_FROM_NAME")} <${this.env.get("POSTMARK_FROM_EMAIL")}>`,
+      To: email,
+      TemplateAlias: "reset-password-admin-eid",
+      TemplateModel: { name, email, resetLink },
+    });
+  }
 }

@@ -18,7 +18,7 @@ import {
 export class AuthenticateController {
   constructor(
     private env: EnvService,
-    private authenticateUseCase: AuthenticateUseCase,
+    private authenticate: AuthenticateUseCase,
   ) {}
 
   @Post()
@@ -32,8 +32,10 @@ export class AuthenticateController {
   ) {
     const { email, password } = body;
 
-    const { accessToken, refreshToken } =
-      await this.authenticateUseCase.execute({ email, password });
+    const { accessToken, refreshToken } = await this.authenticate.execute({
+      email,
+      password,
+    });
 
     res.setCookie("refreshToken", refreshToken, {
       httpOnly: true,

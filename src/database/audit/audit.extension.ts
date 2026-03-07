@@ -52,6 +52,7 @@ export function createAuditExtension(baseClient: PrismaClient) {
           }
 
           const ctx = getAuditContext();
+
           let before: Record<string, unknown> | null = null;
           let recordId: string | null =
             (args?.where as Record<string, unknown>)?.id != null
@@ -71,6 +72,7 @@ export function createAuditExtension(baseClient: PrismaClient) {
                   findUnique: (args: unknown) => Promise<unknown>;
                 }
               | undefined;
+
             if (modelClient) {
               const oldRecord = await modelClient
                 .findUnique({ where: { id: recordId } })

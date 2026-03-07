@@ -9,10 +9,24 @@ export class InMemoryUsersRepository implements UsersRepository {
   }
 
   async findById(id: string): Promise<UserWithRole | null> {
-    return this.items.find((user) => user.id === id) ?? null;
+    return (
+      this.items.find((user) => user.id === id && user.deletedAt === null) ??
+      null
+    );
   }
 
   async findByEmail(email: string): Promise<UserWithRole | null> {
-    return this.items.find((user) => user.email === email) ?? null;
+    return (
+      this.items.find(
+        (user) => user.email === email && user.deletedAt === null,
+      ) ?? null
+    );
+  }
+
+  async updatePassword(userId: string, hashedPassword: string): Promise<void> {
+    const user = this.items.find(
+      (u) => u.id === userId && u.deletedAt === null,
+    );
+    if (user) user.password = hashedPassword;
   }
 }

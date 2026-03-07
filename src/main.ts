@@ -70,6 +70,7 @@ async function bootstrap() {
   console.log(`
     🚀 ADMIN EID running on http://localhost:${port}
     📚 Docs: http://localhost:${port}/api/docs
+    📋 Queues (Bull Board): http://localhost:${port}/queues
   `);
 }
 bootstrap().catch((err) => {

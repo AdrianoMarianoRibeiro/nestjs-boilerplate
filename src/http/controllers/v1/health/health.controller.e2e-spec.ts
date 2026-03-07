@@ -3,7 +3,7 @@ import {
   createE2eApp,
   getJsonBody,
   type FastifyInstance,
-} from "../helpers/e2e-app.helper";
+} from "../../../../../test/helpers/e2e-app.helper";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 
 interface HealthResponse {

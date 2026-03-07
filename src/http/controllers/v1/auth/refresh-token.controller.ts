@@ -12,8 +12,8 @@ import {
 @Controller("/sessions")
 export class RefreshTokenController {
   constructor(
-    private readonly env: EnvService,
-    private readonly refreshTokenUseCase: RefreshTokenUseCase,
+    private env: EnvService,
+    private refreshToken: RefreshTokenUseCase,
   ) {}
 
   @Post("/refresh")
@@ -27,7 +27,7 @@ export class RefreshTokenController {
     const refreshToken = (req.cookies as Record<string, string>)?.refreshToken;
 
     const { accessToken, refreshToken: newRefreshToken } =
-      await this.refreshTokenUseCase.execute({ refreshToken });
+      await this.refreshToken.execute({ refreshToken });
 
     res.setCookie("refreshToken", newRefreshToken, {
       httpOnly: true,

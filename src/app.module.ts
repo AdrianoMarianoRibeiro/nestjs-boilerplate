@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
+import { BullBoardModule } from "@bull-board/nestjs";
+import { FastifyAdapter } from "@bull-board/fastify";
 import { EnvModule } from "@/common/env/env.module";
 import { HttpModule } from "@/http/http.module";
 import { AuthModule } from "@/common/auth/auth.module";
@@ -13,6 +15,10 @@ import { HttpExceptionFilter } from "@/http/filters/http-exception.filter";
 
 @Module({
   imports: [
+    BullBoardModule.forRoot({
+      route: "/queues",
+      adapter: FastifyAdapter,
+    }),
     ThrottlerModule.forRoot([
       {
         ttl: 60_000,

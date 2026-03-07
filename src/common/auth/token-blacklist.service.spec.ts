@@ -40,7 +40,9 @@ describe("TokenBlacklistService", () => {
         "1",
         expect.any(Number),
       );
+
       const ttlArg = vi.mocked(redisService.set).mock.calls[0][2] as number;
+
       expect(ttlArg).toBeGreaterThan(0);
       expect(ttlArg).toBeLessThanOrEqual(3600);
     });

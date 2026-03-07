@@ -10,7 +10,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger("HTTP");
+  private logger = new Logger("HTTP");
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();

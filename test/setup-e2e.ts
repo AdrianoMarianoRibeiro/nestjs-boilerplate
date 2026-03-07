@@ -8,6 +8,10 @@ import { PrismaPg } from "@prisma/adapter-pg";
 config({ path: ".env", override: true });
 config({ path: ".env.test", override: true });
 
+if (!process.env.APP_URL) {
+  process.env.APP_URL = "http://localhost:3333";
+}
+
 const connectionString = process.env.DATABASE_URL ?? "";
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });

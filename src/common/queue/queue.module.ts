@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 import { BullModule } from "@nestjs/bullmq";
+import { BullBoardModule } from "@bull-board/nestjs";
+import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
 import { EnvModule } from "../env/env.module";
 import { EnvService } from "../env/env.service";
 import { QUEUE_NAMES } from "./queue.constants";
@@ -28,6 +30,10 @@ import { QUEUE_NAMES } from "./queue.constants";
       }),
     }),
     BullModule.registerQueue({ name: QUEUE_NAMES.MAILS }),
+    BullBoardModule.forFeature({
+      name: QUEUE_NAMES.MAILS,
+      adapter: BullMQAdapter,
+    }),
   ],
   exports: [BullModule],
 })

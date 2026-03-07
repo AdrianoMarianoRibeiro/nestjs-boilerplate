@@ -10,6 +10,7 @@ describe("CreateUserPolicyHandler", () => {
     const ability = {
       can: vi.fn().mockReturnValue(true),
     } as unknown as AppAbility;
+
     expect(sut.handle(ability)).toBe(true);
     expect(ability.can).toHaveBeenCalledWith(Action.Create, "User");
   });
@@ -18,6 +19,7 @@ describe("CreateUserPolicyHandler", () => {
     const ability = {
       can: vi.fn().mockReturnValue(false),
     } as unknown as AppAbility;
+
     expect(sut.handle(ability)).toBe(false);
   });
 });

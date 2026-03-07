@@ -23,9 +23,9 @@ interface RefreshTokenUseCaseResponse {
 @Injectable()
 export class RefreshTokenUseCase {
   constructor(
-    private readonly env: EnvService,
-    private readonly encrypter: Encrypter,
-    private readonly tokenBlacklist: TokenBlacklistService,
+    private env: EnvService,
+    private encrypter: Encrypter,
+    private tokenBlacklist: TokenBlacklistService,
   ) {}
 
   async execute({

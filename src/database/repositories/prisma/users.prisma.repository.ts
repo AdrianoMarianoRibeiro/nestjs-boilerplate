@@ -28,4 +28,11 @@ export class PrismaUsersRepository implements UsersRepository {
 
     return user;
   }
+
+  async updatePassword(userId: string, hashedPassword: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId, deletedAt: null },
+      data: { password: hashedPassword },
+    });
+  }
 }

@@ -16,9 +16,11 @@ export class RedisHealthIndicator {
     const indicator = this.healthIndicatorService.check(key);
     try {
       await this.redis.ping();
+
       return indicator.up();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
+
       return indicator.down({ message });
     }
   }

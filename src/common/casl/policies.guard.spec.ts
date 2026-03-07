@@ -64,8 +64,10 @@ describe("PoliciesGuard", () => {
     vi.mocked(reflector.getAllAndOverride).mockImplementation((key: string) =>
       key === IS_PUBLIC_KEY ? false : undefined,
     );
+
     const context = createMockContext({ user: { sub: "user-1" } });
     const result = await guard.canActivate(context);
+
     expect(result).toBe(true);
   });
 
@@ -77,6 +79,7 @@ describe("PoliciesGuard", () => {
           ? [(ability: AppAbility) => ability.can(Action.Create, "User")]
           : undefined,
     );
+
     const context = createMockContext({ user: {} });
 
     await expect(guard.canActivate(context)).rejects.toThrow(
@@ -92,6 +95,7 @@ describe("PoliciesGuard", () => {
           ? [() => true]
           : undefined,
     );
+
     const context = createMockContext({});
 
     await expect(guard.canActivate(context)).rejects.toThrow(
@@ -131,9 +135,11 @@ describe("PoliciesGuard", () => {
           : undefined,
     );
     vi.mocked(caslAbilityFactory.createForUser).mockResolvedValue(ability);
+
     const context = createMockContext({ user: { sub: "user-1" } });
 
     const result = await guard.canActivate(context);
+
     expect(result).toBe(true);
     expect(caslAbilityFactory.createForUser).toHaveBeenCalledWith("user-1");
   });
@@ -144,6 +150,7 @@ describe("PoliciesGuard", () => {
     } as unknown as AppAbility;
     const handler: PolicyHandler = (a: AppAbility) =>
       a.can(Action.Read, "User");
+
     vi.mocked(reflector.getAllAndOverride).mockImplementation((key: string) =>
       key === IS_PUBLIC_KEY
         ? false
@@ -152,9 +159,11 @@ describe("PoliciesGuard", () => {
           : undefined,
     );
     vi.mocked(caslAbilityFactory.createForUser).mockResolvedValue(ability);
+
     const context = createMockContext({ user: { sub: "user-1" } });
 
     const result = await guard.canActivate(context);
+
     expect(result).toBe(true);
   });
 });

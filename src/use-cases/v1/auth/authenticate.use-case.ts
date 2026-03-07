@@ -18,10 +18,10 @@ interface AuthenticateUseCaseResponse {
 @Injectable()
 export class AuthenticateUseCase {
   constructor(
-    private readonly env: EnvService,
-    private readonly usersRepository: UsersRepository,
-    private readonly encrypter: Encrypter,
-    private readonly hashComparer: HashComparer,
+    private env: EnvService,
+    private usersRepository: UsersRepository,
+    private encrypter: Encrypter,
+    private hashComparer: HashComparer,
   ) {}
 
   async execute({

@@ -6,7 +6,7 @@ import { LogoutControllerDocs, LogoutDocs } from "./logout.docs";
 @LogoutControllerDocs()
 @Controller("/sessions")
 export class LogoutController {
-  constructor(private readonly logoutUseCase: LogoutUseCase) {}
+  constructor(private logout: LogoutUseCase) {}
 
   @Post("/logout")
   @HttpCode(204)
@@ -19,7 +19,7 @@ export class LogoutController {
     const refreshToken = (req.cookies as Record<string, string>)?.refreshToken;
 
     if (accessToken) {
-      await this.logoutUseCase.execute({ accessToken, refreshToken });
+      await this.logout.execute({ accessToken, refreshToken });
     }
 
     res.clearCookie("refreshToken");

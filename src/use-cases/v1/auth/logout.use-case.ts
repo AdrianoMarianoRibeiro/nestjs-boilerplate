@@ -8,7 +8,7 @@ interface LogoutUseCaseRequest {
 
 @Injectable()
 export class LogoutUseCase {
-  constructor(private readonly tokenBlacklist: TokenBlacklistService) {}
+  constructor(private tokenBlacklist: TokenBlacklistService) {}
 
   async execute({
     accessToken,

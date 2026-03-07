@@ -92,6 +92,46 @@
       "description": "Invalida o accessToken atual e o refreshToken (blacklist no Redis). Limpa o cookie refreshToken."
     },
     {
+      "_id": "req_forgot_password",
+      "_type": "request",
+      "name": "Solicitar reset de senha (forgot)",
+      "method": "POST",
+      "url": "{{ base_url }}/password/forgot",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "id": "pair-content-type-forgot"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@fabricainfo.com\"\n}"
+      },
+      "parentId": "fld_auth",
+      "description": "Envia e-mail com link para redefinir a senha. Sempre retorna 204 (não revela se o e-mail existe). Throttle: 5 req/min."
+    },
+    {
+      "_id": "req_reset_password",
+      "_type": "request",
+      "name": "Redefinir senha (reset)",
+      "method": "POST",
+      "url": "{{ base_url }}/password/reset",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "id": "pair-content-type-reset"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"<token do link do e-mail>\",\n  \"password\": \"NovaSenha@123\",\n  \"confirmPassword\": \"NovaSenha@123\"\n}"
+      },
+      "parentId": "fld_auth",
+      "description": "Redefine a senha usando o token recebido por e-mail. Token de uso único, expira em 1h (configurável). Throttle: 5 req/min."
+    },
+    {
       "_id": "fld_users",
       "_type": "request_group",
       "name": "Users",

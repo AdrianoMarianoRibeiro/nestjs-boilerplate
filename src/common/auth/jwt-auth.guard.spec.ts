@@ -17,6 +17,7 @@ describe("JwtAuthGuard", () => {
 
   it("should return true when route is public", () => {
     vi.mocked(reflector.getAllAndOverride).mockReturnValue(true);
+
     const context = {
       getHandler: vi.fn(),
       getClass: vi.fn(),
@@ -33,6 +34,7 @@ describe("JwtAuthGuard", () => {
 
   it("should delegate to super.canActivate when route is not public", () => {
     vi.mocked(reflector.getAllAndOverride).mockReturnValue(false);
+
     const context = {
       getHandler: vi.fn(),
       getClass: vi.fn(),
