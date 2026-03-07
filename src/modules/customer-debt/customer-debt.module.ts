@@ -5,6 +5,8 @@ import { CreateCustomerDebtWithoutSaleUseCase } from './use-cases/create-custome
 import { FindAllCustomerDebtsUseCase } from './use-cases/find-all-customer-debts.use-case';
 import { FindAccountsReceivableUseCase } from './use-cases/find-accounts-receivable.use-case';
 import { FindCustomerDebtByUuidUseCase } from './use-cases/find-customer-debt-by-uuid.use-case';
+import { FindInstallmentsDueNextDaysUseCase } from './use-cases/find-installments-due-next-days.use-case';
+import { FindReceivablesByDueDateReportUseCase } from './use-cases/find-receivables-by-due-date-report.use-case';
 import { GetPaymentHistoryUseCase } from './use-cases/get-payment-history.use-case';
 import { RegisterDebtPaymentUseCase } from './use-cases/register-debt-payment.use-case';
 import { PayInstallmentUseCase } from './use-cases/pay-installment.use-case';
@@ -21,6 +23,8 @@ import { CustomersModule } from '../customers/customers.module';
     CreateCustomerDebtWithoutSaleUseCase,
     FindAllCustomerDebtsUseCase,
     FindAccountsReceivableUseCase,
+    FindReceivablesByDueDateReportUseCase,
+    FindInstallmentsDueNextDaysUseCase,
     FindCustomerDebtByUuidUseCase,
     GetPaymentHistoryUseCase,
     RegisterDebtPaymentUseCase,

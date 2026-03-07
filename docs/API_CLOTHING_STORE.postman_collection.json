@@ -1177,6 +1177,58 @@
           "response": []
         },
         {
+          "name": "Relatório por Data de Vencimento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customer-debts/reports/by-due-date?startDate=2026-01-01&endDate=2026-01-31",
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "reports", "by-due-date"],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2026-01-01",
+                  "description": "Data de início do vencimento (YYYY-MM-DD)"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-01-31",
+                  "description": "Data de fim do vencimento (YYYY-MM-DD)"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filtrar por status da parcela: PENDING, OVERDUE ou PAID (opcional)"
+                }
+              ]
+            },
+            "description": "Relatório de parcelas (contas a receber) filtradas por intervalo de data de vencimento. Retorna listagem com totais e agrupamento por data de vencimento."
+          },
+          "response": []
+        },
+        {
+          "name": "Parcelas a Vencer (Próximos N dias)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customer-debts/reports/due-next-days?days=7",
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "reports", "due-next-days"],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7",
+                  "description": "Número de dias a partir de hoje (padrão: 7, máx: 365)"
+                }
+              ]
+            },
+            "description": "Lista parcelas com status PENDING que vencem entre hoje e hoje + N dias. Útil para cobrança."
+          },
+          "response": []
+        },
+        {
           "name": "Listar Dívidas (Paginado)",
           "request": {
             "method": "GET",
@@ -1403,6 +1455,42 @@
               ]
             },
             "description": "Lista vendas do período. Requer ADMIN ou OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Relatório de Vendas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/reports/sales?startDate=2026-01-01&endDate=2026-01-31",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "reports", "sales"],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2026-01-01",
+                  "description": "Data de início do período (YYYY-MM-DD)"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-01-31",
+                  "description": "Data de fim do período (YYYY-MM-DD)"
+                },
+                {
+                  "key": "userUuid",
+                  "value": "",
+                  "description": "Filtrar por UUID do vendedor/operador (opcional)"
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "",
+                  "description": "Filtrar por método: CASH, CREDIT_CARD, DEBIT_CARD, PIX, TERM (opcional)"
+                }
+              ]
+            },
+            "description": "Relatório de vendas com listagem e totais agregados por dia, por operador e por método de pagamento. Requer ADMIN ou OPERATOR."
           },
           "response": []
         }

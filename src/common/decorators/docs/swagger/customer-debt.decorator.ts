@@ -295,6 +295,94 @@ export function ApiRegisterDebtPayment() {
   );
 }
 
+/**
+ * Documenta GET /customer-debts/reports/by-due-date
+ * Relatório de vencimentos por data de vencimento.
+ */
+export function ApiFindReceivablesByDueDateReport() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Relatório de contas a receber por data de vencimento',
+      description:
+        'Retorna parcelas (a receber) filtradas por intervalo de data de vencimento. ' +
+        'Opcionalmente filtra por status da parcela (PENDING, OVERDUE, PAID). ' +
+        'Inclui totais e agrupamento por data de vencimento.',
+    }),
+    ApiQuery({
+      name: 'startDate',
+      required: false,
+      description: 'Data de início do vencimento (YYYY-MM-DD)',
+      type: String,
+      example: '2026-01-01',
+    }),
+    ApiQuery({
+      name: 'endDate',
+      required: false,
+      description: 'Data de fim do vencimento (YYYY-MM-DD)',
+      type: String,
+      example: '2026-01-31',
+    }),
+    ApiQuery({
+      name: 'status',
+      required: false,
+      description: 'Filtrar por status da parcela',
+      enum: ['PENDING', 'OVERDUE', 'PAID'],
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Lista de parcelas no período com summary (totalAmount, totalCount, byDueDate).',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não associado a licença de cliente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+/**
+ * Documenta GET /customer-debts/reports/due-next-days
+ * Parcelas a vencer nos próximos N dias.
+ */
+export function ApiFindInstallmentsDueNextDays() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Parcelas a vencer nos próximos N dias',
+      description:
+        'Retorna parcelas com status PENDING cuja data de vencimento está entre hoje e hoje + N dias. ' +
+        'Útil para cobrança. Parâmetro days (padrão: 7, máx: 365).',
+    }),
+    ApiQuery({
+      name: 'days',
+      required: false,
+      description: 'Número de dias a partir de hoje (padrão: 7)',
+      type: Number,
+      example: 7,
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Lista de parcelas a vencer com summary (totalAmount, totalCount, fromDate, toDate, days).',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não associado a licença de cliente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
 export function ApiPayInstallmentBatch() {
   return applyDecorators(
     ApiTags('CustomerDebt'),

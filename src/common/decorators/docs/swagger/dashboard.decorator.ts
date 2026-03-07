@@ -415,3 +415,120 @@ export function ApiGetDashboardSalesByPeriod() {
     }),
   );
 }
+
+/**
+ * Documenta GET /dashboard/reports/sales
+ *
+ * Relatório de vendas: listagem de vendas no período com totais agregados por dia,
+ * por operador (vendedor) e por método de pagamento. Disponível para ADMIN e OPERATOR.
+ *
+ * Parâmetros de query:
+ * - startDate (opcional): Data de início no formato YYYY-MM-DD.
+ * - endDate (opcional): Data de fim no formato YYYY-MM-DD.
+ * - userUuid (opcional): UUID do vendedor/operador para filtrar vendas.
+ * - paymentMethod (opcional): CASH, CREDIT_CARD, DEBIT_CARD, PIX ou TERM.
+ *
+ * Retorno:
+ * - items: Lista de vendas no período (com itens e pagamentos).
+ * - summary: totalSales, totalAmount, byDay[], byUser[], byPaymentMethod[].
+ * - _links: Links HATEOAS.
+ *
+ * Erros possíveis:
+ * - 401 Unauthorized: Token JWT ausente ou inválido.
+ * - 403 Forbidden: Usuário não associado a licença de cliente.
+ */
+export function ApiGetDashboardSalesReport() {
+  return applyDecorators(
+    ApiTags('Dashboard'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Relatório de vendas',
+      description:
+        'Retorna relatório de vendas no período com listagem e totais agregados por dia, ' +
+        'por operador (vendedor) e por método de pagamento. Filtros opcionais: data início/fim, ' +
+        'vendedor (userUuid) e método de pagamento. Acessível para ADMIN e OPERATOR.',
+    }),
+    ApiQuery({
+      name: 'startDate',
+      required: false,
+      description: 'Data de início do período (YYYY-MM-DD)',
+      type: String,
+      example: '2026-01-01',
+    }),
+    ApiQuery({
+      name: 'endDate',
+      required: false,
+      description: 'Data de fim do período (YYYY-MM-DD)',
+      type: String,
+      example: '2026-01-31',
+    }),
+    ApiQuery({
+      name: 'userUuid',
+      required: false,
+      description: 'Filtrar por UUID do vendedor/operador',
+      type: String,
+    }),
+    ApiQuery({
+      name: 'paymentMethod',
+      required: false,
+      description: 'Filtrar por método de pagamento',
+      enum: ['CASH', 'CREDIT_CARD', 'DEBIT_CARD', 'PIX', 'TERM'],
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description: 'Relatório de vendas retornado com sucesso.',
+      schema: {
+        example: {
+          statusCode: 200,
+          message: 'Operação realizada com sucesso!',
+          data: {
+            items: [
+              {
+                uuid: '018d39c4-0000-7000-0000-000000000010',
+                totalValue: 150.5,
+                status: 'PAID',
+                createdAt: '2026-01-15T14:32:00.000Z',
+                payments: [{ method: 'CREDIT_CARD', amount: 150.5 }],
+                _links: { self: { type: 'GET', href: '/sales/...' } },
+              },
+            ],
+            summary: {
+              totalSales: 42,
+              totalAmount: 8750.25,
+              byDay: [
+                { date: '2026-01-01', salesCount: 5, totalAmount: 620.1 },
+              ],
+              byUser: [
+                {
+                  userUuid: '018d39c4-0000-7000-0000-000000000001',
+                  userName: 'Operador 1',
+                  salesCount: 20,
+                  totalAmount: 4100.5,
+                },
+              ],
+              byPaymentMethod: [
+                { method: 'CASH', totalAmount: 2000, salesCount: 15 },
+                { method: 'PIX', totalAmount: 1500.25, salesCount: 10 },
+              ],
+            },
+            _links: {
+              self: {
+                type: 'GET',
+                href: '/dashboard/reports/sales',
+                description: 'Relatório de vendas',
+              },
+            },
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não está associado a nenhuma licença de cliente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado. Token JWT ausente ou inválido.',
+    }),
+  );
+}

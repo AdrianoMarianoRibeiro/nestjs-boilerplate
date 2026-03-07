@@ -506,6 +506,67 @@ export class CustomerDebtRepository {
     });
   }
 
+  /**
+   * Parcelas para relatório: filtro por data de vencimento e opcionalmente status.
+   * Retorna parcelas com dívida e cliente para relatório de vencimentos.
+   */
+  async findInstallmentsForReport(
+    customerLicenseId: bigint,
+    options: {
+      dueDateFrom?: Date;
+      dueDateTo?: Date;
+      status?: ('PENDING' | 'PAID' | 'OVERDUE')[];
+    },
+  ): Promise<
+    {
+      installment: CustomerDebtInstallmentEntity;
+      debt: CustomerDebtEntity;
+    }[]
+  > {
+    const whereClause: any = {
+      deletedAt: null,
+      customerDebt: {
+        customerLicenseId,
+        deletedAt: null,
+      },
+    };
+
+    if (options.dueDateFrom || options.dueDateTo) {
+      whereClause.dueDate = {};
+      if (options.dueDateFrom) whereClause.dueDate.gte = options.dueDateFrom;
+      if (options.dueDateTo) whereClause.dueDate.lte = options.dueDateTo;
+    }
+
+    if (options.status?.length) {
+      whereClause.status = { in: options.status };
+    }
+
+    const installments = await this.prisma.customerDebtInstallment.findMany({
+      where: whereClause,
+      include: {
+        customerDebt: {
+          include: {
+            customer: true,
+            installments: {
+              where: { deletedAt: null },
+              orderBy: { installmentNumber: 'asc' },
+            },
+          },
+        },
+      },
+      orderBy: { dueDate: 'asc' },
+    });
+
+    return installments.map((inst) => ({
+      installment: new CustomerDebtInstallmentEntity({
+        ...inst,
+        paidAt: inst.paidAt ?? undefined,
+        status: inst.status as 'PENDING' | 'PAID' | 'OVERDUE',
+      }),
+      debt: this.mapToEntity(inst.customerDebt),
+    }));
+  }
+
   async findPaymentHistoryByDebtUuid(
     debtUuid: string,
     customerLicenseId: bigint,

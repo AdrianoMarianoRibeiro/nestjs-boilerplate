@@ -77,4 +77,28 @@ export abstract class CustomerDebtMapper {
       },
     ]);
   }
+
+  /** Parcela para relatório de vencimentos (sem _links por item). */
+  static toInstallmentReportItem(
+    installment: {
+      uuid: string;
+      amount: number;
+      dueDate: Date;
+      status: string;
+      installmentNumber: number;
+    },
+    debt: CustomerDebtEntity,
+  ) {
+    return {
+      uuid: installment.uuid,
+      installmentNumber: installment.installmentNumber,
+      amount: installment.amount,
+      dueDate: installment.dueDate,
+      status: installment.status,
+      debtUuid: debt.uuid,
+      customer: debt.customer
+        ? CustomerDebtMapper.toCustomerResponse(debt.customer)
+        : undefined,
+    };
+  }
 }
