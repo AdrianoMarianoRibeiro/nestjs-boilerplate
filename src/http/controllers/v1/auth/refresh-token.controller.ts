@@ -1,4 +1,4 @@
-import { Controller, Post, Req, Res } from "@nestjs/common";
+import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { RefreshTokenUseCase } from "@/use-cases/v1/auth/refresh-token.use-case";
 import { EnvService } from "@/common/env/env.service";
@@ -17,6 +17,7 @@ export class RefreshTokenController {
   ) {}
 
   @Post("/refresh")
+  @HttpCode(200)
   @Public()
   @RefreshTokenDocs()
   async handle(

@@ -16,7 +16,7 @@ export class RedisService implements OnModuleDestroy {
       lazyConnect: false,
     });
 
-    this.redis.on("connect", () => console.log("Redis connected"));
+    this.redis.on("connect", () => console.log("    Redis connected"));
     this.redis.on("error", (err) => console.error("Redis error:", err));
   }
 

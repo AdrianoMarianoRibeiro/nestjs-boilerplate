@@ -13,8 +13,16 @@ function registerFastifyHooks(app: NestFastifyApplication) {
 
   fastify.addHook("onRequest", (request, _reply, done) => {
     const contentType = request.headers["content-type"];
+    const hasBody =
+      parseInt(request.headers["content-length"] ?? "0") > 0 ||
+      !!request.headers["transfer-encoding"];
 
-    if (!contentType && request.method !== "GET" && request.method !== "HEAD") {
+    if (
+      !contentType &&
+      hasBody &&
+      request.method !== "GET" &&
+      request.method !== "HEAD"
+    ) {
       request.headers["content-type"] = "application/json";
     }
 

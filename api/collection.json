@@ -113,6 +113,23 @@
       ],
       "parentId": "fld_users",
       "description": "Retorna a lista de usuários. Requer autenticação e permissão de leitura."
+    },
+    {
+      "_id": "fld_health",
+      "_type": "request_group",
+      "name": "Health",
+      "description": "Verificação de saúde da aplicação",
+      "parentId": "wrk_admin_eid"
+    },
+    {
+      "_id": "req_health",
+      "_type": "request",
+      "name": "Health check",
+      "method": "GET",
+      "url": "{{ base_url }}/health",
+      "headers": [],
+      "parentId": "fld_health",
+      "description": "Verifica a conectividade com o banco de dados e o Redis. Retorna 200 quando ambos estão saudáveis ou 503 se algum estiver indisponível."
     }
   ]
 }

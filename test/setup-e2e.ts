@@ -24,9 +24,11 @@ function generateUniqueDatabaseURL(schemaId: string) {
   return url.toString();
 }
 
-const schemaId = randomUUID();
+let schemaId: string;
 
 beforeAll(async () => {
+  schemaId = randomUUID();
+
   const databaseURL = generateUniqueDatabaseURL(schemaId);
 
   process.env.DATABASE_URL = databaseURL;

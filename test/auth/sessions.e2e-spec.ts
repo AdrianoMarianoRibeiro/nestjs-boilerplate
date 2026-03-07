@@ -1,53 +1,27 @@
-import { NestFactory } from "@nestjs/core";
-import {
-  FastifyAdapter,
-  NestFastifyApplication,
-} from "@nestjs/platform-fastify";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { AppModule } from "@/app.module";
-import fastifyCookie from "@fastify/cookie";
-import { PrismaClient } from "@/database/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { seedPermissions } from "../../prisma/seeds/permissions.seed";
-import { seedRoles } from "../../prisma/seeds/roles.seed";
-import { seedUsers } from "../../prisma/seeds/users.seed";
 import {
-  registerContentTypeHook,
+  createE2eApp,
+  seedDatabase,
   getJsonBody,
+  type FastifyInstance,
   type SessionResponse,
 } from "../helpers/e2e-app.helper";
+import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 
 describe("POST /sessions (e2e)", () => {
   let app: NestFastifyApplication;
-  let fastify: ReturnType<
-    ReturnType<NestFastifyApplication["getHttpAdapter"]>["getInstance"]
-  >;
+  let fastify: FastifyInstance;
 
   beforeAll(async () => {
-    const connectionString = process.env.DATABASE_URL ?? "";
-    const adapter = new PrismaPg({ connectionString });
-    const prisma = new PrismaClient({ adapter });
-    await seedPermissions(prisma);
-    await seedRoles(prisma);
-    await seedUsers(prisma);
-    await prisma.$disconnect();
-
-    app = await NestFactory.create<NestFastifyApplication>(
-      AppModule,
-      new FastifyAdapter(),
-      { logger: false },
-    );
-    await app.register(fastifyCookie);
-    registerContentTypeHook(app);
-    await app.init();
-    fastify = app.getHttpAdapter().getInstance();
+    await seedDatabase();
+    ({ app, fastify } = await createE2eApp());
   });
 
   afterAll(async () => {
     await app?.close();
   });
 
-  it("should be able to return 400 when body is invalid", async () => {
+  it("should return 400 when body is invalid", async () => {
     const res = await fastify.inject({
       method: "POST",
       url: "/sessions",
@@ -57,35 +31,50 @@ describe("POST /sessions (e2e)", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("should be able to return 401 when credentials are wrong", async () => {
+  it("should return 401 when credentials are wrong", async () => {
     const res = await fastify.inject({
       method: "POST",
       url: "/sessions",
-      payload: {
-        email: "admin@fabricainfo.com",
-        password: "WrongPassword123",
-      },
+      payload: { email: "admin@fabricainfo.com", password: "WrongPassword" },
       headers: { "content-type": "application/json" },
     });
     expect(res.statusCode).toBe(401);
   });
 
-  it("should return 201 with accessToken and set refreshToken cookie when credentials are valid", async () => {
+  it("should return 201 with accessToken and set refreshToken cookie on valid credentials", async () => {
     const res = await fastify.inject({
       method: "POST",
       url: "/sessions",
-      payload: {
-        email: "admin@fabricainfo.com",
-        password: "Admin@123456",
-      },
+      payload: { email: "admin@fabricainfo.com", password: "Admin@123456" },
       headers: { "content-type": "application/json" },
     });
     expect(res.statusCode).toBe(201);
     const body = getJsonBody<SessionResponse>(res);
-    expect(body).toHaveProperty("accessToken");
     expect(typeof body.accessToken).toBe("string");
-    const setCookie = res.headers["set-cookie"];
-    expect(setCookie).toBeDefined();
+    const setCookie = res.headers["set-cookie"] as string;
     expect(setCookie).toContain("refreshToken=");
+    expect(setCookie).toContain("HttpOnly");
+  });
+
+  it("should return 429 after exceeding the rate limit", async () => {
+    const payload = { email: "admin@fabricainfo.com", password: "WrongPass" };
+    const headers = { "content-type": "application/json" };
+
+    for (let i = 0; i < 5; i++) {
+      await fastify.inject({
+        method: "POST",
+        url: "/sessions",
+        payload,
+        headers,
+      });
+    }
+
+    const res = await fastify.inject({
+      method: "POST",
+      url: "/sessions",
+      payload,
+      headers,
+    });
+    expect(res.statusCode).toBe(429);
   });
 });
