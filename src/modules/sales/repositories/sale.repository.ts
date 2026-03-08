@@ -371,6 +371,84 @@ export class SaleRepository {
     return this.prisma.sale.count({ where: whereClause });
   }
 
+  /**
+   * Vendas em período para relatório (com user e payments para agregação).
+   * Filtros opcionais: userId, paymentMethod (vendas que tenham ao menos um pagamento com esse método).
+   */
+  async findForReport(
+    customerLicenseId: bigint,
+    startDate?: Date,
+    endDate?: Date,
+    userId?: bigint,
+    paymentMethod?: string,
+  ): Promise<SaleEntity[]> {
+    const whereClause: any = {
+      customerLicenseId,
+      deletedAt: null,
+      status: 'PAID',
+    };
+
+    if (startDate || endDate) {
+      whereClause.createdAt = {};
+      if (startDate) whereClause.createdAt.gte = startDate;
+      if (endDate) whereClause.createdAt.lte = endDate;
+    }
+
+    if (userId) {
+      whereClause.userId = userId;
+    }
+
+    if (paymentMethod) {
+      whereClause.payments = {
+        some: { method: paymentMethod, deletedAt: null },
+      };
+    }
+
+    const sales = await this.prisma.sale.findMany({
+      where: whereClause,
+      include: {
+        items: true,
+        payments: { where: { deletedAt: null } },
+        user: { select: { id: true, uuid: true, name: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return sales.map(
+      (sale) =>
+        new SaleEntity({
+          ...sale,
+          status: sale.status as SaleStatus,
+          customer: sale.customerId
+            ? new CustomerEntity({ id: sale.customerId })
+            : undefined,
+          user: new UserEntity({
+            id: sale.userId,
+            uuid: (sale as any).user?.uuid,
+            name: (sale as any).user?.name,
+          }),
+          cashierSession: new CashierSessionEntity({
+            id: sale.cashierSessionId,
+          }),
+          items: sale.items.map(
+            (saleItem) =>
+              new SaleItemEntity({
+                ...saleItem,
+                product: new ProductEntity({ id: saleItem.productId }),
+              }),
+          ),
+          payments: sale.payments.map(
+            (salePayment) =>
+              new SalePaymentEntity({
+                ...salePayment,
+                installments: salePayment.installments ?? undefined,
+                method: salePayment.method as PaymentMethod,
+              }),
+          ),
+        }),
+    );
+  }
+
   async findByUuid(
     uuid: string,
     customerLicenseId: bigint,
@@ -430,7 +508,7 @@ export class SaleRepository {
       debt: sale.debt
         ? new CustomerDebtEntity({
             ...sale.debt,
-            status: sale.debt.status as 'PENDING' | 'PARTIALLY_PAID' | 'PAID',
+            status: sale.debt.status as 'PENDING' | 'PARTIAL' | 'PAID',
             customer: sale.debt.customer
               ? new CustomerEntity({
                   ...sale.debt.customer,

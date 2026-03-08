@@ -62,11 +62,11 @@ export class FindAccountsReceivableUseCase {
     // Ordenar dívidas dentro de cada cliente (PENDING/PARTIAL primeiro, depois por vencimento)
     const statusPriority: Record<CustomerDebtStatus, number> = {
       PENDING: 0,
-      PARTIALLY_PAID: 0,
+      PARTIAL: 0,
       PAID: 1,
     };
     const sortDebts = (debts: CustomerDebtEntity[]) =>
-      debts.sort((a, b) => {
+      debts.toSorted((a, b) => {
         const pa = statusPriority[a.status];
         const pb = statusPriority[b.status];
         if (pa !== pb) return pa - pb;
@@ -83,17 +83,17 @@ export class FindAccountsReceivableUseCase {
 
     // Montar itens: um por cliente, com suas dívidas já ordenadas
     const allItems: AccountsReceivableItem[] = [];
-    for (const [_, debts] of byCustomer) {
-      sortDebts(debts);
-      const first = debts[0];
+    for (const [, debts] of byCustomer) {
+      const sortedDebts = sortDebts(debts);
+      const first = sortedDebts[0];
       allItems.push({
         customer: first.customer!,
-        debts,
+        debts: sortedDebts,
       });
     }
 
     // Ordenar itens (clientes): priorizar quem tem PENDING/PARTIAL, depois por próximo vencimento
-    allItems.sort((a, b) => {
+    const sortedItems = allItems.toSorted((a, b) => {
       const aMinPriority = Math.min(
         ...a.debts.map((d) => statusPriority[d.status]),
       );
@@ -112,10 +112,10 @@ export class FindAccountsReceivableUseCase {
       return aFirstDue.getTime() - bFirstDue.getTime();
     });
 
-    const total = allItems.length;
+    const total = sortedItems.length;
     const start = (page - 1) * limit;
     const end = start + limit;
-    const paginated = allItems.slice(start, end);
+    const paginated = sortedItems.slice(start, end);
 
     return {
       items: paginated,

@@ -13,7 +13,7 @@ export class CustomerDebtEntity extends BaseEntity {
   totalAmount: number;
   paidAmount: number;
   installmentsCount: number;
-  status: 'PENDING' | 'PARTIALLY_PAID' | 'PAID';
+  status: 'PENDING' | 'PARTIAL' | 'PAID';
   installments?: CustomerDebtInstallmentEntity[];
 
   constructor(partial: Partial<CustomerDebtEntity>) {

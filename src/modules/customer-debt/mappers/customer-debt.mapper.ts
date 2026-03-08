@@ -21,6 +21,24 @@ export abstract class CustomerDebtMapper {
     debt: CustomerDebtEntity,
     paymentHistory?: PaymentHistoryItem[],
   ) {
+    return CustomerDebtMapper.toResponseInternal(debt, true, paymentHistory);
+  }
+
+  /**
+   * Mesmo que toResponse, mas sem incluir customer (evita duplicação em listagens como contas a receber).
+   */
+  static toResponseWithoutCustomer(
+    debt: CustomerDebtEntity,
+    paymentHistory?: PaymentHistoryItem[],
+  ) {
+    return CustomerDebtMapper.toResponseInternal(debt, false, paymentHistory);
+  }
+
+  private static toResponseInternal(
+    debt: CustomerDebtEntity,
+    includeCustomer: boolean,
+    paymentHistory?: PaymentHistoryItem[],
+  ) {
     const { id, saleId, customerId, customerLicenseId, ...debtResponse } = debt;
     void id;
     void saleId;
@@ -39,12 +57,14 @@ export abstract class CustomerDebtMapper {
       );
     }
 
-    if (debtResponse.customer) {
+    if (includeCustomer && debtResponse.customer) {
       const { id, customerLicenseId, ...customerResponse } =
         debtResponse.customer as any;
       void id;
       void customerLicenseId;
       debtResponse.customer = customerResponse;
+    } else if (!includeCustomer && debtResponse.customer !== undefined) {
+      delete debtResponse.customer;
     }
 
     const links = [
@@ -76,5 +96,29 @@ export abstract class CustomerDebtMapper {
         description: 'Listar todos os fiados',
       },
     ]);
+  }
+
+  /** Parcela para relatório de vencimentos (sem _links por item). */
+  static toInstallmentReportItem(
+    installment: {
+      uuid: string;
+      amount: number;
+      dueDate: Date;
+      status: string;
+      installmentNumber: number;
+    },
+    debt: CustomerDebtEntity,
+  ) {
+    return {
+      uuid: installment.uuid,
+      installmentNumber: installment.installmentNumber,
+      amount: installment.amount,
+      dueDate: installment.dueDate,
+      status: installment.status,
+      debtUuid: debt.uuid,
+      customer: debt.customer
+        ? CustomerDebtMapper.toCustomerResponse(debt.customer)
+        : undefined,
+    };
   }
 }

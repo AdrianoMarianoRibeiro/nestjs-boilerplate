@@ -7,6 +7,12 @@ export class NormalizeEmptyStringsPipe implements PipeTransform {
   }
 
   private normalize(value: unknown, key?: string): unknown {
+    // Não alterar streams e buffers (upload de arquivos)
+    if (value === null || value === undefined) return value;
+    if (Buffer.isBuffer(value)) return value;
+    if (this.isStream(value)) return value;
+    if (this.isFileLike(value)) return value;
+
     if (typeof value === 'string') {
       const trimmed = value.trim();
 
@@ -28,16 +34,33 @@ export class NormalizeEmptyStringsPipe implements PipeTransform {
     if (value && typeof value === 'object') {
       const normalizedObject: Record<string, unknown> = {};
 
-      for (const [key, item] of Object.entries(
+      for (const [entryKey, item] of Object.entries(
         value as Record<string, unknown>,
       )) {
-        normalizedObject[key] = this.normalize(item, key);
+        normalizedObject[entryKey] = this.normalize(item, entryKey);
       }
 
       return normalizedObject;
     }
 
     return value;
+  }
+
+  private isStream(value: unknown): boolean {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      typeof (value as { pipe?: unknown }).pipe === 'function'
+    );
+  }
+
+  private isFileLike(value: unknown): boolean {
+    if (!value || typeof value !== 'object') return false;
+    const obj = value as Record<string, unknown>;
+    // Objeto de arquivo multipart (ex.: fastify-multipart): stream ou .file (stream)
+    if (this.isStream(obj)) return true;
+    if (typeof obj.file !== 'undefined' && this.isStream(obj.file)) return true;
+    return false;
   }
 
   private shouldUnmask(propertyKey: string): boolean {

@@ -193,11 +193,11 @@ export class CustomerDebtRepository {
     }
 
     const newPaidAmount = debt.paidAmount + amount;
-    let newStatus: 'PENDING' | 'PARTIALLY_PAID' | 'PAID';
+    let newStatus: 'PENDING' | 'PARTIAL' | 'PAID';
     if (newPaidAmount <= 0) {
       newStatus = 'PENDING';
     } else if (newPaidAmount < debt.totalAmount) {
-      newStatus = 'PARTIALLY_PAID';
+      newStatus = 'PARTIAL';
     } else {
       newStatus = 'PAID';
     }
@@ -421,7 +421,7 @@ export class CustomerDebtRepository {
         const allPaid = debt.installments.every(
           (inst) => inst.status === 'PAID',
         );
-        const newStatus = allPaid ? 'PAID' : 'PARTIALLY_PAID';
+        const newStatus = allPaid ? 'PAID' : 'PARTIAL';
         await transaction.customerDebt.update({
           where: { id: debt.id },
           data: { status: newStatus },
@@ -484,7 +484,7 @@ export class CustomerDebtRepository {
       const allPaid = debt!.installments.every(
         (installment) => installment.status === 'PAID',
       );
-      const newStatus = allPaid ? 'PAID' : 'PARTIALLY_PAID';
+      const newStatus = allPaid ? 'PAID' : 'PARTIAL';
 
       await transaction.customerDebt.update({
         where: { id: debtId },
@@ -504,6 +504,67 @@ export class CustomerDebtRepository {
 
       return this.mapToEntity(updatedDebt!);
     });
+  }
+
+  /**
+   * Parcelas para relatório: filtro por data de vencimento e opcionalmente status.
+   * Retorna parcelas com dívida e cliente para relatório de vencimentos.
+   */
+  async findInstallmentsForReport(
+    customerLicenseId: bigint,
+    options: {
+      dueDateFrom?: Date;
+      dueDateTo?: Date;
+      status?: ('PENDING' | 'PAID' | 'OVERDUE')[];
+    },
+  ): Promise<
+    {
+      installment: CustomerDebtInstallmentEntity;
+      debt: CustomerDebtEntity;
+    }[]
+  > {
+    const whereClause: any = {
+      deletedAt: null,
+      customerDebt: {
+        customerLicenseId,
+        deletedAt: null,
+      },
+    };
+
+    if (options.dueDateFrom || options.dueDateTo) {
+      whereClause.dueDate = {};
+      if (options.dueDateFrom) whereClause.dueDate.gte = options.dueDateFrom;
+      if (options.dueDateTo) whereClause.dueDate.lte = options.dueDateTo;
+    }
+
+    if (options.status?.length) {
+      whereClause.status = { in: options.status };
+    }
+
+    const installments = await this.prisma.customerDebtInstallment.findMany({
+      where: whereClause,
+      include: {
+        customerDebt: {
+          include: {
+            customer: true,
+            installments: {
+              where: { deletedAt: null },
+              orderBy: { installmentNumber: 'asc' },
+            },
+          },
+        },
+      },
+      orderBy: { dueDate: 'asc' },
+    });
+
+    return installments.map((inst) => ({
+      installment: new CustomerDebtInstallmentEntity({
+        ...inst,
+        paidAt: inst.paidAt ?? undefined,
+        status: inst.status as 'PENDING' | 'PAID' | 'OVERDUE',
+      }),
+      debt: this.mapToEntity(inst.customerDebt),
+    }));
   }
 
   async findPaymentHistoryByDebtUuid(
@@ -534,7 +595,7 @@ export class CustomerDebtRepository {
   private mapToEntity(debt: any): CustomerDebtEntity {
     return new CustomerDebtEntity({
       ...debt,
-      status: debt.status as 'PENDING' | 'PARTIALLY_PAID' | 'PAID',
+      status: debt.status as 'PENDING' | 'PARTIAL' | 'PAID',
       customer: debt.customer ? new CustomerEntity(debt.customer) : undefined,
       installments: debt.installments?.map(
         (installment: any) =>

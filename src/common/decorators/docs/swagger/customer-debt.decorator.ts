@@ -100,7 +100,7 @@ export function ApiFindAccountsReceivable() {
     ApiOperation({
       summary: 'Listar contas a receber (cards)',
       description:
-        'Retorna uma lista paginada em que cada item é um cliente com todas as suas dívidas (um único item por cliente). Prioriza clientes com dívidas PENDING e PARTIALLY_PAID. Estrutura: data.items[] = { customer, debts[] }.',
+        'Retorna uma lista paginada em que cada item é um cliente com todas as suas dívidas (um único item por cliente). Prioriza clientes com dívidas PENDING e PARTIAL. Estrutura: data.items[] = { customer, debts[] }.',
     }),
     ApiQuery({
       name: 'page',
@@ -124,8 +124,8 @@ export function ApiFindAccountsReceivable() {
       name: 'status',
       required: false,
       description:
-        'Filtrar por status: PENDING, PARTIALLY_PAID ou PAID. Se não informado, retorna todos.',
-      enum: ['PENDING', 'PARTIALLY_PAID', 'PAID'],
+        'Filtrar por status: PENDING, PARTIAL ou PAID. Se não informado, retorna todos.',
+      enum: ['PENDING', 'PARTIAL', 'PAID'],
     }),
     ApiResponse({
       status: HttpStatus.OK,
@@ -206,7 +206,7 @@ export function ApiPayInstallment() {
     ApiOperation({
       summary: 'Pagar parcela de fiado',
       description:
-        'Registra o pagamento de uma parcela específica do fiado. Atualiza automaticamente o status da parcela e do fiado (PARTIALLY_PAID ou PAID).',
+        'Registra o pagamento de uma parcela específica do fiado. Atualiza automaticamente o status da parcela e do fiado (PARTIAL ou PAID).',
     }),
     ApiBody({
       schema: {
@@ -248,7 +248,7 @@ export function ApiRegisterDebtPayment() {
     ApiOperation({
       summary: 'Registrar pagamento de dívida (total ou parcial)',
       description:
-        'Registra um pagamento para a dívida informada. O valor pode ser total (igual ao restante) ou parcial (menor que o restante). Atualiza o paidAmount e o status da dívida (PENDING, PARTIALLY_PAID, PAID).',
+        'Registra um pagamento para a dívida informada. O valor pode ser total (igual ao restante) ou parcial (menor que o restante). Atualiza o paidAmount e o status da dívida (PENDING, PARTIAL, PAID).',
     }),
     ApiParam({
       name: 'uuid',
@@ -287,6 +287,94 @@ export function ApiRegisterDebtPayment() {
     ApiResponse({
       status: HttpStatus.NOT_FOUND,
       description: 'Dívida não encontrada.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+/**
+ * Documenta GET /customer-debts/reports/by-due-date
+ * Relatório de vencimentos por data de vencimento.
+ */
+export function ApiFindReceivablesByDueDateReport() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Relatório de contas a receber por data de vencimento',
+      description:
+        'Retorna parcelas (a receber) filtradas por intervalo de data de vencimento. ' +
+        'Opcionalmente filtra por status da parcela (PENDING, OVERDUE, PAID). ' +
+        'Inclui totais e agrupamento por data de vencimento.',
+    }),
+    ApiQuery({
+      name: 'startDate',
+      required: false,
+      description: 'Data de início do vencimento (YYYY-MM-DD)',
+      type: String,
+      example: '2026-01-01',
+    }),
+    ApiQuery({
+      name: 'endDate',
+      required: false,
+      description: 'Data de fim do vencimento (YYYY-MM-DD)',
+      type: String,
+      example: '2026-01-31',
+    }),
+    ApiQuery({
+      name: 'status',
+      required: false,
+      description: 'Filtrar por status da parcela',
+      enum: ['PENDING', 'OVERDUE', 'PAID'],
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Lista de parcelas no período com summary (totalAmount, totalCount, byDueDate).',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não associado a licença de cliente.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+/**
+ * Documenta GET /customer-debts/reports/due-next-days
+ * Parcelas a vencer nos próximos N dias.
+ */
+export function ApiFindInstallmentsDueNextDays() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Parcelas a vencer nos próximos N dias',
+      description:
+        'Retorna parcelas com status PENDING cuja data de vencimento está entre hoje e hoje + N dias. ' +
+        'Útil para cobrança. Parâmetro days (padrão: 7, máx: 365).',
+    }),
+    ApiQuery({
+      name: 'days',
+      required: false,
+      description: 'Número de dias a partir de hoje (padrão: 7)',
+      type: Number,
+      example: 7,
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Lista de parcelas a vencer com summary (totalAmount, totalCount, fromDate, toDate, days).',
+    }),
+    ApiResponse({
+      status: HttpStatus.FORBIDDEN,
+      description: 'Usuário não associado a licença de cliente.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,

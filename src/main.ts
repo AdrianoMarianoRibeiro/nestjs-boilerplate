@@ -15,6 +15,7 @@ import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { BigIntInterceptor } from './common/interceptors/bigint.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { NormalizeEmptyStringsPipe } from './common/pipes/normalize-empty-strings.pipe';
 
 /**
  * Verifica se uma porta está disponível
@@ -225,6 +226,9 @@ async function bootstrap() {
   }
 
   app.useGlobalFilters(new AllExceptionsFilter());
+
+  // Normalização global (trim, string vazia → null, remoção de máscara em phone/cpf/etc.)
+  app.useGlobalPipes(new NormalizeEmptyStringsPipe());
 
   // Global Validation Pipe com configurações otimizadas
   app.useGlobalPipes(

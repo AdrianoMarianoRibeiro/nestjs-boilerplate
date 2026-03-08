@@ -1,6 +1,7 @@
 import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
 import {
   ApiGetDashboardSalesByPeriod,
+  ApiGetDashboardSalesReport,
   ApiGetDashboardSummary,
   ApiGetDashboardTransactions,
 } from '../../common/decorators/docs/swagger/dashboard.decorator';
@@ -15,12 +16,15 @@ import { UserEntity } from '../users/entities/user.entity';
 import { QueryDashboardSalesDto } from './dto/query-dashboard-sales.dto';
 import { QueryDashboardSummaryDto } from './dto/query-dashboard-summary.dto';
 import { QueryDashboardTransactionsDto } from './dto/query-dashboard-transactions.dto';
+import { QuerySalesReportDto } from './dto/query-sales-report.dto';
 import { DashboardTransactionEntity } from './entities/dashboard-transaction.entity';
 import { DashboardSummaryMapper } from './mappers/dashboard-summary.mapper';
 import { DashboardTransactionMapper } from './mappers/dashboard-transaction.mapper';
 import { GetDashboardSalesByPeriodUseCase } from './use-cases/get-dashboard-sales-by-period.use-case';
 import { GetDashboardSummaryUseCase } from './use-cases/get-dashboard-summary.use-case';
 import { GetDashboardTransactionsUseCase } from './use-cases/get-dashboard-transactions.use-case';
+import { GetSalesReportUseCase } from './use-cases/get-sales-report.use-case';
+import { SalesReportMapper } from './mappers/sales-report.mapper';
 
 @Controller('dashboard')
 export class DashboardController {
@@ -28,6 +32,7 @@ export class DashboardController {
     private readonly getDashboardSummaryUseCase: GetDashboardSummaryUseCase,
     private readonly getDashboardTransactionsUseCase: GetDashboardTransactionsUseCase,
     private readonly getDashboardSalesByPeriodUseCase: GetDashboardSalesByPeriodUseCase,
+    private readonly getSalesReportUseCase: GetSalesReportUseCase,
   ) {}
 
   @ApiGetDashboardSummary()
@@ -108,6 +113,24 @@ export class DashboardController {
         meta,
         _links: SaleMapper.toLinksDefault()._links,
       },
+    });
+  }
+
+  @ApiGetDashboardSalesReport()
+  @Roles('ADMIN', 'OPERATOR')
+  @Get('reports/sales')
+  async getSalesReport(
+    @Query() queryDto: QuerySalesReportDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<unknown>> {
+    const result = await this.getSalesReportUseCase.execute(
+      queryDto,
+      currentUser,
+    );
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: SalesReportMapper.toResponse(result),
     });
   }
 }
