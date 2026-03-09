@@ -20,6 +20,7 @@ import {
   ApiPayInstallment,
   ApiPayInstallmentBatch,
   ApiRegisterDebtPayment,
+  ApiRegisterPaymentForCustomer,
 } from '../../common/decorators/docs/swagger/customer-debt.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/decorators/user-auth.decorator';
@@ -35,6 +36,7 @@ import { QueryReceivablesByDueDateDto } from './dto/query-receivables-by-due-dat
 import { PayInstallmentBatchDto } from './dto/pay-installment-batch.dto';
 import { PayInstallmentDto } from './dto/pay-installment.dto';
 import { RegisterDebtPaymentDto } from './dto/register-debt-payment.dto';
+import { RegisterPaymentForCustomerDto } from './dto/register-payment-for-customer.dto';
 import { CustomerDebtEntity } from './entities/customer-debt.entity';
 import { CustomerDebtMapper } from './mappers/customer-debt.mapper';
 import { CreateCustomerDebtWithoutSaleUseCase } from './use-cases/create-customer-debt-without-sale.use-case';
@@ -47,6 +49,7 @@ import { GetPaymentHistoryUseCase } from './use-cases/get-payment-history.use-ca
 import { PayInstallmentBatchUseCase } from './use-cases/pay-installment-batch.use-case';
 import { PayInstallmentUseCase } from './use-cases/pay-installment.use-case';
 import { RegisterDebtPaymentUseCase } from './use-cases/register-debt-payment.use-case';
+import { RegisterPaymentForCustomerUseCase } from './use-cases/register-payment-for-customer.use-case';
 
 @Roles('ADMIN', 'OPERATOR')
 @Controller('customer-debts')
@@ -56,6 +59,7 @@ export class CustomerDebtController {
     private readonly registerDebtPaymentUseCase: RegisterDebtPaymentUseCase,
     private readonly findAllCustomerDebtsUseCase: FindAllCustomerDebtsUseCase,
     private readonly findAccountsReceivableUseCase: FindAccountsReceivableUseCase,
+    private readonly registerPaymentForCustomerUseCase: RegisterPaymentForCustomerUseCase,
     private readonly findReceivablesByDueDateReportUseCase: FindReceivablesByDueDateReportUseCase,
     private readonly findInstallmentsDueNextDaysUseCase: FindInstallmentsDueNextDaysUseCase,
     private readonly findCustomerDebtByUuidUseCase: FindCustomerDebtByUuidUseCase,
@@ -92,6 +96,31 @@ export class CustomerDebtController {
           queryDto.limit || 10,
         ),
         _links: CustomerDebtMapper.toLinksDefault()._links,
+      },
+    });
+  }
+
+  @ApiRegisterPaymentForCustomer()
+  @Patch('accounts-receivable/payments')
+  @HttpCode(HttpStatus.OK)
+  async registerPaymentForCustomer(
+    @Body() dto: RegisterPaymentForCustomerDto,
+    @AuthUser() currentUser: UserEntity,
+  ): Promise<IResponse<unknown>> {
+    const result = await this.registerPaymentForCustomerUseCase.execute(
+      dto,
+      currentUser,
+    );
+    return ResponseApiMapper.toResponse({
+      statusCode: HttpStatus.OK,
+      message: 'Operação realizada com sucesso!',
+      data: {
+        applied: result.applied.map((item) => ({
+          debt: CustomerDebtMapper.toResponse(item.debt),
+          amountApplied: item.amountApplied,
+        })),
+        totalApplied: result.totalApplied,
+        remainingAmount: result.remainingAmount,
       },
     });
   }

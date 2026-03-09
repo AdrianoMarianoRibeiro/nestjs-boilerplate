@@ -254,6 +254,139 @@ export class CustomerDebtRepository {
     return updatedDebt ? this.mapToEntity(updatedDebt) : null;
   }
 
+  /**
+   * Aplica um valor às dívidas de um cliente (1 ou N), na ordem das mais antigas.
+   * O valor é distribuído sequencialmente até acabar ou não haver mais dívidas pendentes.
+   */
+  async registerPaymentForCustomer(
+    customerUuid: string,
+    customerLicenseId: bigint,
+    amount: number,
+  ): Promise<{
+    applied: { debt: CustomerDebtEntity; amountApplied: number }[];
+    totalApplied: number;
+    remainingAmount: number;
+  }> {
+    const customer = await this.prisma.customer.findFirst({
+      where: {
+        uuid: customerUuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+    });
+
+    if (!customer) {
+      throw new Error('CUSTOMER_NOT_FOUND');
+    }
+
+    const debts = await this.prisma.customerDebt.findMany({
+      where: {
+        customerId: customer.id,
+        customerLicenseId,
+        deletedAt: null,
+        status: { in: ['PENDING', 'PARTIAL'] },
+      },
+      include: {
+        installments: {
+          where: { deletedAt: null },
+          orderBy: { installmentNumber: 'asc' },
+        },
+        customer: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    if (debts.length === 0 || amount <= 0) {
+      return { applied: [], totalApplied: 0, remainingAmount: amount };
+    }
+
+    let remainingToApply = amount;
+    const applied: { debt: any; amountApplied: number }[] = [];
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      for (const debt of debts) {
+        if (remainingToApply <= 0) break;
+
+        const debtRemaining = debt.totalAmount - debt.paidAmount;
+        const amountToApply = Math.min(remainingToApply, debtRemaining);
+        if (amountToApply <= 0) continue;
+
+        const newPaidAmount = debt.paidAmount + amountToApply;
+        let newStatus: 'PENDING' | 'PARTIAL' | 'PAID';
+        if (newPaidAmount >= debt.totalAmount) {
+          newStatus = 'PAID';
+        } else {
+          newStatus = 'PARTIAL';
+        }
+
+        const now = new Date();
+
+        await tx.customerDebt.update({
+          where: { id: debt.id },
+          data: { paidAmount: newPaidAmount, status: newStatus },
+        });
+
+        await tx.customerDebtPayment.create({
+          data: {
+            customerDebtId: debt.id,
+            amount: amountToApply,
+            paidAt: now,
+          },
+        });
+
+        let allocated = 0;
+        for (const inst of debt.installments) {
+          if (inst.status === 'PAID') {
+            allocated += inst.amount;
+            continue;
+          }
+          if (allocated + inst.amount <= newPaidAmount) {
+            await tx.customerDebtInstallment.update({
+              where: { id: inst.id },
+              data: { status: 'PAID', paidAt: now },
+            });
+            allocated += inst.amount;
+          } else {
+            break;
+          }
+        }
+
+        remainingToApply -= amountToApply;
+        const updatedDebt = await tx.customerDebt.findUnique({
+          where: { id: debt.id },
+          include: {
+            installments: {
+              where: { deletedAt: null },
+              orderBy: { installmentNumber: 'asc' },
+            },
+            customer: true,
+          },
+        });
+        if (updatedDebt) {
+          applied.push({
+            debt: updatedDebt,
+            amountApplied: amountToApply,
+          });
+        }
+      }
+
+      return {
+        applied,
+        totalApplied: amount - remainingToApply,
+        remainingAmount: remainingToApply,
+      };
+    });
+
+    return {
+      applied: result.applied.map((item) => ({
+        debt: this.mapToEntity(item.debt),
+        amountApplied: item.amountApplied,
+      })),
+      totalApplied: result.totalApplied,
+      remainingAmount: result.remainingAmount,
+    };
+  }
+
   async findInstallmentByUuid(
     installmentUuid: string,
     customerLicenseId: bigint,

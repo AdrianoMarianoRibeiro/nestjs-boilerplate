@@ -9,6 +9,7 @@ import { FindInstallmentsDueNextDaysUseCase } from './use-cases/find-installment
 import { FindReceivablesByDueDateReportUseCase } from './use-cases/find-receivables-by-due-date-report.use-case';
 import { GetPaymentHistoryUseCase } from './use-cases/get-payment-history.use-case';
 import { RegisterDebtPaymentUseCase } from './use-cases/register-debt-payment.use-case';
+import { RegisterPaymentForCustomerUseCase } from './use-cases/register-payment-for-customer.use-case';
 import { PayInstallmentUseCase } from './use-cases/pay-installment.use-case';
 import { PayInstallmentBatchUseCase } from './use-cases/pay-installment-batch.use-case';
 import { PrismaModule } from '../../common/prisma/prisma.module';
@@ -28,6 +29,7 @@ import { CustomersModule } from '../customers/customers.module';
     FindCustomerDebtByUuidUseCase,
     GetPaymentHistoryUseCase,
     RegisterDebtPaymentUseCase,
+    RegisterPaymentForCustomerUseCase,
     PayInstallmentUseCase,
     PayInstallmentBatchUseCase,
   ],

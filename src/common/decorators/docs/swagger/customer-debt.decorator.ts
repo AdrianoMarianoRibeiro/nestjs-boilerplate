@@ -10,6 +10,7 @@ import {
 } from '@nestjs/swagger';
 import { CreateCustomerDebtWithoutSaleDto } from '../../../../modules/customer-debt/dto/create-customer-debt-without-sale.dto';
 import { RegisterDebtPaymentDto } from '../../../../modules/customer-debt/dto/register-debt-payment.dto';
+import { RegisterPaymentForCustomerDto } from '../../../../modules/customer-debt/dto/register-payment-for-customer.dto';
 
 export function ApiCreateCustomerDebtWithoutSale() {
   return applyDecorators(
@@ -287,6 +288,51 @@ export function ApiRegisterDebtPayment() {
     ApiResponse({
       status: HttpStatus.NOT_FOUND,
       description: 'Dívida não encontrada.',
+    }),
+    ApiResponse({
+      status: HttpStatus.UNAUTHORIZED,
+      description: 'Não autorizado.',
+    }),
+  );
+}
+
+/**
+ * Documenta POST /customer-debts/accounts-receivable/payments
+ * Dar baixa com um valor que pode quitar 1 ou N dívidas do mesmo cliente.
+ */
+export function ApiRegisterPaymentForCustomer() {
+  return applyDecorators(
+    ApiTags('CustomerDebt'),
+    ApiBearerAuth('bearer'),
+    ApiOperation({
+      summary: 'Dar baixa por cliente (1 ou N dívidas)',
+      description:
+        'Informe o UUID do cliente e o valor. O valor é aplicado às dívidas desse cliente na ordem das mais antigas primeiro, podendo quitar uma ou várias dívidas até o valor acabar. Retorna as dívidas que receberam baixa e o valor restante (se houver).',
+    }),
+    ApiBody({
+      type: RegisterPaymentForCustomerDto,
+      description: 'UUID do cliente e valor do pagamento',
+      examples: {
+        body: {
+          value: {
+            customerUuid: '019cc4cf-d1ef-7281-a543-7dae4c7b16d6',
+            amount: 500,
+          },
+        },
+      },
+    }),
+    ApiResponse({
+      status: HttpStatus.OK,
+      description:
+        'Baixa aplicada. Retorna applied (lista de dívidas que receberam pagamento e valor aplicado em cada uma), totalApplied e remainingAmount.',
+    }),
+    ApiResponse({
+      status: HttpStatus.BAD_REQUEST,
+      description: 'Valor inválido ou customerUuid inválido.',
+    }),
+    ApiResponse({
+      status: HttpStatus.NOT_FOUND,
+      description: 'Cliente não encontrado.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
