@@ -110,7 +110,7 @@ async function bootstrap() {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'blob:', 'http://localhost:3335'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://inova-sistemas.cloud'],
       },
     },
 
