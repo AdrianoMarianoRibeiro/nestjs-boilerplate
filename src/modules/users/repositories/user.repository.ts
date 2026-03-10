@@ -29,8 +29,8 @@ const userIncludeWithLicenses = {
 function whereSharedLicenses(currentUser: UserEntity): {
   userCustomerLicenses?: { some: { customerLicenseId: { in: bigint[] } } };
 } {
-  const ids = currentUser.customerLicenseIds;
-  if (ids.length === 0) return {};
+  const ids = currentUser.customerLicenseIds ?? [];
+  if (!ids.length) return {};
   return {
     userCustomerLicenses: {
       some: { customerLicenseId: { in: ids } },

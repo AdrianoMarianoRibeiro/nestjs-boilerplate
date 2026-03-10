@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { UsersModule } from './modules/users/users.module';
 import { CustomersModule } from './modules/customers/customers.module';
@@ -20,8 +20,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { JwtBlacklistGuard } from './common/guards/jwt-blacklist.guard';
 import { RolesGuard } from './common/guards/roles.guard';
-import { ThrottlerModule } from '@nestjs/throttler';
-import { ThrottlerProxyGuard } from './common/guards/throttler-proxy.guard';
+// import { ThrottlerModule } from '@nestjs/throttler';
+// import { ThrottlerProxyGuard } from './common/guards/throttler-proxy.guard';
 import { validateEnvironmentVariables } from './common/config/env.validation';
 
 @Module({
@@ -30,49 +30,49 @@ import { validateEnvironmentVariables } from './common/config/env.validation';
       isGlobal: true,
       validate: validateEnvironmentVariables,
     }),
-    ThrottlerModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        const isDevelopment = config.get<string>('NODE_ENV') === 'development';
+    // ThrottlerModule.forRootAsync({
+    //   imports: [ConfigModule],
+    //   inject: [ConfigService],
+    //   useFactory: (config: ConfigService) => {
+    //     const isDevelopment = config.get<string>('NODE_ENV') === 'development';
 
-        return {
-          throttlers: [
-            {
-              name: 'global',
-              ttl: config.get<number>('RATE_LIMIT_TTL', 60000), // 1 minuto
-              limit: config.get<number>('RATE_LIMIT_LIMIT', 100), // 60 requisições
-              blockDuration: 900000, // Bloquear por 15 minutos
-            },
-            {
-              name: 'auth',
-              ttl: config.get<number>('RATE_LIMIT_AUTH_TTL', 900000), // 15 minutos
-              limit: config.get<number>('RATE_LIMIT_AUTH_LIMIT', 10), // 5 tentativas
-              blockDuration: 900000, // Bloquear por 15 minutos
-            },
-            {
-              name: 'upload',
-              ttl: config.get<number>('RATE_LIMIT_UPLOAD_TTL', 3600000), // 1 hora
-              limit: config.get<number>('RATE_LIMIT_UPLOAD_LIMIT', 100), // 5 uploads
-              blockDuration: 1800000, // Bloquear por 30 minutos
-            },
-          ],
-          skipIf: (context: any) => {
-            // Em desenvolvimento, desabilitar rate limit
-            if (isDevelopment) {
-              return true;
-            }
-            // Ignorar health checks
-            const request = context.switchToHttp().getRequest();
-            return (
-              request.url === '/health' ||
-              request.url === '/api/v1/health' ||
-              request.url?.includes('health')
-            );
-          },
-        };
-      },
-    }),
+    //     return {
+    //       throttlers: [
+    //         {
+    //           name: 'global',
+    //           ttl: config.get<number>('RATE_LIMIT_TTL', 60000), // 1 minuto
+    //           limit: config.get<number>('RATE_LIMIT_LIMIT', 100), // 60 requisições
+    //           blockDuration: 900000, // Bloquear por 15 minutos
+    //         },
+    //         {
+    //           name: 'auth',
+    //           ttl: config.get<number>('RATE_LIMIT_AUTH_TTL', 900000), // 15 minutos
+    //           limit: config.get<number>('RATE_LIMIT_AUTH_LIMIT', 10), // 5 tentativas
+    //           blockDuration: 900000, // Bloquear por 15 minutos
+    //         },
+    //         {
+    //           name: 'upload',
+    //           ttl: config.get<number>('RATE_LIMIT_UPLOAD_TTL', 3600000), // 1 hora
+    //           limit: config.get<number>('RATE_LIMIT_UPLOAD_LIMIT', 100), // 5 uploads
+    //           blockDuration: 1800000, // Bloquear por 30 minutos
+    //         },
+    //       ],
+    //       skipIf: (context: any) => {
+    //         // Em desenvolvimento, desabilitar rate limit
+    //         if (isDevelopment) {
+    //           return true;
+    //         }
+    //         // Ignorar health checks
+    //         const request = context.switchToHttp().getRequest();
+    //         return (
+    //           request.url === '/health' ||
+    //           request.url === '/api/v1/health' ||
+    //           request.url?.includes('health')
+    //         );
+    //       },
+    //     };
+    //   },
+    // }),
     PrismaModule,
     AuthModule,
     HealthModule,
@@ -91,10 +91,10 @@ import { validateEnvironmentVariables } from './common/config/env.validation';
   ],
   controllers: [],
   providers: [
-    {
-      provide: APP_GUARD,
-      useClass: ThrottlerProxyGuard,
-    },
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: ThrottlerProxyGuard,
+    // },
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
