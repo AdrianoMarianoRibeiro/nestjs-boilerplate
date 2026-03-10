@@ -38,28 +38,12 @@ export class CreateUserUseCase {
       });
     }
 
-    const allowedUuids = new Set(myLicenses.map((license) => license.uuid));
-    const invalidUuids = dto.customerLicenseUuids.filter(
-      (uuid) => !allowedUuids.has(uuid),
-    );
-    if (invalidUuids.length > 0) {
-      throw new CustomException({
-        message: 'Atenção!',
-        statusCode: HttpStatus.BAD_REQUEST,
-        data: `Licenças inválidas ou sem permissão: ${invalidUuids.join(', ')}`,
-      });
-    }
-
-    const customerLicenseIds = myLicenses
-      .filter((license) => dto.customerLicenseUuids.includes(license.uuid))
-      .map((license) => license.id);
-
     const hashedPassword = await this.bcryptService.hash(dto.password);
 
     return this.userRepository.create({
       ...dto,
       password: hashedPassword,
-      customerLicenseIds,
+      customerLicenseIds: myLicenses.map((license) => license.id) ?? [],
     });
   }
 }
