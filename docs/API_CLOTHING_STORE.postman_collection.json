@@ -1146,7 +1146,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/customer-debts/accounts-receivable?page=1&limit=10&status=PENDING&search=",
+              "raw": "{{base_url}}/customer-debts/accounts-receivable?page=1&limit=10&status=PENDING&search=&startDate=2026-03-01&endDate=2026-03-31&customerName=",
               "host": ["{{base_url}}"],
               "path": ["customer-debts", "accounts-receivable"],
               "query": [
@@ -1168,11 +1168,49 @@
                 {
                   "key": "search",
                   "value": "",
-                  "description": "Termo de busca por nome do cliente, UUID ou status"
+                  "description": "Termo de busca por nome do cliente (case-insensitive, contains)"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2026-03-01",
+                  "description": "Data inicial de criação da dívida (fiado) (YYYY-MM-DD). Se vazio, não filtra pela data inicial."
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-03-31",
+                  "description": "Data final de criação da dívida (fiado) (YYYY-MM-DD). Se vazio, não filtra pela data final."
+                },
+                {
+                  "key": "customerName",
+                  "value": "",
+                  "description": "Nome do cliente para filtrar as contas a receber de um único cliente (busca por parte do nome)"
                 }
               ]
             },
-            "description": "Lista contas a receber com um único item por cliente. Cada item tem: customer (dados do cliente) e debts (array de dívidas desse cliente). Paginação por quantidade de clientes. Prioriza clientes com dívidas PENDING e PARTIAL. Resposta: data.items[] = { customer, debts[] }."
+            "description": "Lista contas a receber com um único item por cliente. Cada item tem: customer (dados do cliente) e debts (array de dívidas desse cliente). Paginação por quantidade de clientes. Filtros: status da dívida, período de vencimento (startDate/endDate) e cliente específico por nome (customerName). Prioriza clientes com dívidas PENDING e PARTIAL. Resposta: data.items[] = { customer, debts[] }."
+          },
+          "response": []
+        },
+        {
+          "name": "Dar baixa por cliente (1 ou N dívidas)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerUuid\": \"{{customer_uuid}}\",\n  \"amount\": 500\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customer-debts/accounts-receivable/payments",
+              "host": ["{{base_url}}"],
+              "path": ["customer-debts", "accounts-receivable", "payments"]
+            },
+            "description": "Informe o UUID do cliente (customer.uuid da listagem de contas a receber) e o valor. O valor é aplicado às dívidas desse cliente na ordem das mais antigas primeiro, podendo quitar uma ou várias dívidas até o valor acabar. Resposta: data.applied[] = { debt, amountApplied }, data.totalApplied, data.remainingAmount."
           },
           "response": []
         },
@@ -1307,7 +1345,7 @@
               "host": ["{{base_url}}"],
               "path": ["customer-debts", "{{customer_debt_uuid}}", "payments"]
             },
-            "description": "Registra um pagamento para a dívida informada. O valor pode ser total (igual ao restante) ou parcial (menor que o restante). Atualiza paidAmount e o status (PENDING, PARTIAL, PAID)."
+            "description": "Registra um pagamento para uma dívida específica. Na URL use o UUID da dívida (debts[].uuid na listagem de contas a receber). Body: { \"amount\": number }. O valor pode ser total ou parcial. Atualiza paidAmount e o status (PENDING, PARTIAL, PAID). Para dar baixa com um valor que pode quitar 1 ou N dívidas do mesmo cliente, use 'Dar baixa por cliente (1 ou N dívidas)'."
           },
           "response": []
         },

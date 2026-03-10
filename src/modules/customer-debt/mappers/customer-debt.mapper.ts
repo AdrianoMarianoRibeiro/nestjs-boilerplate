@@ -72,12 +72,19 @@ export abstract class CustomerDebtMapper {
       { rel: 'all', method: 'GET', href: '/customer-debts' },
     ];
 
-    if (debt.status !== 'PAID' && debt.installments) {
+    if (debt.status !== 'PAID') {
       links.push({
-        rel: 'pay-installment',
-        method: 'POST',
-        href: '/customer-debts/installments/pay',
+        rel: 'register-payment',
+        method: 'PATCH',
+        href: `/customer-debts/${debt.uuid}/payments`,
       });
+      if (debt.installments) {
+        links.push({
+          rel: 'pay-installment',
+          method: 'POST',
+          href: '/customer-debts/installments/pay',
+        });
+      }
     }
 
     if (paymentHistory !== undefined) {
