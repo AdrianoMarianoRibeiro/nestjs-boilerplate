@@ -95,19 +95,53 @@ export class CustomerDebtRepository {
    */
   async findAllByCustomerLicense(
     customerLicenseId: bigint,
-    search?: string,
+    options?: {
+      search?: string;
+      status?: 'PENDING' | 'PARTIAL' | 'PAID';
+      customerName?: string;
+      startDate?: Date;
+      endDate?: Date;
+    },
   ): Promise<CustomerDebtEntity[]> {
     const whereClause: any = {
       customerLicenseId,
       deletedAt: null,
     };
 
-    if (search) {
-      whereClause.OR = [
-        { uuid: { contains: search, mode: 'insensitive' } },
-        { status: { contains: search, mode: 'insensitive' } },
-        { customer: { name: { contains: search, mode: 'insensitive' } } },
-      ];
+    if (options?.status) {
+      whereClause.status = options.status;
+    }
+
+    if (options?.customerName) {
+      whereClause.customer = {
+        ...(whereClause.customer ?? {}),
+        name: {
+          contains: options.customerName,
+          mode: 'insensitive',
+        },
+      };
+    }
+
+    if (options?.startDate || options?.endDate) {
+      const createdAtFilter: any = {};
+      if (options.startDate) {
+        createdAtFilter.gte = options.startDate;
+      }
+      if (options.endDate) {
+        createdAtFilter.lte = options.endDate;
+      }
+
+      whereClause.createdAt = createdAtFilter;
+    }
+
+    if (options?.search) {
+      whereClause.customer = {
+        ...(whereClause.customer ?? {}),
+        name: {
+          contains: options.search,
+          mode: 'insensitive',
+        },
+      };
     }
 
     const debts = await this.prisma.customerDebt.findMany({

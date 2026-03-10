@@ -118,7 +118,8 @@ export function ApiFindAccountsReceivable() {
     ApiQuery({
       name: 'search',
       required: false,
-      description: 'Busca por nome do cliente, UUID da dívida ou status',
+      description:
+        'Busca por nome do cliente (case-insensitive). Se informado, aplica contains no nome do cliente.',
       type: String,
     }),
     ApiQuery({
@@ -127,6 +128,27 @@ export function ApiFindAccountsReceivable() {
       description:
         'Filtrar por status: PENDING, PARTIAL ou PAID. Se não informado, retorna todos.',
       enum: ['PENDING', 'PARTIAL', 'PAID'],
+    }),
+    ApiQuery({
+      name: 'startDate',
+      required: false,
+      description:
+        'Data inicial de criação da dívida (fiado) no formato YYYY-MM-DD. Se não informado, não filtra pela data inicial.',
+      type: String,
+    }),
+    ApiQuery({
+      name: 'endDate',
+      required: false,
+      description:
+        'Data final de criação da dívida (fiado) no formato YYYY-MM-DD. Se não informado, não filtra pela data final.',
+      type: String,
+    }),
+    ApiQuery({
+      name: 'customerName',
+      required: false,
+      description:
+        'Nome do cliente para filtrar as contas a receber de um único cliente (busca por parte do nome, case-insensitive).',
+      type: String,
     }),
     ApiResponse({
       status: HttpStatus.OK,

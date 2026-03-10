@@ -1,10 +1,12 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { CustomException } from '../../../common/exceptions/custom.exception';
-import { QueryDto } from '../../../common/dtos';
 import { UserEntity } from '../../users/entities/user.entity';
 import { CustomerDebtEntity } from '../entities/customer-debt.entity';
 import { CustomerDebtRepository } from '../repositories/customer-debt.repository';
-import { CustomerDebtStatus } from '../dto/accounts-receivable-query.dto';
+import {
+  AccountsReceivableQueryDto,
+  CustomerDebtStatus,
+} from '../dto/accounts-receivable-query.dto';
 
 /** Um item da listagem: um cliente com todas as suas dívidas */
 export interface AccountsReceivableItem {
@@ -24,7 +26,7 @@ export class FindAccountsReceivableUseCase {
   ) {}
 
   async executePaginated(
-    queryDto: QueryDto & { status?: CustomerDebtStatus },
+    queryDto: AccountsReceivableQueryDto,
     currentUser: UserEntity,
   ): Promise<AccountsReceivableResult> {
     const customerLicenseId = currentUser.customerLicenseId;
@@ -41,19 +43,29 @@ export class FindAccountsReceivableUseCase {
     const limit = queryDto.limit || 10;
     const search = queryDto.search;
 
+    const { status, startDate, endDate, customerName } = queryDto;
+
+    const startDateObj = startDate
+      ? new Date(startDate + 'T00:00:00.000Z')
+      : undefined;
+    const endDateObj = endDate
+      ? new Date(endDate + 'T23:59:59.999Z')
+      : undefined;
+
     const allDebts = await this.customerDebtRepository.findAllByCustomerLicense(
       customerLicenseId,
-      search,
+      {
+        search,
+        status,
+        customerName,
+        startDate: startDateObj,
+        endDate: endDateObj,
+      },
     );
-
-    // Filtrar por status, se informado
-    const filteredByStatus = queryDto.status
-      ? allDebts.filter((debt) => debt.status === queryDto.status)
-      : allDebts;
 
     // Agrupar por cliente (customerId): um único item da listagem por cliente
     const byCustomer = new Map<string, CustomerDebtEntity[]>();
-    for (const debt of filteredByStatus) {
+    for (const debt of allDebts) {
       const key = String(debt.customerId);
       if (!byCustomer.has(key)) byCustomer.set(key, []);
       byCustomer.get(key)!.push(debt);
