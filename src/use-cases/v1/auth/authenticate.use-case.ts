@@ -30,7 +30,7 @@ export class AuthenticateUseCase {
   }: AuthenticateUseCaseRequest): Promise<AuthenticateUseCaseResponse> {
     const user = await this.usersRepository.findByEmail(email);
 
-    if (!user) throw new WrongCredentialsError();
+    if (!user || !user.isActive) throw new WrongCredentialsError();
 
     const isPasswordValid = await this.hashComparer.compare(
       password,

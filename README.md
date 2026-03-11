@@ -135,7 +135,10 @@ POST /sessions/logout   → Invalida accessToken + refreshToken na blacklist do 
 | `POST` | `/sessions/logout` | JWT | Encerra sessão |
 | `GET` | `/users` | JWT + CASL `read/User` | Lista usuários |
 | `GET` | `/health` | público | Liveness/readiness check |
+| `GET` | `/queues` | JWT (Bearer) | Painel Bull Board — filas e jobs |
 | `GET` | `/api/docs` | — | Documentação Swagger |
+
+O painel **Bull Board** (`/queues`) exige um access token válido no header `Authorization: Bearer <accessToken>`. No navegador, use uma extensão que injete o header ou faça login e copie o token retornado por `POST /sessions`.
 
 ### Rate limiting
 
@@ -213,6 +216,8 @@ pnpm format          # Prettier
 - `makeFakeEnvService` para variáveis de ambiente
 
 **E2E** criam um schema PostgreSQL aleatório por run, executam as migrations, fazem seed e destroem tudo ao final — sem poluição entre execuções.
+
+Para rodar os E2E, use o mesmo `.env` (com `DATABASE_URL` e demais variáveis). Opcionalmente, crie um `.env.test`: o `test/setup-e2e.ts` carrega `.env` e depois `.env.test` (com override), permitindo sobrescrever variáveis só para testes (ex.: outra `DATABASE_URL` ou `APP_URL`).
 
 ---
 

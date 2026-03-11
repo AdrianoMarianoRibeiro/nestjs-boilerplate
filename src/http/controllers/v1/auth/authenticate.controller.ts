@@ -41,7 +41,7 @@ export class AuthenticateController {
       httpOnly: true,
       secure: this.env.get("NODE_ENV") === "production",
       sameSite: "strict",
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24 * 7, // 7 days
     });
 
     return {

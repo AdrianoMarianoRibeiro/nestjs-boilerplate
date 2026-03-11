@@ -1,18 +1,18 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 import { UserCreatedEvent, UserLoggedInEvent } from "../classes/user.events";
 
 @Injectable()
 export class UserListener {
-  constructor() {}
+  private readonly logger = new Logger(UserListener.name);
 
   @OnEvent("user.created")
   async handleUserCreated(event: UserCreatedEvent) {
-    console.log("User created event received", event);
+    this.logger.log(`User created event received: ${JSON.stringify(event)}`);
   }
 
   @OnEvent("user.logged-in")
   async handleUserLoggedIn(event: UserLoggedInEvent) {
-    console.log("User logged in event received", event);
+    this.logger.log(`User logged in event received: ${JSON.stringify(event)}`);
   }
 }

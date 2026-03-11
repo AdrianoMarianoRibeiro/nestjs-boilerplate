@@ -1,12 +1,45 @@
+import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import {
   FastifyAdapter,
   NestFastifyApplication,
 } from "@nestjs/platform-fastify";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { JwtService } from "@nestjs/jwt";
 import { AppModule } from "./app.module";
 import { EnvService } from "@/common/env/env.service";
+import { TokenBlacklistService } from "@/common/auth/token-blacklist.service";
 import fastifyCookie from "@fastify/cookie";
+
+const UNAUTHORIZED = { statusCode: 401, message: "Unauthorized" };
+
+function registerBullBoardAuth(app: NestFastifyApplication) {
+  const fastify = app.getHttpAdapter().getInstance();
+  const jwtService = app.get(JwtService);
+  const tokenBlacklist = app.get(TokenBlacklistService);
+
+  fastify.addHook("preHandler", async (request, reply) => {
+    if (!request.url.startsWith("/queues")) return;
+
+    const auth = request.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) {
+      return reply.status(401).send(UNAUTHORIZED);
+    }
+
+    const token = auth.slice(7);
+    try {
+      const isBlacklisted = await tokenBlacklist.isBlacklisted(token);
+      if (isBlacklisted) return reply.status(401).send(UNAUTHORIZED);
+
+      const payload = await jwtService.verifyAsync<{ type?: string }>(token);
+      if (payload.type !== "access") {
+        return reply.status(401).send(UNAUTHORIZED);
+      }
+    } catch {
+      return reply.status(401).send(UNAUTHORIZED);
+    }
+  });
+}
 
 function registerFastifyHooks(app: NestFastifyApplication) {
   const fastify = app.getHttpAdapter().getInstance();
@@ -32,6 +65,8 @@ function registerFastifyHooks(app: NestFastifyApplication) {
   });
 }
 
+const logger = new Logger("Bootstrap");
+
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
@@ -44,6 +79,7 @@ async function bootstrap() {
   await app.register(fastifyCookie);
 
   registerFastifyHooks(app);
+  registerBullBoardAuth(app);
 
   const configService = app.get(EnvService);
   const port = configService.get("APP_PORT");
@@ -74,6 +110,6 @@ async function bootstrap() {
   `);
 }
 bootstrap().catch((err) => {
-  console.error("Failed to start application", err);
+  logger.error(`Failed to start application: ${String(err)}`);
   process.exit(1);
 });

@@ -31,6 +31,7 @@ describe("JwtStrategy", () => {
     const payload = {
       sub: "550e8400-e29b-41d4-a716-446655440000",
       role: "admin",
+      type: "access",
     };
     const result = await sut.validate(
       makeRequest("Bearer some-token"),
@@ -40,7 +41,7 @@ describe("JwtStrategy", () => {
   });
 
   it("should throw when payload has invalid sub (not a uuid)", async () => {
-    const payload = { sub: "not-a-uuid", role: "admin" };
+    const payload = { sub: "not-a-uuid", role: "admin", type: "access" };
     await expect(
       sut.validate(makeRequest("Bearer some-token"), payload as any),
     ).rejects.toThrow();
@@ -52,6 +53,17 @@ describe("JwtStrategy", () => {
     ).rejects.toThrow();
   });
 
+  it("should throw when token has type 'refresh' (only access tokens allowed)", async () => {
+    const payload = {
+      sub: "550e8400-e29b-41d4-a716-446655440000",
+      role: "admin",
+      type: "refresh",
+    };
+    await expect(
+      sut.validate(makeRequest("Bearer refresh-token"), payload as any),
+    ).rejects.toThrow();
+  });
+
   it("should throw UnauthorizedException when token is blacklisted", async () => {
     const env = makeFakeEnvService({
       JWT_PUBLIC_KEY: Buffer.from("public-key-content").toString("base64"),
@@ -60,6 +72,7 @@ describe("JwtStrategy", () => {
     const payload = {
       sub: "550e8400-e29b-41d4-a716-446655440000",
       role: "admin",
+      type: "access",
     };
 
     await expect(

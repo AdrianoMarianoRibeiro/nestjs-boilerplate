@@ -82,4 +82,20 @@ describe("AuthenticateUseCase", () => {
       }),
     ).rejects.toThrow(WrongCredentialsError);
   });
+
+  it("should be able to throw WrongCredentialsError when user is inactive", async () => {
+    const user = makeUser({
+      email: "john@example.com",
+      password: "123456-hashed",
+      isActive: false,
+    });
+    usersRepository.add(user);
+
+    await expect(
+      sut.execute({
+        email: "john@example.com",
+        password: "123456",
+      }),
+    ).rejects.toThrow(WrongCredentialsError);
+  });
 });

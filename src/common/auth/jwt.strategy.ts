@@ -9,6 +9,7 @@ import { z } from "zod";
 const tokenPayloadSchema = z.object({
   sub: z.uuid(),
   role: z.string(),
+  type: z.literal("access"),
 });
 
 export type UserPayload = z.infer<typeof tokenPayloadSchema>;

@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import { Prisma, PrismaClient } from "../generated/prisma/client";
 import { getAuditContext } from "./audit.context";
 
@@ -30,6 +31,8 @@ function sanitize(obj: unknown): Record<string, unknown> | null {
 function toClientKey(model: string): string {
   return model.charAt(0).toLowerCase() + model.slice(1);
 }
+
+const logger = new Logger("AuditLog");
 
 export function createAuditExtension(baseClient: PrismaClient) {
   return Prisma.defineExtension({
@@ -92,21 +95,25 @@ export function createAuditExtension(baseClient: PrismaClient) {
 
           const after = operation !== "delete" ? sanitize(result) : null;
 
+          const auditData = {
+            model,
+            action: operation.toUpperCase(),
+            recordId: recordId ?? undefined,
+            before: (before as Prisma.InputJsonValue) ?? undefined,
+            after: (after as Prisma.InputJsonValue) ?? undefined,
+            userId: ctx.userId,
+            userIp: ctx.userIp,
+            userAgent: ctx.userAgent,
+          };
+
           baseClient.auditLog
             .create({
-              data: {
-                model,
-                action: operation.toUpperCase(),
-                recordId: recordId ?? undefined,
-                before: (before as Prisma.InputJsonValue) ?? undefined,
-                after: (after as Prisma.InputJsonValue) ?? undefined,
-                userId: ctx.userId,
-                userIp: ctx.userIp,
-                userAgent: ctx.userAgent,
-              },
+              data: auditData as Prisma.AuditLogCreateInput,
             })
             .catch((err: unknown) => {
-              console.error("[AuditLog] Failed to write audit entry:", err);
+              logger.error(
+                `[AuditLog] Failed to write audit entry: ${String(err)}`,
+              );
             });
 
           return result;
