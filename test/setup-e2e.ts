@@ -16,17 +16,43 @@ function getBaseDatabaseUrl(url: string): string {
   if (!url) return url;
   const parsed = new URL(url);
   parsed.searchParams.set("schema", "public");
+  parsed.searchParams.delete("options");
   return parsed.toString();
 }
 
-function generateUniqueDatabaseURL(schemaId: string) {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("Please provide a DATABASE_URL environment variable");
+function databaseUrlWithSchema(baseUrl: string, schemaId: string): string {
+  const url = new URL(baseUrl);
+
+  url.searchParams.set("options", `-c search_path="${schemaId}"`);
+  return url.toString();
+}
+
+async function createSchemaAndRunMigrations(
+  baseUrl: string,
+  schemaId: string,
+): Promise<void> {
+  const adapter = new PrismaPg({ connectionString: baseUrl });
+  const prisma = new PrismaClient({ adapter });
+  try {
+    await prisma.$executeRawUnsafe(`CREATE SCHEMA IF NOT EXISTS "${schemaId}"`);
+  } finally {
+    await prisma.$disconnect();
   }
 
-  const url = new URL(process.env.DATABASE_URL);
-  url.searchParams.set("schema", schemaId);
-  return url.toString();
+  process.env.DATABASE_URL = databaseUrlWithSchema(baseUrl, schemaId);
+  execSync("pnpm prisma migrate deploy");
+}
+
+async function dropSchema(baseUrl: string, schemaId: string): Promise<void> {
+  const adapter = new PrismaPg({ connectionString: baseUrl });
+  const prisma = new PrismaClient({ adapter });
+  try {
+    await prisma.$executeRawUnsafe(
+      `DROP SCHEMA IF EXISTS "${schemaId}" CASCADE`,
+    );
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
 async function flushRedis(): Promise<void> {
@@ -48,23 +74,16 @@ let schemaId: string;
 beforeAll(async () => {
   await flushRedis();
 
-  schemaId = randomUUID();
-  const databaseURL = generateUniqueDatabaseURL(schemaId);
-  process.env.DATABASE_URL = databaseURL;
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is required for e2e tests");
+  }
 
-  execSync("pnpm prisma migrate deploy");
+  const baseUrl = getBaseDatabaseUrl(process.env.DATABASE_URL);
+  schemaId = randomUUID();
+  await createSchemaAndRunMigrations(baseUrl, schemaId);
 });
 
 afterAll(async () => {
   const baseUrl = getBaseDatabaseUrl(process.env.DATABASE_URL ?? "");
-  const adapter = new PrismaPg({ connectionString: baseUrl });
-  const prisma = new PrismaClient({ adapter });
-
-  try {
-    await prisma.$executeRawUnsafe(
-      `DROP SCHEMA IF EXISTS "${schemaId}" CASCADE`,
-    );
-  } finally {
-    await prisma.$disconnect();
-  }
+  await dropSchema(baseUrl, schemaId);
 });
