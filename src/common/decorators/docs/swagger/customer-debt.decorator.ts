@@ -184,7 +184,7 @@ export function ApiFindPaymentHistory() {
     }),
     ApiResponse({
       status: HttpStatus.NOT_FOUND,
-      description: 'Dívida não encontrada.',
+      description: 'Cliente não encontrado.',
     }),
     ApiResponse({
       status: HttpStatus.UNAUTHORIZED,

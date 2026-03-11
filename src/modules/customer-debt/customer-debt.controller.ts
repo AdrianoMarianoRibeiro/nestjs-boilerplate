@@ -240,11 +240,11 @@ export class CustomerDebtController {
   @ApiFindPaymentHistory()
   @Get(':uuid/payment-history')
   async getPaymentHistory(
-    @Param('uuid') uuid: string,
+    @Param('uuid') customerUuid: string,
     @AuthUser() currentUser: UserEntity,
   ) {
     const paymentHistory = await this.getPaymentHistoryUseCase.execute(
-      uuid,
+      customerUuid,
       currentUser,
     );
     return ResponseApiMapper.toResponse({
