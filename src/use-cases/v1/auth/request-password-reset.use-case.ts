@@ -1,10 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
 import { EnvService } from "@/common/env/env.service";
-import { RedisService } from "@/common/redis/redis.service";
 import { UsersRepository } from "@/database/repositories/users.repository";
+import { PasswordResetTokenStore } from "@/database/stores/password-reset-token.store";
 import { ResetPasswordProducer } from "@/common/mail/producers/reset-password.producer";
-import { RESET_PASSWORD_KEY_PREFIX } from "@/use-cases/constants/reset-password-key.constants";
 
 interface RequestPasswordResetUseCaseRequest {
   email: string;
@@ -15,7 +14,7 @@ export class RequestPasswordResetUseCase {
   constructor(
     private env: EnvService,
     private usersRepository: UsersRepository,
-    private redis: RedisService,
+    private passwordResetTokenStore: PasswordResetTokenStore,
     private resetPasswordProducer: ResetPasswordProducer,
   ) {}
 
@@ -26,9 +25,8 @@ export class RequestPasswordResetUseCase {
 
     const token = randomBytes(32).toString("hex");
     const ttl = Number(this.env.get("PASSWORD_RESET_TOKEN_TTL")) || 3600;
-    const key = `${RESET_PASSWORD_KEY_PREFIX}${token}`;
 
-    await this.redis.set(key, user.id, ttl);
+    await this.passwordResetTokenStore.set(token, user.id, ttl);
 
     const appUrl = this.env.get("APP_URL");
     const resetLink = `${appUrl}/reset-password?token=${token}`;

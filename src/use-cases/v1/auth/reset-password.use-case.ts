@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { HashGenerator } from "@/common/cryptography/hash-generator";
-import { RedisService } from "@/common/redis/redis.service";
 import { UsersRepository } from "@/database/repositories/users.repository";
+import { PasswordResetTokenStore } from "@/database/stores/password-reset-token.store";
 import { InvalidOrExpiredResetTokenError } from "@/use-cases/errors/invalid-or-expired-reset-token.error";
-import { RESET_PASSWORD_KEY_PREFIX } from "@/use-cases/constants/reset-password-key.constants";
 
 interface ResetPasswordUseCaseRequest {
   token: string;
@@ -14,7 +13,7 @@ interface ResetPasswordUseCaseRequest {
 export class ResetPasswordUseCase {
   constructor(
     private usersRepository: UsersRepository,
-    private redis: RedisService,
+    private passwordResetTokenStore: PasswordResetTokenStore,
     private hashGenerator: HashGenerator,
   ) {}
 
@@ -22,8 +21,7 @@ export class ResetPasswordUseCase {
     token,
     password,
   }: ResetPasswordUseCaseRequest): Promise<void> {
-    const key = `${RESET_PASSWORD_KEY_PREFIX}${token}`;
-    const userId = await this.redis.get(key);
+    const userId = await this.passwordResetTokenStore.getUserId(token);
 
     if (!userId) {
       throw new InvalidOrExpiredResetTokenError();
@@ -38,6 +36,6 @@ export class ResetPasswordUseCase {
     const hashedPassword = await this.hashGenerator.hash(password);
 
     await this.usersRepository.updatePassword(userId, hashedPassword);
-    await this.redis.del(key);
+    await this.passwordResetTokenStore.delete(token);
   }
 }
