@@ -1,8 +1,9 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Category, PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import 'dotenv/config';
 import { Pool } from 'pg';
+import { CategoryEntity } from 'src/modules/categories/entities/category.entity';
 import { generateUuidV7 } from '../src/common/utils/uuid.util';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -132,7 +133,7 @@ async function main() {
     });
 
     // Create 5 Categories for Customer License
-    const categories: Category[] = [];
+    const categories: CategoryEntity[] = [];
     const categoryNames = [
       'Camisetas',
       'Calças',
