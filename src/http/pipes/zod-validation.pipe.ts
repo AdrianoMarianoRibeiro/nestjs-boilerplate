@@ -6,8 +6,14 @@ export class ZodValidationPipe implements PipeTransform {
   constructor(private schema: ZodType) {}
 
   transform(value: unknown) {
+    const schemaWithStrip = this.schema as unknown as { strip?: () => ZodType };
+    const schemaToUse =
+      typeof schemaWithStrip.strip === "function"
+        ? schemaWithStrip.strip()
+        : this.schema;
+
     try {
-      return this.schema.parse(value);
+      return schemaToUse.parse(value);
     } catch (error) {
       if (error instanceof ZodError) {
         throw new BadRequestException({

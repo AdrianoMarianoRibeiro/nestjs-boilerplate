@@ -8,30 +8,38 @@ export class PrismaUsersRepository implements UsersRepository {
   constructor(private prisma: PrismaService) {}
 
   async findById(id: string): Promise<UserWithRole | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { id, deletedAt: null },
+    return this.prisma.user.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+        role: { deletedAt: null },
+      },
       include: {
         role: true,
       },
     });
-
-    return user;
   }
 
   async findByEmail(email: string): Promise<UserWithRole | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { email, deletedAt: null },
+    return this.prisma.user.findFirst({
+      where: {
+        email,
+        deletedAt: null,
+        role: { deletedAt: null },
+      },
       include: {
         role: true,
       },
     });
-
-    return user;
   }
 
   async updatePassword(userId: string, hashedPassword: string): Promise<void> {
-    await this.prisma.user.update({
-      where: { id: userId, deletedAt: null },
+    await this.prisma.user.updateMany({
+      where: {
+        id: userId,
+        deletedAt: null,
+        role: { deletedAt: null },
+      },
       data: { password: hashedPassword },
     });
   }

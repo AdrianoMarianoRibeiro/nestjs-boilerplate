@@ -13,6 +13,7 @@ const WRITE_OPERATIONS = new Set([
 ]);
 
 const SINGLE_RECORD_OPS = new Set(["create", "update", "delete", "upsert"]);
+const BATCH_OPS = new Set(["createMany", "updateMany", "deleteMany"]);
 
 const SENSITIVE_FIELDS = new Set(["password"]);
 
@@ -62,7 +63,10 @@ export function createAuditExtension(baseClient: PrismaClient) {
               ? String((args.where as Record<string, unknown>).id)
               : null;
 
+          const isBatch = BATCH_OPS.has(operation);
+
           if (
+            !isBatch &&
             SINGLE_RECORD_OPS.has(operation) &&
             (operation === "update" ||
               operation === "delete" ||
@@ -84,16 +88,39 @@ export function createAuditExtension(baseClient: PrismaClient) {
             }
           }
 
+          if (isBatch) {
+            if (operation === "createMany") {
+              const data = args?.data as unknown[] | undefined;
+              before = {
+                _batch: true,
+                dataCount: Array.isArray(data) ? data.length : 0,
+              };
+            } else {
+              before = {
+                _batch: true,
+                where: (args?.where as Record<string, unknown>) ?? undefined,
+              };
+            }
+          }
+
           const result = await query(args);
 
-          if (operation === "create" || operation === "upsert") {
+          if (!isBatch && (operation === "create" || operation === "upsert")) {
             recordId =
               (result as Record<string, unknown> | null)?.id != null
                 ? String((result as Record<string, unknown>).id)
                 : null;
           }
 
-          const after = operation !== "delete" ? sanitize(result) : null;
+          let after: Record<string, unknown> | null = null;
+          if (isBatch) {
+            const count = (result as { count?: number })?.count;
+            if (count != null) {
+              after = { _batch: true, count };
+            }
+          } else if (operation !== "delete") {
+            after = sanitize(result);
+          }
 
           const auditData = {
             model,

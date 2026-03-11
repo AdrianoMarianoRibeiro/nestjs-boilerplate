@@ -12,7 +12,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 export class HttpExceptionFilter implements ExceptionFilter {
   private logger = new Logger("HTTP");
 
-  catch(exception: unknown, host: ArgumentsHost) {
+  async catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<FastifyRequest & { __startTime?: number }>();
     const reply = ctx.getResponse<FastifyReply>();
@@ -34,10 +34,23 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? (body as Record<string, unknown>).message
         : body;
 
-    this.logger.error(
-      `${request.method} ${request.url} → ${status} (${ms}ms) — ${JSON.stringify(message)}`,
-    );
+    if (status === 500) {
+      if (process.env.NODE_ENV === "production") {
+        this.logger.error(
+          `${request.method} ${request.url} → ${status} (${ms}ms) — internal server error`,
+        );
+      } else {
+        this.logger.error(
+          `${request.method} ${request.url} → ${status} (${ms}ms) — ${JSON.stringify(message)}`,
+        );
+        if (exception) this.logger.error(exception);
+      }
+    } else {
+      this.logger.error(
+        `${request.method} ${request.url} → ${status} (${ms}ms) — ${JSON.stringify(message)}`,
+      );
+    }
 
-    void reply.status(status).send(body);
+    return reply.status(status).send(body);
   }
 }

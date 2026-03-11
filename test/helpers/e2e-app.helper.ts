@@ -51,6 +51,43 @@ export function getJsonBody<T>(res: { json(): unknown }): T {
   return res.json() as T;
 }
 
+export function authHeaders(accessToken: string): Record<string, string> {
+  return { authorization: `Bearer ${accessToken}` };
+}
+
+export function cookieHeaderForRefresh(
+  refreshToken: string,
+): Record<string, string> {
+  return { cookie: `refreshToken=${refreshToken}` };
+}
+
+export function injectWithAuth(
+  fastify: FastifyInstance,
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+  url: string,
+  accessToken: string,
+  options: { payload?: object } = {},
+): Promise<{
+  statusCode: number;
+  headers: Record<string, string | string[] | undefined>;
+  json(): unknown;
+}> {
+  const hasPayload = options.payload !== undefined;
+  return fastify.inject({
+    method,
+    url,
+    headers: {
+      ...(hasPayload && { "content-type": "application/json" }),
+      ...authHeaders(accessToken),
+    },
+    ...(hasPayload && { payload: options.payload }),
+  }) as Promise<{
+    statusCode: number;
+    headers: Record<string, string | string[] | undefined>;
+    json(): unknown;
+  }>;
+}
+
 export async function createE2eApp(): Promise<{
   app: NestFastifyApplication;
   fastify: FastifyInstance;

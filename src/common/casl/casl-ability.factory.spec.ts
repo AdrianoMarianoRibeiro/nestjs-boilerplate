@@ -10,14 +10,14 @@ describe("CaslAbilityFactory", () => {
   beforeEach(() => {
     prisma = {
       user: {
-        findUnique: vi.fn(),
+        findFirst: vi.fn(),
       },
     } as unknown as PrismaService;
     sut = new CaslAbilityFactory(prisma);
   });
 
   it("should be able to return empty ability when user is null", async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(null);
+    vi.mocked(prisma.user.findFirst).mockResolvedValue(null);
 
     const ability = await sut.createForUser("user-1");
 
@@ -25,7 +25,7 @@ describe("CaslAbilityFactory", () => {
   });
 
   it("should be able to return empty ability when user is inactive", async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({
+    vi.mocked(prisma.user.findFirst).mockResolvedValue({
       id: "user-1",
       isActive: false,
       role: {
@@ -39,7 +39,7 @@ describe("CaslAbilityFactory", () => {
   });
 
   it("should be able to return ability with permissions from user role", async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({
+    vi.mocked(prisma.user.findFirst).mockResolvedValue({
       id: "user-1",
       isActive: true,
       role: {

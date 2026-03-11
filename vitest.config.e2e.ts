@@ -9,7 +9,6 @@ export default defineConfig({
     root: "./",
     setupFiles: ["./test/setup-e2e.ts"],
     fileParallelism: false,
-    maxWorkers: 8,
   },
   plugins: [
     tsConfigPaths(),

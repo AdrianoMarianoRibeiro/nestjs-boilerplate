@@ -81,6 +81,7 @@ model AuditLog {
   @@index([recordId])
   @@index([userId])
   @@index([createdAt])
+  @@index([userId, createdAt])
 
   @@map("audit_logs")
 }

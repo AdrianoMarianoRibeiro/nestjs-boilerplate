@@ -6,17 +6,17 @@ Boilerplate de API de administração construído com **NestJS 11 + Fastify**, s
 
 ## Stack
 
-| Camada | Tecnologia |
-|---|---|
-| Framework | NestJS 11 + Fastify 5 |
-| Banco de dados | PostgreSQL 18 + Prisma 7 |
-| Autenticação | JWT RS256 (`passport-jwt`) |
-| Autorização | CASL 6 |
-| Cache / Filas | Redis 7 + BullMQ 5 |
-| E-mail | Postmark |
-| Validação | Zod 4 |
-| Testes | Vitest 4 + Supertest |
-| Package manager | pnpm |
+| Camada          | Tecnologia                 |
+| --------------- | -------------------------- |
+| Framework       | NestJS 11 + Fastify 5      |
+| Banco de dados  | PostgreSQL 18 + Prisma 7   |
+| Autenticação    | JWT RS256 (`passport-jwt`) |
+| Autorização     | CASL 6                     |
+| Cache / Filas   | Redis 7 + BullMQ 5         |
+| E-mail          | Postmark                   |
+| Validação       | Zod 4                      |
+| Testes          | Vitest 4 + Supertest       |
+| Package manager | pnpm                       |
 
 ---
 
@@ -84,6 +84,7 @@ pnpm tsx prisma/seed.ts
 ```
 
 O seed cria:
+
 - **Roles**: `admin` (permissão `manage/all`) e `financeiro` (sem permissões)
 - **Usuários**: `admin@fabricainfo.com` / `Admin@123456` e `financeiro@fabricainfo.com` / `Financeiro@123456`
 
@@ -91,23 +92,23 @@ O seed cria:
 
 ## Variáveis de ambiente
 
-| Variável | Obrigatória | Padrão | Descrição |
-|---|---|---|---|
-| `NODE_ENV` | não | `development` | Ambiente de execução |
-| `APP_PORT` | não | `3333` | Porta HTTP |
-| `DATABASE_URL` | não | `postgresql://...` | Connection string do PostgreSQL |
-| `JWT_PRIVATE_KEY` | **sim** | — | Chave privada RSA em base64 |
-| `JWT_PUBLIC_KEY` | **sim** | — | Chave pública RSA em base64 |
-| `JWT_ACCESS_TOKEN_EXPIRES_IN` | não | `1h` | Expiração do access token |
-| `JWT_REFRESH_TOKEN_EXPIRES_IN` | não | `7d` | Expiração do refresh token |
-| `REDIS_HOST` | **sim** | — | Host do Redis |
-| `REDIS_PORT` | **sim** | — | Porta do Redis |
-| `REDIS_PASSWORD` | não | — | Senha do Redis (se configurada) |
-| `REDIS_DB` | não | `0` | Índice do banco Redis |
-| `POSTMARK_API_KEY` | **sim** | — | API key do Postmark |
-| `POSTMARK_FROM_EMAIL` | **sim** | — | E-mail de origem dos disparos |
-| `POSTMARK_FROM_NAME` | **sim** | — | Nome de origem dos disparos |
-| `CORS_ORIGIN` | não | `*` | Origem(s) permitida(s). Use `*` em dev ou domínios separados por vírgula em produção (ex: `https://admin.example.com`) |
+| Variável                       | Obrigatória | Padrão             | Descrição                                                                                                              |
+| ------------------------------ | ----------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                     | não         | `development`      | Ambiente de execução                                                                                                   |
+| `APP_PORT`                     | não         | `3333`             | Porta HTTP                                                                                                             |
+| `DATABASE_URL`                 | não         | `postgresql://...` | Connection string do PostgreSQL                                                                                        |
+| `JWT_PRIVATE_KEY`              | **sim**     | —                  | Chave privada RSA em base64                                                                                            |
+| `JWT_PUBLIC_KEY`               | **sim**     | —                  | Chave pública RSA em base64                                                                                            |
+| `JWT_ACCESS_TOKEN_EXPIRES_IN`  | não         | `1h`               | Expiração do access token                                                                                              |
+| `JWT_REFRESH_TOKEN_EXPIRES_IN` | não         | `7d`               | Expiração do refresh token                                                                                             |
+| `REDIS_HOST`                   | **sim**     | —                  | Host do Redis                                                                                                          |
+| `REDIS_PORT`                   | **sim**     | —                  | Porta do Redis                                                                                                         |
+| `REDIS_PASSWORD`               | não         | —                  | Senha do Redis (se configurada)                                                                                        |
+| `REDIS_DB`                     | não         | `0`                | Índice do banco Redis                                                                                                  |
+| `POSTMARK_API_KEY`             | **sim**     | —                  | API key do Postmark                                                                                                    |
+| `POSTMARK_FROM_EMAIL`          | **sim**     | —                  | E-mail de origem dos disparos                                                                                          |
+| `POSTMARK_FROM_NAME`           | **sim**     | —                  | Nome de origem dos disparos                                                                                            |
+| `CORS_ORIGIN`                  | não         | `*`                | Origem(s) permitida(s). Use `*` em dev ou domínios separados por vírgula em produção (ex: `https://admin.example.com`) |
 
 ---
 
@@ -128,15 +129,15 @@ POST /sessions/logout   → Invalida accessToken + refreshToken na blacklist do 
 
 ## Endpoints
 
-| Método | Rota | Auth | Descrição |
-|---|---|---|---|
-| `POST` | `/sessions` | público | Login — cria sessão |
-| `POST` | `/sessions/refresh` | público | Renova tokens |
-| `POST` | `/sessions/logout` | JWT | Encerra sessão |
-| `GET` | `/users` | JWT + CASL `read/User` | Lista usuários |
-| `GET` | `/health` | público | Liveness/readiness check |
-| `GET` | `/queues` | JWT (Bearer) | Painel Bull Board — filas e jobs |
-| `GET` | `/api/docs` | — | Documentação Swagger |
+| Método | Rota                | Auth                   | Descrição                        |
+| ------ | ------------------- | ---------------------- | -------------------------------- |
+| `POST` | `/sessions`         | público                | Login — cria sessão              |
+| `POST` | `/sessions/refresh` | público                | Renova tokens                    |
+| `POST` | `/sessions/logout`  | JWT                    | Encerra sessão                   |
+| `GET`  | `/users`            | JWT + CASL `read/User` | Lista usuários                   |
+| `GET`  | `/health`           | público                | Liveness/readiness check         |
+| `GET`  | `/queues`           | JWT (Bearer)           | Painel Bull Board — filas e jobs |
+| `GET`  | `/api/docs`         | —                      | Documentação Swagger             |
 
 O painel **Bull Board** (`/queues`) exige um access token válido no header `Authorization: Bearer <accessToken>`. No navegador, use uma extensão que injete o header ou faça login e copie o token retornado por `POST /sessions`.
 
@@ -150,13 +151,13 @@ O `POST /sessions` está limitado a **5 requisições por minuto** por IP. Os de
 
 Permissões e roles são armazenadas no banco de dados. As permissões seguem o padrão `action/subject`:
 
-| Action | Subject |
-|---|---|
+| Action   | Subject        |
+| -------- | -------------- |
 | `manage` | `all` / `User` |
-| `create` | `User` |
-| `read` | `User` |
-| `update` | `User` |
-| `delete` | `User` |
+| `create` | `User`         |
+| `read`   | `User`         |
+| `update` | `User`         |
+| `delete` | `User`         |
 
 Para proteger um endpoint, use o decorator `@CheckPolicies`:
 
@@ -211,13 +212,18 @@ pnpm format          # Prettier
 ## Testes
 
 **Unitários** usam fakes/stubs sem dependências externas:
+
 - `FakeEncrypter` / `FakeHasher` para criptografia
 - `InMemoryUsersRepository` para persistência
 - `makeFakeEnvService` para variáveis de ambiente
 
-**E2E** criam um schema PostgreSQL aleatório por run, executam as migrations, fazem seed e destroem tudo ao final — sem poluição entre execuções.
+**E2E** rodam em ambiente isolado:
 
-Para rodar os E2E, use o mesmo `.env` (com `DATABASE_URL` e demais variáveis). Opcionalmente, crie um `.env.test`: o `test/setup-e2e.ts` carrega `.env` e depois `.env.test` (com override), permitindo sobrescrever variáveis só para testes (ex.: outra `DATABASE_URL` ou `APP_URL`).
+- **Um schema PostgreSQL por arquivo de teste:** o `test/setup-e2e.ts` gera um schema com UUID, aplica as migrations nele e faz `DROP SCHEMA` no `afterAll`. Não há compartilhamento de dados entre arquivos.
+- **Redis:** o setup executa `FLUSHDB` no `beforeAll` de cada arquivo, e recomenda-se usar um `REDIS_DB` dedicado nos testes (ex.: `REDIS_DB=1` em `.env.test`) para não misturar com o Redis de desenvolvimento. Veja `.env.test.example`.
+- **Seeds:** testes que dependem de usuários/roles (login, listagem, etc.) devem chamar `seedDatabase()` do `test/helpers/e2e-app.helper.ts` no `beforeAll` do próprio arquivo, **depois** que o setup já tiver rodado (a app pode ser criada antes ou depois do seed, desde que use o mesmo `DATABASE_URL`).
+
+Para rodar os E2E, use o mesmo `.env` (com `DATABASE_URL`, Redis e demais variáveis). Opcionalmente, crie um `.env.test` (por exemplo a partir de `.env.test.example`): o `test/setup-e2e.ts` carrega `.env` e depois `.env.test` (com override), permitindo sobrescrever variáveis só para testes.
 
 ---
 

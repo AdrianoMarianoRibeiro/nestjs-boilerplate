@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { AbilityBuilder, createMongoAbility } from "@casl/ability";
-import { PrismaService } from "src/database/prisma.service";
+import { PrismaService } from "@/database/prisma.service";
 import { AppAbility } from "./casl.types";
 import { Action } from "./actions.enum";
 
@@ -9,8 +9,12 @@ export class CaslAbilityFactory {
   constructor(private prisma: PrismaService) {}
 
   async createForUser(userId: string): Promise<AppAbility> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId, deletedAt: null },
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id: userId,
+        deletedAt: null,
+        role: { deletedAt: null },
+      },
       include: {
         role: {
           include: {
