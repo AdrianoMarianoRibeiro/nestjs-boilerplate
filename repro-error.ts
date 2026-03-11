@@ -15,7 +15,7 @@ async function bootstrap() {
       login: 'repro_user_' + Date.now(),
       password: 'password123',
       role: UserRole.OPERATOR,
-      customerLicenseUuids: ['00000000-0000-0000-0000-000000000001'],
+      // customerLicenseUuids: ['00000000-0000-0000-0000-000000000001'],
       customerLicenseIds: [BigInt(1)],
     });
     console.log('Usuário criado com sucesso!');
