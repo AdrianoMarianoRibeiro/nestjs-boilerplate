@@ -1,0 +1,13 @@
+---
+description: Padrões de use-cases (fluxos de aplicação, erros, request/response)
+globs: src/use-cases/**/*
+alwaysApply: false
+---
+
+# Use Cases — Padrões e documentação
+
+Ao gerar ou modificar código em `src/use-cases`, use como referência o arquivo **`src/use-cases/USE-CASES.md`**.
+
+- Leia o USE-CASES.md antes de criar use-cases ou erros.
+- Siga os padrões: um use-case por fluxo, interfaces de request/response explícitas, método `execute()`, dependências por interface (repositórios, stores, serviços common); erros em `errors/` estendendo a exceção HTTP adequada.
+- Testes unitários em `*.use-case.spec.ts` com fakes/in-memory; registrar o use-case como provider no módulo que o consome (ex.: HttpModule).

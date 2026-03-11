@@ -1,0 +1,13 @@
+---
+description: Padrões da camada database (Prisma, repositórios, stores, auditoria)
+globs: src/database/**/*
+alwaysApply: false
+---
+
+# Database — Padrões e documentação
+
+Ao gerar ou modificar código em `src/database`, use como referência o arquivo **`src/database/DATABASE.md`**.
+
+- Leia o DATABASE.md antes de criar repositórios, stores ou alterar auditoria.
+- Siga os padrões: interfaces abstratas em `repositories/` e `stores/`, implementações em `repositories/prisma/` e `stores/redis/`; registrar no `DatabaseModule` com `provide`/`useClass` e exportar a interface.
+- Para novos repositórios ou stores: siga o fluxo descrito em "Como aplicar" no DATABASE.md.

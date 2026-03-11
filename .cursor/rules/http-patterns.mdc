@@ -1,0 +1,13 @@
+---
+description: Padrões da camada HTTP (controllers, schemas, pipes, filters, interceptors)
+globs: src/http/**/*
+alwaysApply: false
+---
+
+# HTTP — Padrões e documentação
+
+Ao gerar ou modificar código em `src/http`, use como referência o arquivo **`src/http/HTTP.md`**.
+
+- Leia o HTTP.md antes de criar controllers, schemas ou alterar filters/interceptors.
+- Siga os padrões: controllers finos (só chamam use-case e formatam resposta), validação com Zod + `ZodValidationPipe`, um schema por fluxo em `schemas/`, rotas públicas com `@Public()`.
+- Novos controllers e use-cases devem ser registrados no `HttpModule`; documentação em `.docs.ts` correspondente.

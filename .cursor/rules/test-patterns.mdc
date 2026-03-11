@@ -1,0 +1,13 @@
+---
+description: Padrões de testes (e2e, fakes, in-memory, factories)
+globs: test/**/*
+alwaysApply: false
+---
+
+# Test — Padrões e documentação
+
+Ao gerar ou modificar código em `test/`, use como referência o arquivo **`test/TEST.md`**.
+
+- Leia o TEST.md antes de criar fakes, repositórios in-memory, stores in-memory, factories ou alterar setup/helpers e2e.
+- Siga os padrões: fakes determinísticos que implementam as interfaces de produção; `InMemory*` para repositórios/stores; factories `make*` com defaults e overrides; e2e usando `createE2eApp`, `seedDatabase`, `login`, `getJsonBody`, `authHeaders` do `e2e-app.helper.ts`.
+- Nomenclatura: `fake-*`, `in-memory-*`, `make-*`; testes e2e em `*.e2e-spec.ts`.

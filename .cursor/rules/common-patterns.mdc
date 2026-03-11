@@ -1,0 +1,13 @@
+---
+description: Padrões da pasta common (env, auth, casl, cryptography, redis, queue, mail, schedule, events)
+globs: src/common/**/*
+alwaysApply: false
+---
+
+# Common — Padrões e documentação
+
+Ao gerar ou modificar código em `src/common`, use como referência o arquivo **`src/common/COMMON.md`**.
+
+- Leia o COMMON.md antes de criar novos módulos, guards, decorators ou serviços nessa pasta.
+- Siga os padrões descritos: imports com alias `@/common/...`, estrutura de pastas, convenções de nomes (eventos `resource.action`, filas em `queue.constants`).
+- Para novos módulos: documente no COMMON.md a responsabilidade, arquivos principais, dependências e como aplicar.
