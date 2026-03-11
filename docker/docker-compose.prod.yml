@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: admin-eid-db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-postgres}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    env_file:
+      - ../.env
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: admin-eid-redis
+    restart: always
+    volumes:
+      - redis_data:/data
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    env_file:
+      - ../.env
+    command:
+      - sh
+      - -c
+      - |
+        if [ -n "$$REDIS_PASSWORD" ]; then
+          exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes
+        else
+          exec redis-server --appendonly yes
+        fi
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          if [ -n "$$REDIS_PASSWORD" ]; then
+            redis-cli -a "$$REDIS_PASSWORD" ping
+          else
+            redis-cli ping
+          fi
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    container_name: admin-eid-app
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}?schema=public
+      NODE_ENV: production
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    env_file:
+      - ../.env
+    ports:
+      - "${APP_PORT:-3333}:3333"
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:

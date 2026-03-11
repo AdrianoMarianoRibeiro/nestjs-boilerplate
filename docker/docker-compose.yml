@@ -20,7 +20,7 @@ services:
       timeout: 5s
       retries: 5
     env_file:
-      - .env
+      - ../.env
     restart: unless-stopped
 
   redis:
@@ -34,7 +34,7 @@ services:
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     env_file:
-      - .env
+      - ../.env
     command:
       - sh
       - -c
@@ -60,8 +60,8 @@ services:
   app:
     container_name: admin-eid-app
     build:
-      context: .
-      dockerfile: Dockerfile.dev
+      context: ..
+      dockerfile: docker/Dockerfile.dev
     depends_on:
       postgres:
         condition: service_healthy
@@ -69,8 +69,10 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     env_file:
-      - .env
+      - ../.env
     ports:
       - "${APP_PORT:-3333}:3333"
     command: pnpm start:dev

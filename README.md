@@ -30,6 +30,16 @@ Boilerplate de API de administração construído com **NestJS 11 + Fastify**, s
 
 ## Setup
 
+### Setup rápido (projeto recém-clonado)
+
+```bash
+./scripts/setup.sh
+```
+
+O script instala dependências, cria `.env` a partir de `.env.example`, gera as chaves RSA para JWT (se ainda não existirem) e executa `prisma generate`. Detalhes de como rodar em **dev** e **prod** e a estrutura das pastas `docker/` e `scripts/` estão em **[docker/DOCKER.md](docker/DOCKER.md)**.
+
+---
+
 ### 1. Instalar dependências
 
 ```bash
@@ -63,18 +73,14 @@ rm private.pem public.pem
 
 ### 4. Subir o ambiente com Docker
 
-```bash
-docker compose up --build
-```
+Ver **[docker/DOCKER.md](docker/DOCKER.md)** para comandos completos. Resumo:
 
-Isso sobe a aplicação, PostgreSQL e Redis. O app inicia em modo watch (`pnpm start:dev`).
+- **Dev:** `docker compose --env-file .env -f docker/docker-compose.yml up --build`
+- **Prod:** `docker compose --env-file .env -f docker/docker-compose.prod.yml up --build -d`
 
 ### 5. Aplicar migrations e seed
 
-```bash
-docker compose exec app pnpm prisma migrate deploy
-docker compose exec app pnpm tsx prisma/seed.ts
-```
+Com Docker (dev): `docker compose -f docker/docker-compose.yml exec app pnpm prisma migrate deploy` e depois `... exec app pnpm tsx prisma/seed.ts`. Ver [docker/DOCKER.md](docker/DOCKER.md).
 
 Ou em desenvolvimento local (sem Docker):
 
