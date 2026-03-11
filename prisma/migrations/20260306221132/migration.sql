@@ -1,7 +1,7 @@
 -- CreateTable
 CREATE TABLE "users" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" TEXT NOT NULL,
     "login" VARCHAR(256) NOT NULL,
     "password" TEXT NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE "users_customer_licenses" (
 -- CreateTable
 CREATE TABLE "roles" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" VARCHAR(256) NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE "roles" (
 -- CreateTable
 CREATE TABLE "permissions" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" VARCHAR(256) NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -48,7 +48,7 @@ CREATE TABLE "permissions" (
 -- CreateTable
 CREATE TABLE "customers" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" VARCHAR(256) NOT NULL,
     "phone" VARCHAR(256),
     "cpf" VARCHAR(256),
@@ -80,7 +80,7 @@ CREATE TABLE "permissions_roles" (
 -- CreateTable
 CREATE TABLE "categories" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" VARCHAR(256) NOT NULL,
     "customer_license_id" BIGINT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -93,7 +93,7 @@ CREATE TABLE "categories" (
 -- CreateTable
 CREATE TABLE "products" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" VARCHAR(256) NOT NULL,
     "sale_price" DOUBLE PRECISION NOT NULL,
     "cost_price" DOUBLE PRECISION NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE "products" (
 -- CreateTable
 CREATE TABLE "stock_movements" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "product_id" BIGINT NOT NULL,
     "customer_license_id" BIGINT NOT NULL,
     "type" VARCHAR(256) NOT NULL,
@@ -130,7 +130,7 @@ CREATE TABLE "stock_movements" (
 -- CreateTable
 CREATE TABLE "cashier_sessions" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" BIGINT NOT NULL,
     "customer_license_id" BIGINT NOT NULL,
     "opening_balance" DOUBLE PRECISION NOT NULL,
@@ -148,7 +148,7 @@ CREATE TABLE "cashier_sessions" (
 -- CreateTable
 CREATE TABLE "sales" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_id" BIGINT,
     "user_id" BIGINT NOT NULL,
     "cashier_session_id" BIGINT NOT NULL,
@@ -166,7 +166,7 @@ CREATE TABLE "sales" (
 -- CreateTable
 CREATE TABLE "sale_items" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "sale_id" BIGINT NOT NULL,
     "product_id" BIGINT NOT NULL,
     "quantity" INTEGER NOT NULL,
@@ -181,7 +181,7 @@ CREATE TABLE "sale_items" (
 -- CreateTable
 CREATE TABLE "sale_payments" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "sale_id" BIGINT NOT NULL,
     "method" VARCHAR(256) NOT NULL,
     "amount" DOUBLE PRECISION NOT NULL,
@@ -196,7 +196,7 @@ CREATE TABLE "sale_payments" (
 -- CreateTable
 CREATE TABLE "licenses" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "key" VARCHAR(256) NOT NULL,
     "validity_in_days" INTEGER NOT NULL,
     "expires_at" TIMESTAMP(3) NOT NULL,
@@ -211,7 +211,7 @@ CREATE TABLE "licenses" (
 -- CreateTable
 CREATE TABLE "file_products" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "path" VARCHAR(400) NOT NULL,
     "product_id" BIGINT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -224,7 +224,7 @@ CREATE TABLE "file_products" (
 -- CreateTable
 CREATE TABLE "customers_licenses" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" VARCHAR(256) NOT NULL,
     "document" VARCHAR(256) NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -237,7 +237,7 @@ CREATE TABLE "customers_licenses" (
 -- CreateTable
 CREATE TABLE "customer_debts" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "sale_id" BIGINT,
     "description" VARCHAR(512),
     "customer_id" BIGINT NOT NULL,
@@ -256,7 +256,7 @@ CREATE TABLE "customer_debts" (
 -- CreateTable
 CREATE TABLE "customer_debt_payments" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_debt_id" BIGINT NOT NULL,
     "amount" DOUBLE PRECISION NOT NULL,
     "paid_at" TIMESTAMP(3) NOT NULL,
@@ -270,7 +270,7 @@ CREATE TABLE "customer_debt_payments" (
 -- CreateTable
 CREATE TABLE "customer_debt_installments" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_debt_id" BIGINT NOT NULL,
     "installment_number" INTEGER NOT NULL,
     "amount" DOUBLE PRECISION NOT NULL,
@@ -287,7 +287,7 @@ CREATE TABLE "customer_debt_installments" (
 -- CreateTable
 CREATE TABLE "tokens_blacklist" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "token" TEXT NOT NULL,
     "user_id" BIGINT NOT NULL,
     "reason" VARCHAR(256),
@@ -302,7 +302,7 @@ CREATE TABLE "tokens_blacklist" (
 -- CreateTable
 CREATE TABLE "dashboard_summaries" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_license_id" BIGINT NOT NULL,
     "date" DATE NOT NULL,
     "total_sales_count" INTEGER NOT NULL DEFAULT 0,
@@ -330,7 +330,7 @@ CREATE TABLE "dashboard_summaries" (
 -- CreateTable
 CREATE TABLE "dashboard_transactions" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_license_id" BIGINT NOT NULL,
     "type" VARCHAR(256) NOT NULL,
     "reference_uuid" UUID,
@@ -348,7 +348,7 @@ CREATE TABLE "dashboard_transactions" (
 -- CreateTable
 CREATE TABLE "cashier_movements" (
     "id" BIGSERIAL NOT NULL,
-    "uuid" UUID NOT NULL DEFAULT uuidv7(),
+    "uuid" UUID NOT NULL DEFAULT gen_random_uuid(),
     "cashier_session_id" BIGINT NOT NULL,
     "customer_license_id" BIGINT NOT NULL,
     "type" VARCHAR(256) NOT NULL,
