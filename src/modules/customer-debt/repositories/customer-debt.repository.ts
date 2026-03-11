@@ -759,6 +759,37 @@ export class CustomerDebtRepository {
     }));
   }
 
+  async findPaymentHistoryByCustomerUuid(
+    customerUuid: string,
+    customerLicenseId: bigint,
+  ): Promise<{ date: string; amount: number }[] | null> {
+    const customer = await this.prisma.customer.findFirst({
+      where: {
+        uuid: customerUuid,
+        customerLicenseId,
+        deletedAt: null,
+      },
+    });
+
+    if (!customer) return null;
+
+    const payments = await this.prisma.customerDebtPayment.findMany({
+      where: {
+        customerDebt: {
+          customerId: customer.id,
+          customerLicenseId,
+          deletedAt: null,
+        },
+      },
+      orderBy: { paidAt: 'desc' },
+    });
+
+    return payments.map((payment) => ({
+      date: payment.paidAt.toISOString().split('T')[0],
+      amount: payment.amount,
+    }));
+  }
+
   private mapToEntity(debt: any): CustomerDebtEntity {
     return new CustomerDebtEntity({
       ...debt,

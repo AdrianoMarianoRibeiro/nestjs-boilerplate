@@ -167,15 +167,15 @@ export function ApiFindPaymentHistory() {
     ApiTags('CustomerDebt'),
     ApiBearerAuth('bearer'),
     ApiOperation({
-      summary: 'Histórico de pagamentos',
+      summary: 'Histórico de pagamentos por cliente',
       description:
-        'Retorna o histórico de pagamentos da dívida informada, ordenado por data (mais recente primeiro). Cada item contém a data e o valor pago.',
+        'Retorna o histórico de pagamentos de todas as dívidas do cliente informado, ordenado por data (mais recente primeiro). Cada item contém a data e o valor pago.',
     }),
     ApiParam({
       name: 'uuid',
-      description: 'UUID da dívida de cliente',
+      description: 'UUID do cliente',
       type: 'string',
-      example: '018d39c4-4e24-7f3a-9c1e-5b6d7e8f9a0b',
+      example: '019bc145-4f13-7291-bedd-5dd3bbafc29e',
     }),
     ApiResponse({
       status: HttpStatus.OK,

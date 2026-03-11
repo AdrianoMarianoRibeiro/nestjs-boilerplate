@@ -10,7 +10,7 @@ export class GetPaymentHistoryUseCase {
   ) {}
 
   async execute(
-    debtUuid: string,
+    customerUuid: string,
     currentUser: UserEntity,
   ): Promise<{ date: string; amount: number }[]> {
     const customerLicenseId = currentUser.customerLicenseId;
@@ -23,8 +23,8 @@ export class GetPaymentHistoryUseCase {
     }
 
     const paymentHistory =
-      await this.customerDebtRepository.findPaymentHistoryByDebtUuid(
-        debtUuid,
+      await this.customerDebtRepository.findPaymentHistoryByCustomerUuid(
+        customerUuid,
         customerLicenseId,
       );
 
@@ -32,7 +32,7 @@ export class GetPaymentHistoryUseCase {
       throw new CustomException({
         message: 'Atenção!',
         statusCode: HttpStatus.NOT_FOUND,
-        data: `Dívida com UUID ${debtUuid} não encontrada`,
+        data: `Cliente com UUID ${customerUuid} não encontrado`,
       });
     }
 

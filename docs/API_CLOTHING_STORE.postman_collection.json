@@ -1314,15 +1314,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/customer-debts/{{customer_debt_uuid}}/payment-history",
+              "raw": "{{base_url}}/customer-debts/{{customer_uuid}}/payment-history",
               "host": ["{{base_url}}"],
               "path": [
                 "customer-debts",
-                "{{customer_debt_uuid}}",
+                "{{customer_uuid}}",
                 "payment-history"
               ]
             },
-            "description": "Retorna o histórico de pagamentos da dívida informada (data e valor de cada pagamento). Útil para o modal de Histórico de pagamentos."
+            "description": "Retorna o histórico de pagamentos de todas as dívidas do cliente informado (customer_uuid) em ordem decrescente de data. Cada item contém a data (YYYY-MM-DD) e o valor pago. Útil para o modal de Histórico de pagamentos por cliente."
           },
           "response": []
         },
