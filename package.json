@@ -23,6 +23,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:create": "prisma migrate dev --create-only",
     "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:deploy-dev": "prisma generate && prisma migrate deploy",
     "prisma:sync": "prisma db push",
     "prisma:rollback": "prisma migrate resolve --rolled-back",
     "prisma:status": "prisma migrate status",
