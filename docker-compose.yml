@@ -6,6 +6,8 @@ services:
     container_name: clothing-postgres
     restart: unless-stopped
     environment:
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 112233
       POSTGRES_DB: clothing_store
