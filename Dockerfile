@@ -2,6 +2,9 @@ FROM node:20
 
 WORKDIR /app
 
+# configurar timezone para Brasil
+ENV TZ=America/Sao_Paulo
+
 # copiar dependências
 COPY package*.json ./
 COPY prisma ./prisma

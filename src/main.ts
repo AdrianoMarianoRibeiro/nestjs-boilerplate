@@ -48,6 +48,7 @@ async function findAvailablePort(startPort: number): Promise<number> {
 }
 
 async function bootstrap() {
+  process.env.TZ = 'America/Sao_Paulo'; // Configuração de timezone para Brasil
   const isProduction = process.env.NODE_ENV === 'production';
   const isDevelopment = process.env.NODE_ENV === 'development';
 
